@@ -1,6 +1,12 @@
 PYTHON ?= python3
 PORT   ?= 8080
 
+# IDEs run make without the shell profile, so Node from nvm is not on PATH: add nvm's default version
+NVM_NODE_BIN := $(shell bash -c '. "$$HOME/.nvm/nvm.sh" >/dev/null 2>&1 && node=$$(nvm which default 2>/dev/null) && dirname "$$node"' 2>/dev/null)
+ifneq ($(NVM_NODE_BIN),)
+export PATH := $(NVM_NODE_BIN):$(PATH)
+endif
+
 .DEFAULT_GOAL := help
 .PHONY: help install dev lan preview icons
 
