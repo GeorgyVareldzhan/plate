@@ -13,6 +13,7 @@ import { router, session } from './js/router.js';
 import { setupAutoUpdate } from './js/update.js';
 import { initScrollLock } from './js/scrolllock.js';
 import { initSheetSwipe } from './js/sheetswipe.js';
+import { initTabTransition } from './js/tabtransition.js';
 import App from './App.vue';
 
 initScrollLock();
@@ -36,6 +37,7 @@ try {
 
 const app = createApp(App);
 app.use(router);
+initTabTransition(router);
 app.mount('#app');
 await router.isReady();
 hideSplash();
