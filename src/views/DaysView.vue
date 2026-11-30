@@ -5,8 +5,8 @@ let shownKcal = new Map();
 
 <script setup>
 /** "Days" screen: days grouped by week with totals against the targets */
-import { onActivated, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onActivated, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { db, revision } from '../js/db.js';
 import {
   MACROS, EMPTY_TARGETS, sumNutrition, targetStatus, statusClass, kcalTargets, targetProgress, weekStart, shiftIso,
@@ -20,6 +20,9 @@ import { syncState } from '../js/account.js';
 import { previousRoute } from '../js/router.js';
 import { screenEls } from '../js/backswipe.js';
 import { openAccount } from '../js/sheets.js';
+import {
+  friends, friendsLoaded, incoming, friendRevision, friendDays, friendProductsById, displayName,
+} from '../js/friends.js';
 import AppIcon from '../components/AppIcon.vue';
 import ProgressRing from '../components/ProgressRing.vue';
 import SwipeRow from '../components/SwipeRow.vue';
@@ -27,6 +30,9 @@ import SwipeRow from '../components/SwipeRow.vue';
 defineOptions({ name: 'DaysView' });
 
 const router = useRouter();
+const route = useRoute();
+/** uid of the friend whose days are shown, or null for the user's own */
+const user = computed(() => route.query.user ?? null);
 const root = ref(null);
 const weeks = shallowRef([]);
 const empty = ref(false);
@@ -40,8 +46,8 @@ const average = (values) => (values.length ? values.reduce((a, b) => a + b, 0) /
 
 /** Rebuild the list. fromZero — rings fill from 0 (the list appears), otherwise only changed rings move */
 function refresh(fromZero) {
-  const days = db.all('days').sort(byDateDesc);
-  const byId = productsById.value;
+  const days = (user.value ? friendDays(user.value) : db.all('days')).sort(byDateDesc);
+  const byId = user.value ? friendProductsById(user.value) : productsById.value;
   const kcalTarget = kcalTargets(days, byId);
   const shown = new Map();
 
@@ -123,7 +129,17 @@ onActivated(() => {
   refresh(previousRoute.value !== 'day');
 });
 onDeactivated(() => { active = false; });
-watch(revision, () => { if (active) refresh(false); });
+watch([revision, friendRevision], () => { if (active) refresh(false); });
+watch(user, () => { if (active) refresh(true); });
+
+// A friend removed while their days are shown: back to the user's own
+watch([friends, friendsLoaded], ([list, loaded]) => {
+  if (active && user.value && loaded && !list.some((f) => f.uid === user.value)) showUser(null);
+});
+
+/** Show the user's own days (null) or a friend's */
+const showUser = (uid) => router.replace({ name: 'days', query: uid ? { user: uid } : {} });
+const openDay = (day) => router.push({ name: 'day', params: { id: day.id }, query: user.value ? { user: user.value } : {} });
 onMounted(() => { screenEls.days = root.value; });
 
 /** New day: targets are taken from the latest day, with one empty meal */
@@ -158,18 +174,22 @@ function deleteDay(day) {
         <button
           id="account-btn"
           type="button"
-          :class="['nav-icon', 'account-btn', { 'has-pending': syncState.pending > 0 }]"
+          :class="['nav-icon', 'account-btn', { 'has-pending': syncState.pending > 0 || incoming.length > 0 }]"
           :aria-label="t('account.title')"
           @click="openAccount"
         >
           <AppIcon name="account" :size="24" />
         </button>
-        <button id="days-add" type="button" class="nav-icon" :aria-label="t('days.new')" @click="createDay">
+        <button v-if="!user" id="days-add" type="button" class="nav-icon" :aria-label="t('days.new')" @click="createDay">
           <AppIcon name="plus" :size="24" />
         </button>
       </span>
     </header>
     <h1 class="large-title">{{ t('days.title') }}</h1>
+    <div v-if="friends.length" class="chips days-people" role="toolbar" :aria-label="t('friends.title')">
+      <button type="button" class="chip" :aria-pressed="String(!user)" @click="showUser(null)">{{ t('friends.me') }}</button>
+      <button v-for="f in friends" :key="f.uid" type="button" class="chip" :aria-pressed="String(user === f.uid)" @click="showUser(f.uid)">{{ displayName(f) }}</button>
+    </div>
 
     <div id="days-list" :hidden="empty">
       <section v-for="week in weeks" :key="week.start" class="week">
@@ -191,7 +211,8 @@ function deleteDay(day) {
             :key="row.day.id"
             tag="button"
             class="row day-row"
-            @click="router.push({ name: 'day', params: { id: row.day.id } })"
+            :locked="Boolean(user)"
+            @click="openDay(row.day)"
             @delete="deleteDay(row.day)"
           >
             <span class="tile-date" aria-hidden="true">
@@ -221,9 +242,14 @@ function deleteDay(day) {
     </div>
     <div id="days-empty" class="empty-state" :hidden="!empty">
       <img class="empty-state__logo" src="icons/logo.svg" alt="" width="96" height="96">
-      <p class="empty-state__title">{{ t('days.welcome.title') }}</p>
-      <p class="empty-state__text">{{ t('days.welcome.text') }}</p>
-      <button id="days-empty-add" type="button" class="btn btn--filled" @click="createDay">{{ t('days.welcome.button') }}</button>
+      <template v-if="user">
+        <p class="empty-state__text">{{ t('friends.noDays') }}</p>
+      </template>
+      <template v-else>
+        <p class="empty-state__title">{{ t('days.welcome.title') }}</p>
+        <p class="empty-state__text">{{ t('days.welcome.text') }}</p>
+        <button id="days-empty-add" type="button" class="btn btn--filled" @click="createDay">{{ t('days.welcome.button') }}</button>
+      </template>
     </div>
   </section>
 </template>

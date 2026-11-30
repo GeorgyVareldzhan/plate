@@ -6,6 +6,7 @@
 import { nextTick, shallowRef } from 'vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { db } from './db.js';
+import { friendReady, friendDay } from './friends.js';
 import AuthView from '../views/AuthView.vue';
 import DaysView from '../views/DaysView.vue';
 import DayView from '../views/DayView.vue';
@@ -27,12 +28,18 @@ export const router = createRouter({
   routes: [
     { path: '/auth', name: 'auth', component: AuthView },
     { path: '/', name: 'days', component: DaysView },
+    // ?user=uid — a friend's days, read-only
     {
       path: '/day/:id',
       name: 'day',
       component: DayView,
-      props: true,
-      beforeEnter: (to) => (db.get('days', to.params.id) ? true : { name: 'days', replace: true }),
+      props: (route) => ({ id: route.params.id, user: route.query.user ?? null }),
+      beforeEnter: async (to) => {
+        const { user } = to.query;
+        if (user) await friendReady(user);
+        const found = user ? friendDay(user, to.params.id) : db.get('days', to.params.id);
+        return found ? true : { name: 'days', query: to.query, replace: true };
+      },
     },
     { path: '/dishes', name: 'dishes', component: DishesView },
     {
@@ -59,15 +66,19 @@ router.afterEach((to, from) => {
   document.body.dataset.view = to.name;
 });
 
+/** The days list a day belongs to: the user's own or a friend's */
+export const daysOf = (route) => ({ name: 'days', query: route.query.user ? { user: route.query.user } : {} });
+
 /**
- * Back from a pushed screen to its parent: through the history when the parent is the entry
- * before, otherwise by replacing the current one (e.g. a day reopened after a reload).
- * Resolves once the parent is on screen.
+ * Back from a pushed screen to its parent (a route name or location): through the history when
+ * the parent is the entry before, otherwise by replacing the current one (e.g. a day reopened
+ * after a reload). Resolves once the parent is on screen.
  */
 export async function goBack(parent) {
-  const target = router.resolve({ name: parent }).fullPath;
+  const location = typeof parent === 'string' ? { name: parent } : parent;
+  const target = router.resolve(location).fullPath;
   if (router.options.history.state.back !== target) {
-    await router.replace({ name: parent });
+    await router.replace(location);
     return nextTick();
   }
   const done = new Promise((resolve) => {

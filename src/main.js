@@ -4,6 +4,7 @@ import { db } from './js/db.js';
 import { initLanguage, t } from './js/i18n.js';
 import { currentUser } from './js/firebase.js';
 import { setupAccount, watchSyncState } from './js/account.js';
+import { startFriends } from './js/friends.js';
 import { isDragging } from './js/reorder.js';
 import { remoteTick, flushEdits } from './js/store.js';
 import { router, session } from './js/router.js';
@@ -24,6 +25,7 @@ try {
     watchSyncState();
     session.signedIn = true;
     db.onRemoteChange(refreshSoon);
+    startFriends(user).catch((error) => console.error(error));
   }
 } catch (error) {
   console.error(error);

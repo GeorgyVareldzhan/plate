@@ -2,7 +2,7 @@
 /** The app shell: the current screen, the tab bar and the sheets shared by screens */
 import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { session, goBack } from './js/router.js';
+import { session, goBack, daysOf } from './js/router.js';
 import { initBackSwipe } from './js/backswipe.js';
 import { flushEdits } from './js/store.js';
 import TabBar from './components/TabBar.vue';
@@ -15,7 +15,7 @@ const route = useRoute();
 
 onMounted(() => {
   initBackSwipe({
-    day: { parent: 'days', back: async () => { await flushEdits(); await goBack('days'); } },
+    day: { parent: 'days', back: async () => { await flushEdits(); await goBack(daysOf(route)); } },
     dish: { parent: 'dishes', back: async () => { await flushEdits(); await goBack('dishes'); } },
   }, { current: () => route.name });
 });

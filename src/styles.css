@@ -294,7 +294,7 @@ body.is-back-swiping .app:not(.back-under) {
   align-items: center;
   gap: 4px;
 }
-.date-title__sub::after {
+.date-title:not(.is-readonly) .date-title__sub::after {
   content: "";
   width: 7px;
   height: 7px;

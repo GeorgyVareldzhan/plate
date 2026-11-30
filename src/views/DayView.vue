@@ -1,7 +1,7 @@
 <script setup>
 /** "Day" screen: targets, meals, portions and totals */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
-import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
+import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { db } from '../js/db.js';
 import {
   MACROS, EMPTY_TARGETS, sumNutrition, targetStatus, statusClass, kcalTargets, targetProgress, shiftIso,
@@ -12,7 +12,10 @@ import { todayIso, dateTitle, fullDate } from '../js/dates.js';
 import { actionSheet, progressClass, progressStyle, reducedMotion } from '../js/ui.js';
 import { newItem, keyOf } from '../js/items.js';
 import { days, dishes, productsById, remoteTick, registerFlush } from '../js/store.js';
-import { goBack } from '../js/router.js';
+import { goBack, daysOf } from '../js/router.js';
+import {
+  friendDay, friendDays, friendProductsById, friendRevision, friendByUid, displayName,
+} from '../js/friends.js';
 import { sortableRow, onLongPress } from '../js/reorder.js';
 import { renderDayImage, canvasToFile, shareFile } from '../js/share.js';
 import { openPicker } from '../js/sheets.js';
@@ -22,8 +25,15 @@ import ItemRow from '../components/ItemRow.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import ProgressRing from '../components/ProgressRing.vue';
 
-const props = defineProps({ id: { type: String, required: true } });
+const props = defineProps({
+  id: { type: String, required: true },
+  user: { type: String, default: null }, // a friend's uid: their day, read-only
+});
 const router = useRouter();
+const route = useRoute();
+const readonly = computed(() => Boolean(props.user));
+/** Products for this day's items: the friend's when it is a friend's day */
+const byId = computed(() => (props.user ? friendProductsById(props.user) : productsById.value));
 
 const MAX_MEALS = 10;
 const MEAL_HOLD_MS = 450;
@@ -54,9 +64,9 @@ const allItems = (d) => d.meals.flatMap((m) => m.items);
 /* ---------- Loading and saving ---------- */
 
 function load() {
-  const d = db.get('days', props.id);
+  const d = props.user ? friendDay(props.user, props.id) : db.get('days', props.id);
   if (!d) {
-    router.replace({ name: 'days' });
+    router.replace(daysOf(route));
     return;
   }
   d.targets = { ...EMPTY_TARGETS, ...d.targets };
@@ -67,7 +77,7 @@ function load() {
 }
 
 const saveSoon = debounce(() => {
-  if (!day.value) return;
+  if (!day.value || readonly.value) return;
   day.value.updatedAt = Date.now();
   db.put('days', day.value);
 }, 400);
@@ -92,11 +102,11 @@ onBeforeUnmount(() => {
 /* ---------- Totals ---------- */
 
 /** The rest of the days — previous days set the calorie target with carry-over */
-const otherDays = computed(() => days.value.filter((d) => d.id !== day.value?.id));
+const otherDays = computed(() => (props.user ? friendDays(props.user) : days.value).filter((d) => d.id !== day.value?.id));
 /** Calorie target of the open day, with carry-over from the previous days */
-const kcal = computed(() => kcalTargets([...otherDays.value, day.value], productsById.value)(day.value));
+const kcal = computed(() => kcalTargets([...otherDays.value, day.value], byId.value)(day.value));
 const targets = computed(() => ({ ...day.value.targets, kcal: kcal.value.target }));
-const real = computed(() => sumNutrition(allItems(day.value), productsById.value));
+const real = computed(() => sumNutrition(allItems(day.value), byId.value));
 
 // Count-up when a day opens: share of the totals drawn in the summary; hints always use the real ones
 const shown = ref(1);
@@ -125,7 +135,8 @@ function stopCount() {
 load();
 animateTotals();
 watch(() => props.id, () => { load(); animateTotals(); }); // another day in the same screen (a copy)
-watch(remoteTick, load); // changed on another device
+watch(remoteTick, () => { if (!readonly.value) load(); }); // changed on another device
+watch(friendRevision, () => { if (readonly.value) load(); }); // the friend changed the day
 
 const sum = computed(() => (shown.value === 1 ? real.value
   : Object.fromEntries(Object.entries(real.value).map(([k, v]) => [k, v * shown.value]))));
@@ -246,7 +257,7 @@ const weightNote = computed(() => {
 
 async function back() {
   await saveSoon.flush();
-  goBack('days');
+  goBack(daysOf(route));
 }
 
 function openDayActions() {
@@ -284,7 +295,7 @@ function deleteDay() {
   if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.value.date) }))) return;
   saveSoon.cancel();
   db.delete('days', day.value.id);
-  goBack('days');
+  goBack(daysOf(route));
 }
 
 /* ---------- Targets ---------- */
@@ -312,7 +323,7 @@ function onTargetInput(e) {
 
 /* ---------- Meals ---------- */
 
-const mealKcal = (meal) => sumNutrition(meal.items, productsById.value).kcal;
+const mealKcal = (meal) => sumNutrition(meal.items, byId.value).kcal;
 
 async function addMeal() {
   if (day.value.meals.length >= MAX_MEALS) return;
@@ -338,7 +349,7 @@ function removeItem(meal, index) {
 
 /** Long press on a meal header shows up / down arrows; a tap anywhere else hides them */
 function startMovingMeal(index) {
-  if (day.value.meals.length < 2) return;
+  if (readonly.value || day.value.meals.length < 2) return;
   movingMeal.value = index;
   const outside = (e) => {
     if (e.target.closest('.section-head.is-moving')) return;
@@ -378,7 +389,8 @@ const vMealHold = {
 
 /** Product rows can be dragged within a meal and to another meal */
 const vSortable = {
-  mounted(el) {
+  mounted(el, binding) {
+    if (!binding.value) return;
     sortableRow(el, {
       lists: () => [...mealsEl.value.querySelectorAll('.meal > .group')],
       onDrop: ({ fromList, fromIndex, toList, toIndex }) => {
@@ -440,16 +452,16 @@ async function addItems(meal, items, { merge = false } = {}) {
         <AppIcon name="chevronLeft" :size="22" />
         <span>{{ t('days.title') }}</span>
       </button>
-      <button id="day-more" type="button" class="nav-icon" :aria-label="t('day.actions')" @click="openDayActions">
+      <button v-if="!readonly" id="day-more" type="button" class="nav-icon" :aria-label="t('day.actions')" @click="openDayActions">
         <AppIcon name="more" :size="24" />
       </button>
     </header>
 
     <!-- Tapping the title opens the date picker: a transparent date input sits on top -->
-    <div class="date-title">
+    <div :class="['date-title', { 'is-readonly': readonly }]">
       <h1 id="day-title" class="large-title">{{ dateTitle(day.date) }}</h1>
-      <p id="day-subtitle" class="date-title__sub">{{ fullDate(day.date) }}</p>
-      <input id="day-date" type="date" class="date-title__input" :value="day.date" :aria-label="t('day.date')" @click="onDateClick" @change="onDateChange">
+      <p id="day-subtitle" class="date-title__sub">{{ readonly ? `${displayName(friendByUid(user))} · ${fullDate(day.date)}` : fullDate(day.date) }}</p>
+      <input v-if="!readonly" id="day-date" type="date" class="date-title__input" :value="day.date" :aria-label="t('day.date')" @click="onDateClick" @change="onDateChange">
     </div>
 
     <section id="day-summary" ref="summaryEl" :class="['card', 'summary', { 'summary--empty': !targets.kcal, 'is-counting': shown < 1 }]" aria-live="polite">
@@ -486,16 +498,16 @@ async function addItems(meal, items, { merge = false } = {}) {
       </div>
       <div class="summary__foot">
         <span :class="['summary__hint', statusClass(realStatus)]">{{ hint || t('summary.noTargets') }}</span>
-        <button type="button" class="summary__goals" @click="openTargets">
+        <button v-if="!readonly" type="button" class="summary__goals" @click="openTargets">
           {{ targets.kcal ? t('summary.targets') : t('summary.setTargets') }}<AppIcon name="chevronRight" :size="16" />
         </button>
       </div>
     </section>
 
-    <ul class="group group--form weight">
+    <ul v-if="!readonly || day.weight != null" class="group group--form weight">
       <li class="form-row">
         <label class="form-row__label" for="day-weight">{{ t('day.weight') }}</label>
-        <span class="form-row__input"><input id="day-weight" v-model="weightText" type="text" inputmode="decimal" autocomplete="off" placeholder="—" @input="onWeightInput"><em>{{ t('unit.kg') }}</em></span>
+        <span class="form-row__input"><input id="day-weight" v-model="weightText" type="text" inputmode="decimal" autocomplete="off" :readonly="readonly" placeholder="—" @input="onWeightInput"><em>{{ t('unit.kg') }}</em></span>
       </li>
     </ul>
     <p v-if="weightNote" id="day-weight-note" class="footnote"><b :class="weightNote.cls">{{ weightNote.text }}</b>{{ ` ${t('day.weightDeltaNote')}` }}</p>
@@ -513,7 +525,7 @@ async function addItems(meal, items, { merge = false } = {}) {
               <AppIcon name="arrowDown" :size="20" />
             </button>
           </template>
-          <button v-else type="button" class="section-head__btn" :aria-label="t('meal.delete', { n: index + 1 })" @click="removeMeal(index)">
+          <button v-else-if="!readonly" type="button" class="section-head__btn" :aria-label="t('meal.delete', { n: index + 1 })" @click="removeMeal(index)">
             <AppIcon name="trash" :size="18" />
           </button>
         </div>
@@ -521,19 +533,20 @@ async function addItems(meal, items, { merge = false } = {}) {
           <ItemRow
             v-for="(item, i) in meal.items"
             :key="keyOf(item)"
-            v-sortable
+            v-sortable="!readonly"
             :item="item"
-            :product="productsById.get(item.productId)"
+            :product="byId.get(item.productId)"
+            :readonly="readonly"
             :highlight="updated.has(keyOf(item))"
             @change="changed"
             @delete="removeItem(meal, i)"
           />
-          <AddRow :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
+          <AddRow v-if="!readonly" :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
         </ul>
       </section>
     </div>
 
-    <button v-if="day.meals.length < MAX_MEALS" id="day-add-meal" type="button" class="btn btn--tinted btn--block" @click="addMeal">
+    <button v-if="!readonly && day.meals.length < MAX_MEALS" id="day-add-meal" type="button" class="btn btn--tinted btn--block" @click="addMeal">
       <AppIcon name="plus" :size="20" />
       <span>{{ t('day.addMeal') }}</span>
     </button>

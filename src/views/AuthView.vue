@@ -5,6 +5,9 @@ import { t, getLanguage } from '../js/i18n.js';
 import { signIn, signUp, resetPassword } from '../js/firebase.js';
 import { authErrorKey } from '../js/account.js';
 
+/** Creating accounts is hidden for now (the code stays): accounts are added by hand */
+const CAN_SIGN_UP = false;
+
 const form = reactive({ email: '', password: '' });
 const signingUp = ref(false);
 const error = ref('');
@@ -79,7 +82,7 @@ async function reset() {
       </ul>
       <p v-if="error" id="auth-error" class="error" role="alert">{{ error }}</p>
       <button id="auth-submit" type="submit" class="btn btn--filled btn--block" :disabled="busy">{{ t(signingUp ? 'auth.signUp' : 'auth.signIn') }}</button>
-      <button id="auth-switch" type="button" class="link" @click="toggleMode">{{ t(signingUp ? 'auth.toSignIn' : 'auth.toSignUp') }}</button>
+      <button v-if="CAN_SIGN_UP" id="auth-switch" type="button" class="link" @click="toggleMode">{{ t(signingUp ? 'auth.toSignIn' : 'auth.toSignUp') }}</button>
       <button id="auth-reset" type="button" class="link" @click="reset">{{ t('auth.forgot') }}</button>
     </form>
   </section>

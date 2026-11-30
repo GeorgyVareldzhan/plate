@@ -18,11 +18,12 @@ const props = defineProps({
   item: { type: Object, required: true },
   product: { type: Object, default: null },
   highlight: { type: Boolean, default: false },
+  readonly: { type: Boolean, default: false }, // a friend's day: quantity as text, no controls
 });
 const emit = defineEmits(['change', 'delete']);
 
 const pieceGrams = computed(() => (props.product?.pieceGrams > 0 ? props.product.pieceGrams : null));
-if (!pieceGrams.value && props.item.unit !== 'g') props.item.unit = 'g';
+if (!pieceGrams.value && props.item.unit !== 'g' && !props.readonly) props.item.unit = 'g';
 
 const nutrition = computed(() => (props.product ? portion(props.product, props.item.grams) : null));
 const subParts = computed(() => {
@@ -32,14 +33,20 @@ const subParts = computed(() => {
     `${t('macro.f')} ${fmt1.format(p.fat)}`,
     `${t('macro.c')} ${fmt1.format(p.carbs)}`,
   ];
-  if (props.item.unit === 'pcs') parts.unshift(`${fmt0.format(props.item.grams)} ${t('unit.g')}`);
+  const grams = `${fmt0.format(props.item.grams)} ${t('unit.g')}`;
+  if (props.readonly) {
+    parts.unshift(props.item.unit === 'pcs' && pieceGrams.value
+      ? `${fmt1.format(props.item.grams / pieceGrams.value)} ${t('unit.pcs')} · ${grams}` : grams);
+  } else if (props.item.unit === 'pcs') {
+    parts.unshift(grams);
+  }
   return parts;
 });
 
 // The input is not bound to the grams: typing "12," must not be rewritten to "12"
 const input = ref(null);
 const showAmount = () => { input.value.value = amountForInput(props.item, pieceGrams.value); };
-onMounted(showAmount);
+onMounted(() => { if (input.value) showAmount(); });
 
 /** Set the quantity in the current unit */
 function setAmount(amount) {
@@ -67,7 +74,7 @@ function onFocus() {
 </script>
 
 <template>
-  <SwipeRow class="item" :highlight="highlight" @delete="emit('delete')">
+  <SwipeRow class="item" :highlight="highlight" :locked="readonly" @delete="emit('delete')">
     <IconTile :product="product ?? { name: '' }" />
     <div class="item__head">
       <span class="item__title">{{ product?.name ?? t('product.unknown') }}</span>
@@ -81,7 +88,7 @@ function onFocus() {
         </template>
         <template v-else>{{ t('product.deleted') }}</template>
       </span>
-      <div class="item__controls">
+      <div v-if="!readonly" class="item__controls">
         <div class="stepper">
           <button type="button" :aria-label="t('item.decrease')" @click="step(-1)"><AppIcon name="minus" :size="18" /></button>
           <input

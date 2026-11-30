@@ -17,11 +17,12 @@ import { t } from '../js/i18n.js';
 import { isDragging } from '../js/reorder.js';
 
 defineOptions({ inheritAttrs: false });
-defineProps({
+const props = defineProps({
   tag: { type: String, default: 'div' },
   label: { type: String, default: null },
   rowClass: { type: String, default: '' },
   highlight: { type: Boolean, default: false }, // flash the row (added or changed)
+  locked: { type: Boolean, default: false }, // no swipe (read-only lists)
 });
 const emit = defineEmits(['delete']);
 
@@ -71,7 +72,7 @@ let horizontal = false;
 let pointerId = null;
 
 function onPointerDown(e) {
-  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (props.locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (e.target.closest('input, .stepper, .units')) return;
   startX = e.clientX;
   startY = e.clientY;
