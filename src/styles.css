@@ -30,6 +30,15 @@
   --tile-l: 92%;            /* icon tile lightness */
   --tile-s: 70%;
 
+  /* App background: a soft green glow at the top, a warm one at the bottom right and a faint
+     pattern of food outlines. Gradients are one screen tall, so the swipe back can line them up */
+  --glow-top: color-mix(in srgb, var(--tint-fill) 16%, transparent);
+  --glow-bottom: color-mix(in srgb, var(--fat) 12%, transparent);
+  --bg-art:
+    radial-gradient(120% 55% at 50% -5%, var(--glow-top), transparent 70%) 0 0 / 100% 100vh no-repeat,
+    radial-gradient(80% 45% at 105% 105%, var(--glow-bottom), transparent 70%) 0 0 / 100% 100vh no-repeat,
+    url("./images/food-pattern-light.svg") 0 0 / 200px 200px;
+
   /* Hairlines: --hair for borders, --dpr for list separators (see .group) */
   --hair: 1px;
   --dpr: 1;
@@ -71,6 +80,10 @@
     --shadow: none;
     --tile-l: 22%;
     --tile-s: 45%;
+    --bg-art:
+      radial-gradient(120% 55% at 50% -5%, var(--glow-top), transparent 70%) 0 0 / 100% 100vh no-repeat,
+      radial-gradient(80% 45% at 105% 105%, var(--glow-bottom), transparent 70%) 0 0 / 100% 100vh no-repeat,
+      url("./images/food-pattern-dark.svg") 0 0 / 200px 200px;
   }
 }
 
@@ -86,6 +99,16 @@ body {
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The background stays in place while the screen scrolls (background-attachment: fixed doesn't work on iOS) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bg-art);
 }
 
 button { font: inherit; color: inherit; letter-spacing: inherit; }
@@ -128,7 +151,7 @@ body[data-view="day"] .app { padding-bottom: calc(env(safe-area-inset-bottom) + 
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--bg-art), var(--bg);
   transition: opacity .3s var(--ease);
 }
 .splash.is-hidden { opacity: 0; pointer-events: none; }
@@ -200,7 +223,7 @@ body[data-view="day"] .app { padding-bottom: calc(env(safe-area-inset-bottom) + 
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--bg-art), var(--bg);
   pointer-events: none;
 }
 body[data-view] .back-under .tabbar { display: flex; }
@@ -208,7 +231,9 @@ body.is-back-swiping .app:not(.back-under) {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  background: var(--bg);
+  /* Shifted by the scroll position, so the background lines up with the fixed one underneath */
+  background: var(--bg-art), var(--bg);
+  background-position: 0 var(--swipe-scroll, 0);
   box-shadow: 0 0 24px rgba(0, 0, 0, .18);
 }
 
@@ -1127,9 +1152,18 @@ input:focus-visible { outline: none; }
   z-index: 4; /* above row separators (z-index 2), below the sheet header */
   margin: 0 calc(-1 * var(--gutter)) 8px;
   padding: 8px var(--gutter);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
-.sheet .search-bar { top: 52px; margin: -16px -16px 4px; padding: 12px 16px 8px; }
+.sheet .search-bar {
+  top: 52px;
+  margin: -16px -16px 4px;
+  padding: 12px 16px 8px;
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .search-bar__row { display: flex; align-items: center; gap: 12px; }
 .search-bar .search { flex: 1; min-width: 0; margin: 0; }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }

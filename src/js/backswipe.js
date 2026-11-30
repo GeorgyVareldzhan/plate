@@ -60,6 +60,8 @@ export function initBackSwipe(screens, { current }) {
     }
     g.under = h('div', { class: 'app back-under', 'aria-hidden': 'true', inert: '' }, view, tabbar);
     document.body.append(g.under);
+    // The moving screen draws the app background shifted by the scroll position (see styles.css)
+    document.body.style.setProperty('--swipe-scroll', `${scrollY}px`);
     document.body.classList.add('is-back-swiping');
   }
 
@@ -70,6 +72,7 @@ export function initBackSwipe(screens, { current }) {
     }
     g.under.remove();
     document.body.classList.remove('is-back-swiping');
+    document.body.style.removeProperty('--swipe-scroll');
     g = null;
   }
 
