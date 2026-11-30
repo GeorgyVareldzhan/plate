@@ -9,7 +9,7 @@ import { t } from '../js/i18n.js';
 import { CAN_ADD_DISHES, dishName } from '../js/dishes.js';
 import { dishes } from '../js/store.js';
 import { screenEls } from '../js/backswipe.js';
-import AppIcon from '../components/AppIcon.vue';
+import TabHeader from '../components/TabHeader.vue';
 import DishRowBody from '../components/DishRowBody.vue';
 import SwipeRow from '../components/SwipeRow.vue';
 import { COLLECTION, ROUTE } from '../js/constants.js';
@@ -38,12 +38,7 @@ function deleteDish(dish) {
 
 <template>
   <section id="view-dishes" ref="root" class="view">
-    <header class="navbar">
-      <span />
-      <button v-if="CAN_ADD_DISHES" id="dishes-add" type="button" class="nav-icon" :aria-label="t('dishes.new')" @click="createDish">
-        <AppIcon name="plus" :size="24" />
-      </button>
-    </header>
+    <TabHeader :add-label="t('dishes.new')" :add-disabled="!CAN_ADD_DISHES" @add="createDish" />
     <h1 class="large-title">{{ t('dishes.title') }}</h1>
 
     <ul id="dishes-list" class="group group--icons" :hidden="!dishes.length">

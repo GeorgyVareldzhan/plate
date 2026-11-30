@@ -12,7 +12,7 @@ import {
 import { scrollToSection, initScrollSpy } from '../js/searchbar.js';
 import { products, usage } from '../js/store.js';
 import { openProductDialog } from '../js/sheets.js';
-import AppIcon from '../components/AppIcon.vue';
+import TabHeader from '../components/TabHeader.vue';
 import AddRow from '../components/AddRow.vue';
 import ProductRow from '../components/ProductRow.vue';
 import SearchBar from '../components/SearchBar.vue';
@@ -96,12 +96,7 @@ function chooseLanguage() {
 
 <template>
   <section id="view-products" class="view">
-    <header class="navbar">
-      <span />
-      <button id="products-add" type="button" class="nav-icon" :aria-label="t('products.add')" :hidden="!CAN_ADD_PRODUCTS" @click="openProduct(null, { name: q })">
-        <AppIcon name="plus" :size="24" />
-      </button>
-    </header>
+    <TabHeader :add-label="t('products.add')" :add-disabled="!CAN_ADD_PRODUCTS" @add="openProduct(null, { name: q })" />
     <h1 class="large-title">{{ t('products.title') }}</h1>
 
     <SearchBar

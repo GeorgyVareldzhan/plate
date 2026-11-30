@@ -23,6 +23,7 @@ const root = ref(null);
 const input = ref(null);
 const chipsEl = ref(null);
 const focused = ref(false);
+const stuck = ref(false); // pinned to the top of the page while scrolling: gets a translucent backdrop
 
 function clear() {
   query.value = '';
@@ -48,21 +49,38 @@ const onTouchMove = (e) => {
   }
 };
 let area = null;
+
+/**
+ * The bar sits in its place below the title until the page scrolls it to the top; only then it
+ * covers the list and needs a backdrop. In a sheet it scrolls with the sheet and always has one.
+ */
+function updateStuck() {
+  const el = root.value;
+  if (!el?.offsetParent) {
+    return;
+  }
+  const top = parseFloat(getComputedStyle(el).top) || 0;
+  stuck.value = window.scrollY > 0 && el.getBoundingClientRect().top <= top + 1;
+}
+
 onMounted(() => {
   area = props.scrollArea?.() ?? document;
   area.addEventListener('touchstart', onTouchStart, { passive: true });
   area.addEventListener('touchmove', onTouchMove, { passive: true });
+  window.addEventListener('scroll', updateStuck, { passive: true });
+  updateStuck();
 });
 onBeforeUnmount(() => {
   area.removeEventListener('touchstart', onTouchStart);
   area.removeEventListener('touchmove', onTouchMove);
+  window.removeEventListener('scroll', updateStuck);
 });
 
 defineExpose({ root, chipsEl });
 </script>
 
 <template>
-  <div ref="root" :class="['search-bar', { 'is-active': query || focused }]">
+  <div ref="root" :class="['search-bar', { 'is-active': query || focused, 'is-stuck': stuck }]">
     <div class="search-bar__row">
       <label class="search">
         <AppIcon name="search" :size="18" />

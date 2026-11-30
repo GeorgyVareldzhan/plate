@@ -18,14 +18,12 @@ import { t, macrosLine } from '../js/i18n.js';
 import { todayIso, parseIso, dateFormat, dateTitle, fmtWeekday } from '../js/dates.js';
 import { progressClass, progressStyle } from '../js/ui.js';
 import { productsById } from '../js/store.js';
-import { syncState } from '../js/account.js';
 import { previousRoute } from '../js/router.js';
 import { screenEls } from '../js/backswipe.js';
-import { openAccount } from '../js/sheets.js';
 import {
-  friends, friendsLoaded, incoming, friendRevision, friendDays, friendProductsById, displayName,
+  friends, friendsLoaded, friendRevision, friendDays, friendProductsById, displayName,
 } from '../js/friends.js';
-import AppIcon from '../components/AppIcon.vue';
+import TabHeader from '../components/TabHeader.vue';
 import ProgressRing from '../components/ProgressRing.vue';
 import SwipeRow from '../components/SwipeRow.vue';
 import { COLLECTION, NUTRIENT, ROUTE } from '../js/constants.js';
@@ -202,26 +200,7 @@ function deleteDay(day) {
 
 <template>
   <section id="view-days" ref="root" class="view">
-    <header class="navbar">
-      <div class="brand">
-        <img class="brand__logo" src="icons/logo.svg" alt="" width="30" height="30">
-        <span class="brand__name">Plate</span>
-      </div>
-      <span class="navbar__actions">
-        <button
-          id="account-btn"
-          type="button"
-          :class="['nav-icon', 'account-btn', { 'has-pending': syncState.pending > 0 || incoming.length > 0 }]"
-          :aria-label="t('account.title')"
-          @click="openAccount"
-        >
-          <AppIcon name="account" :size="24" />
-        </button>
-        <button v-if="!user" id="days-add" type="button" class="nav-icon" :aria-label="t('days.new')" @click="createDay">
-          <AppIcon name="plus" :size="24" />
-        </button>
-      </span>
-    </header>
+    <TabHeader :add-label="t('days.new')" :show-add="!user" @add="createDay" />
     <h1 class="large-title">{{ t('days.title') }}</h1>
     <div v-if="friends.length" class="chips days-people" role="toolbar" :aria-label="t('friends.title')">
       <button type="button" class="chip" :aria-pressed="String(!user)" @click="showUser(null)">{{ t('friends.me') }}</button>

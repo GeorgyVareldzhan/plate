@@ -299,6 +299,8 @@ body.is-back-swiping .app:not(.back-under) {
   box-shadow: 0 0 0 2px var(--bg);
 }
 .nav-icon:active, .nav-back:active { opacity: .35; }
+/* Adding is turned off for now: "+" stays in place, greyed out */
+.nav-icon:disabled { color: var(--label-3); cursor: default; opacity: 1; }
 
 .large-title {
   margin: 24px 0 12px; /* spacing from the header (logo / buttons) */
@@ -1152,6 +1154,10 @@ input:focus-visible { outline: none; }
   z-index: 4; /* above row separators (z-index 2), below the sheet header */
   margin: 0 calc(-1 * var(--gutter)) 8px;
   padding: 8px var(--gutter);
+  transition: background-color .2s;
+}
+/* Pinned to the top over the list: a translucent backdrop like iOS bars */
+.search-bar.is-stuck {
   background: color-mix(in srgb, var(--bg) 85%, transparent);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
@@ -1161,9 +1167,8 @@ input:focus-visible { outline: none; }
   margin: -16px -16px 4px;
   padding: 12px 16px 8px;
   background: var(--bg);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
+.sheet .search-bar.is-stuck { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .search-bar__row { display: flex; align-items: center; gap: 12px; }
 .search-bar .search { flex: 1; min-width: 0; margin: 0; }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
