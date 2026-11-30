@@ -10,10 +10,14 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 let jump = null; // { cancel } of the running jump
 
-/** True while a section jump is animating — the scrollspy waits for it to finish */
+/**
+ * True while a section jump is animating — the scrollspy waits for it to finish
+ */
 export const jumping = () => jump !== null;
 
-/** Animate scrolling of window or an element to `top`; a touch or wheel stops it */
+/**
+ * Animate scrolling of window or an element to `top`; a touch or wheel stops it
+ */
 function animateScroll(root, top) {
   jump?.cancel();
   const isWindow = root === window;
@@ -36,8 +40,11 @@ function animateScroll(root, top) {
     const step = (now) => {
       const t = Math.min(1, (now - start) / JUMP_MS);
       set(from + (to - from) * easeInOut(t));
-      if (t < 1) frame = requestAnimationFrame(step);
-      else stop();
+      if (t < 1) {
+        frame = requestAnimationFrame(step);
+      } else {
+        stop();
+      }
     };
     addEventListener('touchstart', stop, { capture: true, passive: true });
     addEventListener('wheel', stop, { capture: true, passive: true });
@@ -52,7 +59,9 @@ function animateScroll(root, top) {
  */
 export function scrollToSection(list, searchBar, id, scrollRoot = window) {
   const title = [...list.querySelectorAll('[data-section]')].find((el) => el.dataset.section === id);
-  if (!title) return Promise.resolve();
+  if (!title) {
+    return Promise.resolve();
+  }
   const stickyTop = parseFloat(getComputedStyle(searchBar).top) || 0;
   const gap = stickyTop + searchBar.offsetHeight + 4;
   const rootTop = scrollRoot === window ? 0 : scrollRoot.getBoundingClientRect().top;
@@ -65,23 +74,32 @@ export function scrollToSection(list, searchBar, id, scrollRoot = window) {
  * positions in `text`
  */
 export function highlightParts(text, ranges) {
-  if (!ranges?.length) return [{ text, mark: false }];
+  if (!ranges?.length) {
+    return [{ text, mark: false }];
+  }
   const sorted = ranges.map(([s, e]) => [Math.max(0, s), Math.min(text.length, e)]).filter(([s, e]) => e > s)
     .sort((a, b) => a[0] - b[0]);
   const merged = [];
   for (const r of sorted) {
     const last = merged.at(-1);
-    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
-    else merged.push([...r]);
+    if (last && r[0] <= last[1]) {
+      last[1] = Math.max(last[1], r[1]);
+    } else {
+      merged.push([...r]);
+    }
   }
   const parts = [];
   let at = 0;
   for (const [s, e] of merged) {
-    if (s > at) parts.push({ text: text.slice(at, s), mark: false });
+    if (s > at) {
+      parts.push({ text: text.slice(at, s), mark: false });
+    }
     parts.push({ text: text.slice(s, e), mark: true });
     at = e;
   }
-  if (at < text.length) parts.push({ text: text.slice(at), mark: false });
+  if (at < text.length) {
+    parts.push({ text: text.slice(at), mark: false });
+  }
   return parts;
 }
 
@@ -95,7 +113,9 @@ export function initScrollSpy({ list, searchBar, chips, scrollRoot, enabled, onA
   let current = null;
 
   const setActive = (id) => {
-    if (id === current) return;
+    if (id === current) {
+      return;
+    }
     current = id;
     onActive(id);
     const activeChip = [...chips().querySelectorAll('.chip')].find((chip) => chip.dataset.id === id);
@@ -109,7 +129,9 @@ export function initScrollSpy({ list, searchBar, chips, scrollRoot, enabled, onA
 
   const update = () => {
     frame = 0;
-    if (!enabled() || jumping() || !list()) return;
+    if (!enabled() || jumping() || !list()) {
+      return;
+    }
     const line = searchBar().getBoundingClientRect().bottom + 8;
     const titles = list().querySelectorAll('[data-section]');
     let id = titles[0]?.dataset.section ?? null;
@@ -119,22 +141,31 @@ export function initScrollSpy({ list, searchBar, chips, scrollRoot, enabled, onA
       return;
     }
     for (const title of titles) {
-      if (title.getBoundingClientRect().top <= line) id = title.dataset.section;
-      else break;
+      if (title.getBoundingClientRect().top <= line) {
+        id = title.dataset.section;
+      } else {
+        break;
+      }
     }
     setActive(id);
   };
 
-  const onScroll = () => { frame ||= requestAnimationFrame(update); };
+  const onScroll = () => {
+    frame ||= requestAnimationFrame(update);
+  };
   scrollRoot.addEventListener('scroll', onScroll, { passive: true });
 
   return {
-    /** Call after the list or chips were re-rendered */
+    /**
+     * Call after the list or chips were re-rendered
+     */
     refresh() {
       current = null;
       update();
     },
-    /** Section jump: highlight its chip right away and keep it after landing — until the user scrolls */
+    /**
+     * Section jump: highlight its chip right away and keep it after landing — until the user scrolls
+     */
     follow(id) {
       setActive(id);
     },

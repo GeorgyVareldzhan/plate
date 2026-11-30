@@ -27,7 +27,9 @@ export const firestore = initializeFirestore(app, {
 
 export const auth = getAuth(app);
 
-/** Signed-in user (restored from the device even offline), or null */
+/**
+ * Signed-in user (restored from the device even offline), or null
+ */
 export async function currentUser() {
   await auth.authStateReady();
   return auth.currentUser;

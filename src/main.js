@@ -1,4 +1,6 @@
-/** Startup: language, user, data, then the Vue app */
+/**
+ * Startup: language, user, data, then the Vue app
+ */
 import { createApp } from 'vue';
 import { db } from './js/db.js';
 import { initLanguage, t } from './js/i18n.js';
@@ -38,7 +40,9 @@ app.mount('#app');
 await router.isReady();
 hideSplash();
 
-/** Fade out the startup screen once the first screen is drawn */
+/**
+ * Fade out the startup screen once the first screen is drawn
+ */
 function hideSplash() {
   const splash = document.querySelector('#splash');
   splash.classList.add('is-hidden');
@@ -54,7 +58,9 @@ function refreshSoon() {
   refreshTimer = setTimeout(async () => {
     const busy = document.querySelector('dialog[open]') || isDragging()
       || document.activeElement?.matches('input, textarea, select');
-    if (busy) return refreshSoon();
+    if (busy) {
+      return refreshSoon();
+    }
     await flushEdits(); // keep edits not saved yet
     remoteTick.value += 1;
   }, 500);

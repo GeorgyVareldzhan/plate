@@ -15,7 +15,14 @@
  */
 import { RULES } from './i18n/icon-rules.ru.js';
 
-/** Icon picker grid sections: [title, { key: emoji }] */
+/**
+ * Category of products that match no rule
+ */
+export const OTHER_CATEGORY = 'other';
+
+/**
+ * Icon picker grid sections: [title, { key: emoji }]
+ */
 export const ICON_GROUPS = [
   ['meatPoultry', {
     steak: '🥩', meatBone: '🍖', bacon: '🥓', sausage: '🌭', poultry: '🍗',
@@ -73,40 +80,52 @@ export const ICON_GROUPS = [
     beer: '🍺', beers: '🍻', wine: '🍷', champagne: '🥂', bottle: '🍾', cocktail: '🍹',
     martini: '🍸', spirits: '🥃', sake: '🍶',
   }],
-  ['other', {
+  [OTHER_CATEGORY, {
     plate: '🍽️', cutlery: '🍴', spoon: '🥄', chopsticks: '🥢', pill: '💊',
   }],
 ];
 
-/** All icons: key → emoji */
+/**
+ * All icons: key → emoji
+ */
 export const ICONS = Object.assign({}, ...ICON_GROUPS.map(([, icons]) => icons));
 
 export const DEFAULT_ICON = 'plate';
 
-/** Categories in display order in the product list; hue — icon tile hue */
+/**
+ * Categories in display order in the product list; hue — icon tile hue
+ */
 export const CATEGORIES = [
   ['meat', 8], ['poultry', 28], ['fish', 205], ['seafood', 190], ['eggs', 45],
   ['dairy', 210], ['grains', 38], ['bakery', 32], ['readyMeals', 18], ['vegetables', 110],
   ['greens', 95], ['fruits', 350], ['berries', 280], ['driedFruits', 30],
   ['nuts', 32], ['oilsSauces', 55], ['snacks', 20], ['sweets', 300],
   ['Bombbar', 300], ['Snaq Fabriq', 300], ['От Розумовича', 8],
-  ['drinks', 260], ['other', 0],
+  ['drinks', 260], [OTHER_CATEGORY, 0],
 ];
 const HUE = Object.fromEntries(CATEGORIES);
 
 
-/** Category and icon by product name */
+/**
+ * Category and icon by product name
+ */
 export function classify(name) {
   const n = name.toLowerCase();
   for (const [category, icon, pattern] of RULES) {
-    if (pattern.test(n)) return { category, icon };
+    if (pattern.test(n)) {
+      return { category, icon };
+    }
   }
-  return { category: 'other', icon: DEFAULT_ICON };
+  return { category: OTHER_CATEGORY, icon: DEFAULT_ICON };
 }
 
-/** Category by icon — for products with an unrecognized name but a manually chosen icon */
+/**
+ * Category by icon — for products with an unrecognized name but a manually chosen icon
+ */
 const ICON_CATEGORY = {};
-for (const [category, key] of RULES) ICON_CATEGORY[key] ??= category;
+for (const [category, key] of RULES) {
+  ICON_CATEGORY[key] ??= category;
+}
 // Icons with no name-based rules
 Object.assign(ICON_CATEGORY, {
   tropicalFish: 'fish', blowfish: 'fish', shark: 'fish',
@@ -121,38 +140,52 @@ Object.assign(ICON_CATEGORY, {
 
 export const productIcon = (product) => (product?.icon && ICONS[product.icon] ? product.icon : classify(product?.name ?? '').icon);
 
-/** Brands get their own sections in the product list. Icon and tile color follow the product type. */
+/**
+ * Brands get their own sections in the product list. Icon and tile color follow the product type.
+ */
 const BRANDS = [
   ['Bombbar', /bombbar/],
   ['Snaq Fabriq', /snaq fabriq/],
   ['От Розумовича', /^от розумовича/],
 ];
 
-/** Category by product type (meat, sweets…) — determines the icon tile color */
+/**
+ * Category by product type (meat, sweets…) — determines the icon tile color
+ */
 function typeCategory(product) {
   const { category } = classify(product?.name ?? '');
-  if (category !== 'other' || !product?.icon) return category;
+  if (category !== OTHER_CATEGORY || !product?.icon) {
+    return category;
+  }
   return ICON_CATEGORY[product.icon] ?? category;
 }
 
-/** Length of the brand prefix in a product name ("Bombbar …"), 0 for products without a brand */
+/**
+ * Length of the brand prefix in a product name ("Bombbar …"), 0 for products without a brand
+ */
 export function brandPrefixLength(name) {
   const lower = name.toLowerCase();
   const brand = BRANDS.find(([title, pattern]) => pattern.test(lower) && lower.startsWith(title.toLowerCase()));
   return brand ? brand[0].length + 1 : 0;
 }
 
-/** Product list section: the brand for branded products, otherwise the type category */
+/**
+ * Product list section: the brand for branded products, otherwise the type category
+ */
 export function productCategory(product) {
   const name = (product?.name ?? '').toLowerCase();
   const brand = BRANDS.find(([, pattern]) => pattern.test(name));
   return brand ? brand[0] : typeCategory(product);
 }
 
-/** Hue of a product's icon tile (IconTile.vue) */
+/**
+ * Hue of a product's icon tile (IconTile.vue)
+ */
 export const tileHue = (product) => HUE[typeCategory(product)] ?? 0;
 
-/** Emoji for an icon key. For a drawn set, render an <svg> by the key in IconTile.vue instead. */
+/**
+ * Emoji for an icon key. For a drawn set, render an <svg> by the key in IconTile.vue instead.
+ */
 export function renderIcon(key) {
   return ICONS[key] ?? ICONS[DEFAULT_ICON];
 }

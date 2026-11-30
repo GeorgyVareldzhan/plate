@@ -2,7 +2,9 @@
 /* One open row at a time; a tap anywhere else closes it */
 let openRow = null;
 document.addEventListener('pointerdown', (e) => {
-  if (openRow && !openRow.el().contains(e.target)) openRow.close();
+  if (openRow && !openRow.el().contains(e.target)) {
+    openRow.close();
+  }
 }, true);
 </script>
 
@@ -37,10 +39,14 @@ const contentEl = () => content.value?.$el ?? content.value;
 
 function move(x, animate) {
   const el = contentEl();
-  if (x) revealed.value = true;
+  if (x) {
+    revealed.value = true;
+  }
   el.style.transition = animate ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none';
   el.style.transform = x ? `translateX(${x}px)` : '';
-  if (!x && !animate) revealed.value = false;
+  if (!x && !animate) {
+    revealed.value = false;
+  }
 }
 
 const api = {
@@ -48,19 +54,29 @@ const api = {
   close() {
     move(0, true);
     isOpen.value = false;
-    if (openRow === api) openRow = null;
+    if (openRow === api) {
+      openRow = null;
+    }
   },
   open() {
-    if (openRow && openRow !== api) openRow.close();
+    if (openRow && openRow !== api) {
+      openRow.close();
+    }
     move(-ACTION_WIDTH, true);
     isOpen.value = true;
     openRow = api;
   },
 };
-onBeforeUnmount(() => { if (openRow === api) openRow = null; });
+onBeforeUnmount(() => {
+  if (openRow === api) {
+    openRow = null;
+  }
+});
 
 function onTransitionEnd() {
-  if (!contentEl().style.transform) revealed.value = false;
+  if (!contentEl().style.transform) {
+    revealed.value = false;
+  }
 }
 
 let startX = 0;
@@ -72,8 +88,12 @@ let horizontal = false;
 let pointerId = null;
 
 function onPointerDown(e) {
-  if (props.locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  if (e.target.closest('input, .stepper, .units')) return;
+  if (props.locked || (e.pointerType === 'mouse' && e.button !== 0)) {
+    return;
+  }
+  if (e.target.closest('input, .stepper, .units')) {
+    return;
+  }
   startX = e.clientX;
   startY = e.clientY;
   dx = 0;
@@ -84,12 +104,19 @@ function onPointerDown(e) {
 }
 
 function onPointerMove(e) {
-  if (!tracking || e.pointerId !== pointerId) return;
-  if (isDragging()) { tracking = false; return; }
+  if (!tracking || e.pointerId !== pointerId) {
+    return;
+  }
+  if (isDragging()) {
+    tracking = false;
+    return;
+  }
   const mx = e.clientX - startX;
   const my = e.clientY - startY;
   if (!horizontal) {
-    if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+    if (Math.abs(mx) < 8 && Math.abs(my) < 8) {
+      return;
+    }
     if (Math.abs(my) > Math.abs(mx)) {
       tracking = false; // vertical scroll — not our gesture
       return;
@@ -99,19 +126,32 @@ function onPointerMove(e) {
   }
   dx = mx;
   let x = Math.min(0, base + dx);
-  if (x < -ACTION_WIDTH) x = -ACTION_WIDTH + (x + ACTION_WIDTH) / 3; // rubber-band effect
+  // Rubber-band effect
+  if (x < -ACTION_WIDTH) {
+    x = -ACTION_WIDTH + (x + ACTION_WIDTH) / 3;
+  }
   move(x, false);
 }
 
 function onPointerEnd() {
-  if (!tracking) return;
+  if (!tracking) {
+    return;
+  }
   tracking = false;
-  if (!horizontal) return;
-  if (base + dx < -ACTION_WIDTH / 2) api.open();
-  else api.close();
+  if (!horizontal) {
+    return;
+  }
+  if (base + dx < -ACTION_WIDTH / 2) {
+    api.open();
+  } else {
+    api.close();
+  }
   // After a swipe, don't treat lifting the finger as a tap on the row
   const el = contentEl();
-  const swallow = (ev) => { ev.stopImmediatePropagation(); ev.preventDefault(); };
+  const swallow = (ev) => {
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+  };
   el.addEventListener('click', swallow, { capture: true, once: true });
   setTimeout(() => el.removeEventListener('click', swallow, { capture: true }), 0);
 }

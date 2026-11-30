@@ -9,7 +9,9 @@
  */
 import { h } from './dom.js';
 
-/** Root elements of the parent screens by route name, kept up to date by the screens themselves */
+/**
+ * Root elements of the parent screens by route name, kept up to date by the screens themselves
+ */
 export const screenEls = {};
 
 const EDGE = 24; // px from the left edge where the gesture may start
@@ -32,20 +34,29 @@ export function initBackSwipe(screens, { current }) {
   const layers = () => [...moving(), g.under];
   const place = (x, animate) => {
     const width = innerWidth;
-    for (const el of layers()) el.style.transition = animate ? `translate ${DURATION}ms ${EASE}` : 'none';
-    for (const el of moving()) el.style.translate = `${x}px 0`;
+    for (const el of layers()) {
+      el.style.transition = animate ? `translate ${DURATION}ms ${EASE}` : 'none';
+    }
+    for (const el of moving()) {
+      el.style.translate = `${x}px 0`;
+    }
     g.under.style.translate = `${-(width - x) * PARALLAX}px 0`;
   };
 
-  /** Put a copy of the parent screen (and its tab bar) under the current one */
+  /**
+   * Put a copy of the parent screen (and its tab bar) under the current one
+   */
   function begin() {
     document.activeElement?.blur?.();
     const source = screenEls[g.screen.parent];
     const view = source ? source.cloneNode(true) : h('section');
     const tabbar = document.querySelector('.tabbar').cloneNode(true);
     for (const b of tabbar.querySelectorAll('button')) {
-      if (b.dataset.tab === g.screen.parent) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
+      if (b.dataset.tab === g.screen.parent) {
+        b.setAttribute('aria-current', 'page');
+      } else {
+        b.removeAttribute('aria-current');
+      }
     }
     g.under = h('div', { class: 'app back-under', 'aria-hidden': 'true', inert: '' }, view, tabbar);
     document.body.append(g.under);
@@ -83,42 +94,73 @@ export function initBackSwipe(screens, { current }) {
   // Touch events, not pointer events: on iOS only a cancelled touchmove keeps Safari from taking
   // the touch over (pointer events then just stop arriving mid-gesture)
   addEventListener('touchstart', (e) => {
-    if (g || e.touches.length !== 1) return;
+    if (g || e.touches.length !== 1) {
+      return;
+    }
     const { clientX, clientY } = e.touches[0];
-    if (clientX > EDGE) return;
+    if (clientX > EDGE) {
+      return;
+    }
     const screen = screens[current()];
-    if (!screen || document.querySelector('dialog[open]')) return;
+    if (!screen || document.querySelector('dialog[open]')) {
+      return;
+    }
     g = { screen, startX: clientX, startY: clientY, active: false, x: 0, velocity: 0, t: e.timeStamp };
   }, { capture: true, passive: true });
 
   addEventListener('touchmove', (e) => {
-    if (!g || g.finishing) return;
-    if (e.touches.length !== 1) { if (!g.active) g = null; return; }
+    if (!g || g.finishing) {
+      return;
+    }
+    if (e.touches.length !== 1) {
+      if (!g.active) {
+        g = null;
+      }
+      return;
+    }
     const { clientX, clientY } = e.touches[0];
     const mx = clientX - g.startX;
     const my = clientY - g.startY;
     if (!g.active) {
-      if (Math.abs(my) > Math.abs(mx) || mx < 0) { g = null; return; } // a scroll, not ours
+      // A scroll, not ours
+      if (Math.abs(my) > Math.abs(mx) || mx < 0) {
+        g = null;
+        return;
+      }
       e.preventDefault(); // claim the touch before Safari does
-      if (mx < SLOP) return;
+      if (mx < SLOP) {
+        return;
+      }
       g.active = true;
       begin();
     }
     e.preventDefault();
     const x = Math.max(0, mx);
     const dt = e.timeStamp - g.t;
-    if (dt > 0) g.velocity = (x - g.x) / dt;
+    if (dt > 0) {
+      g.velocity = (x - g.x) / dt;
+    }
     g.x = x;
     g.t = e.timeStamp;
     place(x, false);
   }, { capture: true, passive: false });
 
   const end = (e) => {
-    if (!g || g.finishing) return;
-    if (!g.active) { g = null; return; }
+    if (!g || g.finishing) {
+      return;
+    }
+    if (!g.active) {
+      g = null;
+      return;
+    }
     // Lifting the finger after a swipe is not a tap on whatever is under it
-    if (e.cancelable) e.preventDefault();
-    const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+    const swallow = (ev) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+    };
     addEventListener('click', swallow, { capture: true, once: true });
     setTimeout(() => removeEventListener('click', swallow, { capture: true }), 300);
     release(e.type === 'touchcancel');

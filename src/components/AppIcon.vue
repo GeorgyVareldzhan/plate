@@ -1,5 +1,7 @@
 <script setup>
-/** Line icon in SF Symbols style; size in px */
+/**
+ * Line icon in SF Symbols style; size in px
+ */
 import { ICON_PATHS } from '../js/ui.js';
 
 defineProps({ name: { type: String, required: true }, size: { type: Number, default: 20 } });

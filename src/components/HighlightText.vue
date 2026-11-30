@@ -1,5 +1,7 @@
 <script setup>
-/** Text with search matches highlighted; ranges — [[start, end]…], positions in the text */
+/**
+ * Text with search matches highlighted; ranges — [[start, end]…], positions in the text
+ */
 import { computed } from 'vue';
 import { highlightParts } from '../js/searchbar.js';
 

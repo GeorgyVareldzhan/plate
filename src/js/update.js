@@ -13,7 +13,9 @@ let reloading = false;
 
 export function setupAutoUpdate() {
   // No service worker on the dev server: it would serve stale files
-  if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+  if (import.meta.env.DEV || !('serviceWorker' in navigator)) {
+    return;
+  }
 
   // No controller — this is the first install (or a hard reload): the page is already fresh
   const hadController = Boolean(navigator.serviceWorker.controller);
@@ -21,12 +23,16 @@ export function setupAutoUpdate() {
   navigator.serviceWorker.register('sw.js')
     .then((registration) => {
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) registration.update().catch(() => {});
+        if (!document.hidden) {
+          registration.update().catch(() => {});
+        }
       });
     })
     .catch(() => {});
 
-  if (!hadController) return;
+  if (!hadController) {
+    return;
+  }
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     pending = true;
@@ -40,14 +46,20 @@ export function setupAutoUpdate() {
 }
 
 function isBusy() {
-  if (document.querySelector('dialog[open]')) return true;
+  if (document.querySelector('dialog[open]')) {
+    return true;
+  }
   const tag = document.activeElement?.tagName;
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
 }
 
 async function tryReload() {
-  if (!pending || reloading) return;
-  if (!document.hidden && isBusy()) return;
+  if (!pending || reloading) {
+    return;
+  }
+  if (!document.hidden && isBusy()) {
+    return;
+  }
   reloading = true;
 
   try {

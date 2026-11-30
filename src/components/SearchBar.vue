@@ -36,10 +36,16 @@ function cancel() {
 
 // Scrolling the results with a finger hides the keyboard
 let startY = null;
-const onTouchStart = (e) => { startY = e.touches[0].clientY; };
+const onTouchStart = (e) => {
+  startY = e.touches[0].clientY;
+};
 const onTouchMove = (e) => {
-  if (document.activeElement !== input.value || startY === null || root.value.contains(e.target)) return;
-  if (Math.abs(e.touches[0].clientY - startY) > 10) input.value.blur();
+  if (document.activeElement !== input.value || startY === null || root.value.contains(e.target)) {
+    return;
+  }
+  if (Math.abs(e.touches[0].clientY - startY) > 10) {
+    input.value.blur();
+  }
 };
 let area = null;
 onMounted(() => {

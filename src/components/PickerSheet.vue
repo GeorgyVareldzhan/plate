@@ -17,6 +17,7 @@ import SearchBar from './SearchBar.vue';
 import ProductRow from './ProductRow.vue';
 import DishRowBody from './DishRowBody.vue';
 import AddRow from './AddRow.vue';
+import { CHIP_ALL } from '../js/constants.js';
 
 const FREQUENT_LIMIT = 10;
 const DISHES = 'dishes';
@@ -29,13 +30,17 @@ const bar = ref(null);
 const options = shallowRef(null); // { title, onProduct, dishes?, onDish? }
 const query = ref('');
 const q = computed(() => query.value.trim());
-const activeChip = ref('all'); // section filter while searching
+const activeChip = ref(CHIP_ALL); // section filter while searching
 const spyActive = ref(null); // section at the top while not searching
-watch(query, () => { activeChip.value = 'all'; });
+watch(query, () => {
+  activeChip.value = CHIP_ALL;
+});
 
 const dishes = computed(() => options.value?.dishes ?? []);
 
-/** Most frequently added products, most used first; ties go to the one used more recently */
+/**
+ * Most frequently added products, most used first; ties go to the one used more recently
+ */
 const frequent = computed(() => {
   const byId = new Map(products.value.map((p) => [p.id, p]));
   return [...usage.value.entries()]
@@ -50,8 +55,8 @@ const groups = computed(() => groupProducts(products.value, [{ id: FREQUENT, tit
 // Search
 const foundDishes = computed(() => (q.value ? search(dishes.value, q.value) : []));
 const results = computed(() => (q.value ? searchProducts(products.value, q.value, usage.value) : []));
-const showDishes = computed(() => foundDishes.value.length > 0 && (activeChip.value === 'all' || activeChip.value === DISHES));
-const shown = computed(() => (activeChip.value === 'all' ? results.value
+const showDishes = computed(() => foundDishes.value.length > 0 && (activeChip.value === CHIP_ALL || activeChip.value === DISHES));
+const shown = computed(() => (activeChip.value === CHIP_ALL ? results.value
   : results.value.filter(({ item }) => productCategory(item) === activeChip.value)));
 
 const chips = computed(() => {
@@ -61,12 +66,18 @@ const chips = computed(() => {
       ...(frequent.value.length ? [{ id: FREQUENT, label: t('picker.frequent') }] : []),
     ]);
   }
-  if (!results.value.length && !foundDishes.value.length) return [];
+  if (!results.value.length && !foundDishes.value.length) {
+    return [];
+  }
   const extra = foundDishes.value.length ? [{ id: DISHES, label: t('picker.dishes'), count: foundDishes.value.length }] : [];
   return resultChips(results.value, extra);
 });
 // A filter that has no matches any more falls back to "All"
-watch(chips, (list) => { if (q.value && !list.some((c) => c.id === activeChip.value)) activeChip.value = 'all'; });
+watch(chips, (list) => {
+  if (q.value && !list.some((c) => c.id === activeChip.value)) {
+    activeChip.value = CHIP_ALL;
+  }
+});
 
 function pickChip(id) {
   if (q.value) {
@@ -85,12 +96,14 @@ onMounted(() => {
     chips: () => bar.value.chipsEl,
     scrollRoot: dialog.value,
     enabled: () => !q.value,
-    onActive: (id) => { spyActive.value = id; },
+    onActive: (id) => {
+      spyActive.value = id;
+    },
   });
   sheets.picker = async (opts) => {
     options.value = opts;
     query.value = '';
-    activeChip.value = 'all';
+    activeChip.value = CHIP_ALL;
     await nextTick();
     dialog.value.showModal();
     dialog.value.scrollTop = 0;
@@ -100,18 +113,24 @@ onMounted(() => {
 onBeforeUnmount(() => spy.stop());
 
 function pickProduct(product) {
-  if (dialog.value.open) dialog.value.close();
+  if (dialog.value.open) {
+    dialog.value.close();
+  }
   options.value.onProduct(product);
 }
 
 function pickDish(dish) {
-  if (dialog.value.open) dialog.value.close();
+  if (dialog.value.open) {
+    dialog.value.close();
+  }
   options.value.onDish(dish);
 }
 
 async function createProduct(name) {
   const product = await openProductDialog(null, { name });
-  if (product?.id) pickProduct(product);
+  if (product?.id) {
+    pickProduct(product);
+  }
 }
 </script>
 

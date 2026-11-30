@@ -30,38 +30,56 @@ export function initSheetSwipe() {
   };
 
   addEventListener('touchstart', (e) => {
-    if (g || e.touches.length !== 1) return;
+    if (g || e.touches.length !== 1) {
+      return;
+    }
     const dialog = e.target.closest?.('dialog.sheet[open]');
-    if (!dialog || dialog.scrollTop > 0) return;
+    if (!dialog || dialog.scrollTop > 0) {
+      return;
+    }
     const { clientX, clientY } = e.touches[0];
     g = { dialog, startX: clientX, startY: clientY, active: false, y: 0, velocity: 0, t: e.timeStamp };
   }, { passive: true });
 
   addEventListener('touchmove', (e) => {
-    if (!g || g.finishing) return;
+    if (!g || g.finishing) {
+      return;
+    }
     const { clientX, clientY } = e.touches[0];
     const mx = clientX - g.startX;
     const my = clientY - g.startY;
     if (!g.active) {
       // Pulling up or sideways, or the sheet has scrolled meanwhile: not ours
-      if (my < 0 || Math.abs(mx) > Math.abs(my) || g.dialog.scrollTop > 0) { g = null; return; }
+      if (my < 0 || Math.abs(mx) > Math.abs(my) || g.dialog.scrollTop > 0) {
+        g = null;
+        return;
+      }
       e.preventDefault(); // claim the touch before iOS starts its bounce
-      if (my < SLOP) return;
+      if (my < SLOP) {
+        return;
+      }
       g.active = true;
       document.activeElement?.blur?.();
     }
     e.preventDefault();
     const y = Math.max(0, my);
     const dt = e.timeStamp - g.t;
-    if (dt > 0) g.velocity = (y - g.y) / dt;
+    if (dt > 0) {
+      g.velocity = (y - g.y) / dt;
+    }
     g.y = y;
     g.t = e.timeStamp;
     place(g.dialog, y, false);
   }, { passive: false });
 
   const end = async () => {
-    if (!g || g.finishing) return;
-    if (!g.active) { g = null; return; }
+    if (!g || g.finishing) {
+      return;
+    }
+    if (!g.active) {
+      g = null;
+      return;
+    }
     g.finishing = true;
     const { dialog } = g;
     const close = g.y > dialog.offsetHeight * COMMIT || (g.velocity > FLICK && g.y > SLOP);

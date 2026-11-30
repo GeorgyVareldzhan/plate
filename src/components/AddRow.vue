@@ -1,5 +1,7 @@
 <script setup>
-/** "+ Add …" row at the end of a list */
+/**
+ * "+ Add …" row at the end of a list
+ */
 import AppIcon from './AppIcon.vue';
 
 defineProps({ label: { type: String, required: true } });

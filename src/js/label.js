@@ -9,12 +9,15 @@
  */
 import { LABEL_WORDS, KCAL_UNIT, KJ_UNIT, WEIGHT_UNIT, PORTION_BEFORE } from './i18n/label-words.js';
 import { normalizeSearch } from './i18n/search.ru.js';
+import { MACRO_KEYS } from './constants.js';
 
-const MACROS = ['protein', 'fat', 'carbs'];
+const MACROS = MACRO_KEYS;
 const NUMBER = /(\d+(?:[.,]\d+)?)/g;
 const KJ_PER_KCAL = 4.184;
 
-/** Numbers in the text except portion sizes ("на 100 г"): [{ value, start, end }] */
+/**
+ * Numbers in the text except portion sizes ("на 100 г"): [{ value, start, end }]
+ */
 function numbers(text) {
   return [...text.matchAll(NUMBER)].filter((m) => !PORTION_BEFORE.test(text.slice(0, m.index))).map((m) => ({
     value: Number(m[1].replace(',', '.')),
@@ -23,7 +26,9 @@ function numbers(text) {
   }));
 }
 
-/** First position of a word pattern, or -1 */
+/**
+ * First position of a word pattern, or -1
+ */
 function find(text, pattern) {
   const m = pattern.exec(text);
   return m ? m.index + m[0].length : -1;
@@ -35,7 +40,9 @@ const MAX_CANDIDATES = 3;
 
 const isEnergy = (text, x) => KCAL_UNIT.test(text.slice(x.end)) || KJ_UNIT.test(text.slice(x.end));
 
-/** { protein: [values…], fat: […], carbs: […] } */
+/**
+ * { protein: [values…], fat: […], carbs: […] }
+ */
 function parseMacros(text, nums) {
   const positions = MACROS.map((key) => [key, find(text, LABEL_WORDS[key])]).filter(([, at]) => at >= 0);
   const starts = positions.map(([, at]) => at).sort((a, b) => a - b);
@@ -54,18 +61,24 @@ function parseMacros(text, nums) {
     // Inline layout: the numbers follow their word before the next word
     for (const [key, at] of positions) {
       const values = inline(at).map((x) => x.value).filter((v) => v <= 100);
-      if (values.length) result[key] = values.slice(0, MAX_CANDIDATES);
+      if (values.length) {
+        result[key] = values.slice(0, MAX_CANDIDATES);
+      }
     }
   } else {
     const after = nums.filter((x) => x.start > ordered.at(-1)[1] && !isEnergy(text, x));
     ordered.forEach(([key], i) => {
-      if (after[i] && after[i].value <= 100) result[key] = [after[i].value];
+      if (after[i] && after[i].value <= 100) {
+        result[key] = [after[i].value];
+      }
     });
   }
   return result;
 }
 
-/** Calorie candidates, most likely first */
+/**
+ * Calorie candidates, most likely first
+ */
 function parseKcal(text, nums) {
   const found = [];
   // "Энергетическая ценность 1046 кДж / 250 ккал", "калорийность 290 / 116 ккал" (per 100 g first):
@@ -78,9 +91,13 @@ function parseKcal(text, nums) {
   found.push(...nums.filter((x) => KCAL_UNIT.test(text.slice(x.end))).map((x) => x.value));
   // "ккал 250" or "ккал/кДж 250/1046": the unit comes before the number
   const unit = find(text, /ккал|kcal/);
-  if (unit >= 0) found.push(...nums.filter((x) => x.start >= unit && x.start < unit + 20).map((x) => x.value));
+  if (unit >= 0) {
+    found.push(...nums.filter((x) => x.start >= unit && x.start < unit + 20).map((x) => x.value));
+  }
   const kj = nums.find((x) => KJ_UNIT.test(text.slice(x.end)));
-  if (kj) found.push(Math.round(kj.value / KJ_PER_KCAL));
+  if (kj) {
+    found.push(Math.round(kj.value / KJ_PER_KCAL));
+  }
   return [...new Set(found.filter((v) => v > 0 && v <= 900))].slice(0, MAX_CANDIDATES);
 }
 
@@ -111,11 +128,15 @@ export function parseLabelCandidates(raw) {
   const nums = numbers(text);
   const result = parseMacros(text, nums);
   const kcal = parseKcal(text, nums);
-  if (kcal.length) result.kcal = kcal;
+  if (kcal.length) {
+    result.kcal = kcal;
+  }
   return result;
 }
 
-/** { kcal?, protein?, fat?, carbs? } — only the values found */
+/**
+ * { kcal?, protein?, fat?, carbs? } — only the values found
+ */
 export function parseLabel(raw) {
   return Object.fromEntries(Object.entries(parseLabelCandidates(raw)).map(([key, values]) => [key, values[0]]));
 }

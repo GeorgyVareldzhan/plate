@@ -1,4 +1,7 @@
-/** Nutrition calculations and target checks */
+/**
+ * Nutrition calculations and target checks
+ */
+import { NUTRIENT, STATUS } from './constants.js';
 
 // Allowed deviation from the target for highlighting
 export const TOLERANCE = 0.03;
@@ -8,13 +11,22 @@ export const KCAL_PER_GRAM = { protein: 4, fat: 9, carbs: 4 };
 
 // [key, translation key of the one-letter label]
 export const MACROS = [
-  ['protein', 'macro.p'],
-  ['fat', 'macro.f'],
-  ['carbs', 'macro.c'],
+  [NUTRIENT.PROTEIN, 'macro.p'],
+  [NUTRIENT.FAT, 'macro.f'],
+  [NUTRIENT.CARBS, 'macro.c'],
 ];
 
-// Target direction: max — "at most", min — "at least"
-export const TARGET_DIRECTION = { kcal: 'max', protein: 'min', fat: 'max', carbs: 'max' };
+/**
+ * Which way a target works: at most or at least
+ */
+export const DIRECTION = Object.freeze({ AT_MOST: 'atMost', AT_LEAST: 'atLeast' });
+
+export const TARGET_DIRECTION = {
+  [NUTRIENT.KCAL]: DIRECTION.AT_MOST,
+  [NUTRIENT.PROTEIN]: DIRECTION.AT_LEAST,
+  [NUTRIENT.FAT]: DIRECTION.AT_MOST,
+  [NUTRIENT.CARBS]: DIRECTION.AT_MOST,
+};
 
 // carryOver — calories over or under the target move to the following days
 export const EMPTY_TARGETS = { kcal: null, protein: null, fat: null, carbs: null, carryOver: false };
@@ -24,7 +36,9 @@ export const EMPTY_TARGETS = { kcal: null, protein: null, fat: null, carbs: null
 export const CARRY_DAYS = 2;
 export const CARRY_LIMIT = 0.1;
 
-/** Nutrition of a product portion (product values are per 100 g) */
+/**
+ * Nutrition of a product portion (product values are per 100 g)
+ */
 export function portion(product, grams) {
   const k = grams / 100;
   return {
@@ -35,14 +49,20 @@ export function portion(product, grams) {
   };
 }
 
-/** Sum over items; productsById — Map id → product */
+/**
+ * Sum over items; productsById — Map id → product
+ */
 export function sumNutrition(items, productsById) {
   const total = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   for (const item of items) {
     const product = productsById.get(item.productId);
-    if (!product) continue;
+    if (!product) {
+      continue;
+    }
     const p = portion(product, item.grams);
-    for (const key of Object.keys(total)) total[key] += p[key];
+    for (const key of Object.keys(total)) {
+      total[key] += p[key];
+    }
   }
   return total;
 }
@@ -52,10 +72,12 @@ export function sumNutrition(items, productsById) {
  * 'ok' — within target, 'bad' — off target, null — no target set.
  */
 export function targetStatus(key, value, target) {
-  if (!(target > 0)) return null;
-  return TARGET_DIRECTION[key] === 'max'
-    ? (value <= target * (1 + TOLERANCE) ? 'ok' : 'bad')
-    : (value >= target * (1 - TOLERANCE) ? 'ok' : 'bad');
+  if (!(target > 0)) {
+    return null;
+  }
+  return TARGET_DIRECTION[key] === DIRECTION.AT_MOST
+    ? (value <= target * (1 + TOLERANCE) ? STATUS.OK : STATUS.BAD)
+    : (value >= target * (1 - TOLERANCE) ? STATUS.OK : STATUS.BAD);
 }
 
 /**
@@ -63,27 +85,35 @@ export function targetStatus(key, value, target) {
  * through orange to green); null when reached or for other targets — the status color applies.
  */
 export function targetProgress(key, value, target) {
-  if (TARGET_DIRECTION[key] !== 'min' || !(target > 0)) return null;
+  if (TARGET_DIRECTION[key] !== DIRECTION.AT_LEAST || !(target > 0)) {
+    return null;
+  }
   const share = value / (target * (1 - TOLERANCE));
   return share >= 1 ? null : Math.max(0, share);
 }
 
 export const statusClass = (status) => (status ? `is-${status}` : '');
 
-/** ISO date (YYYY-MM-DD) shifted by a number of days */
+/**
+ * ISO date (YYYY-MM-DD) shifted by a number of days
+ */
 export function shiftIso(iso, days) {
   const [y, m, d] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, d + days));
   return date.toISOString().slice(0, 10);
 }
 
-/** Day of the week counted from Monday: 0 — Monday … 6 — Sunday */
+/**
+ * Day of the week counted from Monday: 0 — Monday … 6 — Sunday
+ */
 export function weekdayFromMonday(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
 }
 
-/** Monday of the week the date belongs to */
+/**
+ * Monday of the week the date belongs to
+ */
 export const weekStart = (iso) => shiftIso(iso, -weekdayFromMonday(iso));
 
 /**
@@ -108,14 +138,18 @@ export function kcalTargets(days, productsById) {
   const byDate = new Map();
   for (const day of days) {
     const other = byDate.get(day.date);
-    if (!other || day.createdAt > other.createdAt) byDate.set(day.date, day);
+    if (!other || day.createdAt > other.createdAt) {
+      byDate.set(day.date, day);
+    }
   }
   const memo = new Map();
   const eaten = (day) => sumNutrition(day.meals.flatMap((m) => m.items), productsById).kcal;
   const hasItems = (day) => day.meals.some((m) => m.items.length);
 
   function resolve(day) {
-    if (memo.has(day)) return memo.get(day);
+    if (memo.has(day)) {
+      return memo.get(day);
+    }
     const base = day.targets?.kcal > 0 ? day.targets.kcal : null;
     let carry = 0;
     let capped = false;
@@ -123,10 +157,17 @@ export function kcalTargets(days, productsById) {
     if (base && day.targets.carryOver) {
       for (let k = 1; k <= CARRY_DAYS; k++) {
         const prev = byDate.get(shiftIso(day.date, -k));
-        if (!prev || prev === day || !hasItems(prev) || !(prev.targets?.kcal > 0)) continue;
-        if (weekStart(prev.date) !== weekStart(day.date)) continue;
+        if (!prev || prev === day || !hasItems(prev) || !(prev.targets?.kcal > 0)) {
+          continue;
+        }
+        if (weekStart(prev.date) !== weekStart(day.date)) {
+          continue;
+        }
         const { deviation, spreadDays } = resolve(prev);
-        if (!(deviation > 0)) continue; // only going over is carried; staying under gives nothing
+        // Only going over is carried; staying under gives nothing
+        if (!(deviation > 0)) {
+          continue;
+        }
         const share = -deviation / spreadDays;
         sources.push({ date: prev.date, deviation, share });
         carry += share;

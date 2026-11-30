@@ -1,5 +1,7 @@
 <script setup>
-/** Bottom action sheet opened with actionSheet() from ui.js */
+/**
+ * Bottom action sheet opened with actionSheet() from ui.js
+ */
 import { nextTick, ref, watch } from 'vue';
 import { t } from '../js/i18n.js';
 import { actionSheetState } from '../js/ui.js';
@@ -7,9 +9,13 @@ import { actionSheetState } from '../js/ui.js';
 const dialog = ref(null);
 
 watch(actionSheetState, async (state) => {
-  if (!state) return;
+  if (!state) {
+    return;
+  }
   await nextTick();
-  if (actionSheetState.value === state && !dialog.value.open) dialog.value.showModal();
+  if (actionSheetState.value === state && !dialog.value.open) {
+    dialog.value.showModal();
+  }
 });
 
 function close() {
@@ -24,7 +30,9 @@ function run(action) {
 
 // Closed by Escape. The 'close' event comes later than close(): ignore it from a replaced sheet
 function onClose(e) {
-  if (e.target === dialog.value && !dialog.value.open) actionSheetState.value = null;
+  if (e.target === dialog.value && !dialog.value.open) {
+    actionSheetState.value = null;
+  }
 }
 </script>
 

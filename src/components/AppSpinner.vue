@@ -1,5 +1,7 @@
 <script setup>
-/** Spinner like UIActivityIndicatorView: 8 spokes fading in turn */
+/**
+ * Spinner like UIActivityIndicatorView: 8 spokes fading in turn
+ */
 defineProps({ size: { type: Number, default: 20 } });
 </script>
 

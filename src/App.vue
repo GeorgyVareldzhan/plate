@@ -1,5 +1,7 @@
 <script setup>
-/** The app shell: the current screen, the tab bar and the sheets shared by screens */
+/**
+ * The app shell: the current screen, the tab bar and the sheets shared by screens
+ */
 import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { session, goBack, daysOf } from './js/router.js';
@@ -10,13 +12,26 @@ import ActionSheet from './components/ActionSheet.vue';
 import AccountSheet from './components/AccountSheet.vue';
 import PickerSheet from './components/PickerSheet.vue';
 import ProductSheet from './components/ProductSheet.vue';
+import { ROUTE } from './js/constants.js';
 
 const route = useRoute();
 
 onMounted(() => {
   initBackSwipe({
-    day: { parent: 'days', back: async () => { await flushEdits(); await goBack(daysOf(route)); } },
-    dish: { parent: 'dishes', back: async () => { await flushEdits(); await goBack('dishes'); } },
+    day: {
+      parent: ROUTE.DAYS,
+      back: async () => {
+        await flushEdits();
+        await goBack(daysOf(route));
+      },
+    },
+    dish: {
+      parent: ROUTE.DISHES,
+      back: async () => {
+        await flushEdits();
+        await goBack(ROUTE.DISHES);
+      },
+    },
   }, { current: () => route.name });
 });
 </script>

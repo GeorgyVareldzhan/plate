@@ -1,5 +1,7 @@
 <script setup>
-/** "Day" screen: targets, meals, portions and totals */
+/**
+ * "Day" screen: targets, meals, portions and totals
+ */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { db } from '../js/db.js';
@@ -24,6 +26,7 @@ import AddRow from '../components/AddRow.vue';
 import ItemRow from '../components/ItemRow.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import ProgressRing from '../components/ProgressRing.vue';
+import { COLLECTION, NUTRIENT, ROUTE } from '../js/constants.js';
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -32,7 +35,9 @@ const props = defineProps({
 const router = useRouter();
 const route = useRoute();
 const readonly = computed(() => Boolean(props.user));
-/** Products for this day's items: the friend's when it is a friend's day */
+/**
+ * Products for this day's items: the friend's when it is a friend's day
+ */
 const byId = computed(() => (props.user ? friendProductsById(props.user) : productsById.value));
 
 const MAX_MEALS = 10;
@@ -42,10 +47,10 @@ const MIN_WEIGHT = 20;
 const MAX_WEIGHT = 400;
 const MACRO_NAMES = { protein: 'macro.protein', fat: 'macro.fat', carbs: 'macro.carbs' };
 const TARGET_FIELDS = [
-  { key: 'kcal', label: 'macro.kcal', hint: 'targets.atMost', unit: 'unit.kcal' },
-  { key: 'protein', label: 'macro.protein', hint: 'targets.atLeast', unit: 'unit.g' },
-  { key: 'fat', label: 'macro.fat', hint: 'targets.atMost', unit: 'unit.g' },
-  { key: 'carbs', label: 'macro.carbs', hint: 'targets.atMost', unit: 'unit.g' },
+  { key: NUTRIENT.KCAL, label: 'macro.kcal', hint: 'targets.atMost', unit: 'unit.kcal' },
+  { key: NUTRIENT.PROTEIN, label: 'macro.protein', hint: 'targets.atLeast', unit: 'unit.g' },
+  { key: NUTRIENT.FAT, label: 'macro.fat', hint: 'targets.atMost', unit: 'unit.g' },
+  { key: NUTRIENT.CARBS, label: 'macro.carbs', hint: 'targets.atMost', unit: 'unit.g' },
 ];
 
 const day = ref(null); // working copy of the open day, saved with a delay
@@ -64,32 +69,42 @@ const allItems = (d) => d.meals.flatMap((m) => m.items);
 /* ---------- Loading and saving ---------- */
 
 function load() {
-  const d = props.user ? friendDay(props.user, props.id) : db.get('days', props.id);
+  const d = props.user ? friendDay(props.user, props.id) : db.get(COLLECTION.DAYS, props.id);
   if (!d) {
     router.replace(daysOf(route));
     return;
   }
   d.targets = { ...EMPTY_TARGETS, ...d.targets };
-  if (!d.meals.length) d.meals.push({ items: [] });
+  if (!d.meals.length) {
+    d.meals.push({ items: [] });
+  }
   day.value = d;
   movingMeal.value = null;
   weightText.value = d.weight != null ? toInput(d.weight) : '';
 }
 
 const saveSoon = debounce(() => {
-  if (!day.value || readonly.value) return;
+  if (!day.value || readonly.value) {
+    return;
+  }
   day.value.updatedAt = Date.now();
-  db.put('days', day.value);
+  db.put(COLLECTION.DAYS, day.value);
 }, 400);
 
-/** After any edit: the summary stops counting up and shows the real totals; the day is saved soon */
+/**
+ * After any edit: the summary stops counting up and shows the real totals; the day is saved soon
+ */
 function changed() {
   stopCount();
   saveSoon();
 }
 
 const unregister = registerFlush(() => saveSoon.flush());
-const flushOnHide = () => { if (document.hidden) saveSoon.flush(); };
+const flushOnHide = () => {
+  if (document.hidden) {
+    saveSoon.flush();
+  }
+};
 document.addEventListener('visibilitychange', flushOnHide);
 onBeforeRouteLeave(() => saveSoon.flush());
 onBeforeRouteUpdate(() => saveSoon.flush());
@@ -101,9 +116,13 @@ onBeforeUnmount(() => {
 
 /* ---------- Totals ---------- */
 
-/** The rest of the days — previous days set the calorie target with carry-over */
+/**
+ * The rest of the days — previous days set the calorie target with carry-over
+ */
 const otherDays = computed(() => (props.user ? friendDays(props.user) : days.value).filter((d) => d.id !== day.value?.id));
-/** Calorie target of the open day, with carry-over from the previous days */
+/**
+ * Calorie target of the open day, with carry-over from the previous days
+ */
 const kcal = computed(() => kcalTargets([...otherDays.value, day.value], byId.value)(day.value));
 const targets = computed(() => ({ ...day.value.targets, kcal: kcal.value.target }));
 const real = computed(() => sumNutrition(allItems(day.value), byId.value));
@@ -112,16 +131,23 @@ const real = computed(() => sumNutrition(allItems(day.value), byId.value));
 const shown = ref(1);
 let countUp = 0;
 
-/** Summary fills from zero when a day opens: ring, numbers and bars with their colors on the way */
+/**
+ * Summary fills from zero when a day opens: ring, numbers and bars with their colors on the way
+ */
 function animateTotals() {
   cancelAnimationFrame(countUp);
-  if (reducedMotion()) { shown.value = 1; return; }
+  if (reducedMotion()) {
+    shown.value = 1;
+    return;
+  }
   const start = performance.now();
   const ease = (x) => 1 - (1 - x) ** 3;
   const frame = (now) => {
     const x = Math.min(1, (now - start) / COUNT_UP_MS);
     shown.value = ease(x);
-    if (x < 1) countUp = requestAnimationFrame(frame);
+    if (x < 1) {
+      countUp = requestAnimationFrame(frame);
+    }
   };
   shown.value = 0;
   countUp = requestAnimationFrame(frame);
@@ -134,19 +160,34 @@ function stopCount() {
 
 load();
 animateTotals();
-watch(() => props.id, () => { load(); animateTotals(); }); // another day in the same screen (a copy)
-watch(remoteTick, () => { if (!readonly.value) load(); }); // changed on another device
-watch(friendRevision, () => { if (readonly.value) load(); }); // the friend changed the day
+watch(() => props.id, () => {
+  load();
+  animateTotals();
+}); // another day in the same screen (a copy)
+watch(remoteTick, () => {
+  if (!readonly.value) {
+    load();
+  }
+}); // changed on another device
+watch(friendRevision, () => {
+  if (readonly.value) {
+    load();
+  }
+}); // the friend changed the day
 
 const sum = computed(() => (shown.value === 1 ? real.value
   : Object.fromEntries(Object.entries(real.value).map(([k, v]) => [k, v * shown.value]))));
-const kcalStatus = computed(() => targetStatus('kcal', sum.value.kcal, targets.value.kcal));
-const realStatus = computed(() => targetStatus('kcal', real.value.kcal, targets.value.kcal));
+const kcalStatus = computed(() => targetStatus(NUTRIENT.KCAL, sum.value.kcal, targets.value.kcal));
+const realStatus = computed(() => targetStatus(NUTRIENT.KCAL, real.value.kcal, targets.value.kcal));
 
-/** "Left / Over" calorie hint */
+/**
+ * "Left / Over" calorie hint
+ */
 const hint = computed(() => {
   const target = targets.value.kcal;
-  if (!target) return '';
+  if (!target) {
+    return '';
+  }
   const diff = target - real.value.kcal;
   return diff >= 0 ? t('summary.left', { value: fmt0.format(diff) }) : t('summary.over', { value: fmt0.format(-diff) });
 });
@@ -198,14 +239,20 @@ let observer = null;
  */
 function keepTotalsAboveKeyboard() {
   const vv = window.visualViewport;
-  if (!vv || !totalsEl.value) return;
+  if (!vv || !totalsEl.value) {
+    return;
+  }
   const offset = window.innerHeight - vv.height - vv.offsetTop;
   totalsEl.value.style.setProperty('--kb-offset', offset > 1 ? `${-offset}px` : '0px');
 }
 
 onMounted(() => {
-  observer = new IntersectionObserver(([entry]) => { totalsVisible.value = !entry.isIntersecting; }, { threshold: 0 });
-  if (summaryEl.value) observer.observe(summaryEl.value);
+  observer = new IntersectionObserver(([entry]) => {
+    totalsVisible.value = !entry.isIntersecting;
+  }, { threshold: 0 });
+  if (summaryEl.value) {
+    observer.observe(summaryEl.value);
+  }
   window.visualViewport?.addEventListener('resize', keepTotalsAboveKeyboard);
   window.visualViewport?.addEventListener('scroll', keepTotalsAboveKeyboard);
 });
@@ -219,7 +266,9 @@ onBeforeUnmount(() => {
 
 function onDateClick(e) {
   // In desktop browsers a transparent date input doesn't open the calendar by itself
-  try { e.target.showPicker(); } catch { /* iOS opens it by itself */ }
+  try {
+    e.target.showPicker();
+  } catch { /* iOS opens it by itself */ }
 }
 
 function onDateChange(e) {
@@ -231,11 +280,16 @@ function onDateChange(e) {
   changed();
 }
 
-/** Morning weight of the day; empty or out of range — not set */
+/**
+ * Morning weight of the day; empty or out of range — not set
+ */
 function onWeightInput(e) {
   const value = num(e.target.value);
-  if (Number.isFinite(value) && value >= MIN_WEIGHT && value <= MAX_WEIGHT) day.value.weight = Math.round(value * 10) / 10;
-  else delete day.value.weight;
+  if (Number.isFinite(value) && value >= MIN_WEIGHT && value <= MAX_WEIGHT) {
+    day.value.weight = Math.round(value * 10) / 10;
+  } else {
+    delete day.value.weight;
+  }
   saveSoon();
 }
 
@@ -245,7 +299,9 @@ function onWeightInput(e) {
  */
 const weightNote = computed(() => {
   const previous = otherDays.value.find((d) => d.date === shiftIso(day.value.date, -1) && d.weight != null);
-  if (day.value.weight == null || !previous) return null;
+  if (day.value.weight == null || !previous) {
+    return null;
+  }
   const delta = Math.round((day.value.weight - previous.weight) * 10) / 10;
   return {
     cls: delta < 0 ? 'is-ok' : delta > 0 ? 'is-bad' : '',
@@ -269,7 +325,9 @@ function openDayActions() {
   ]);
 }
 
-/** Day menu image to the system share sheet (synchronous — Safari requires a user gesture) */
+/**
+ * Day menu image to the system share sheet (synchronous — Safari requires a user gesture)
+ */
 function shareDay() {
   const date = fullDate(day.value.date);
   const canvas = renderDayImage({ day: day.value, productsById: productsById.value, date, kcalTarget: kcal.value.target });
@@ -277,24 +335,28 @@ function shareDay() {
   shareFile(file, `Plate · ${date}`);
 }
 
-/** Copy a day to today: targets and meals with portions */
+/**
+ * Copy a day to today: targets and meals with portions
+ */
 async function copyDay() {
   await saveSoon.flush();
   const now = Date.now();
-  const id = db.put('days', {
+  const id = db.put(COLLECTION.DAYS, {
     date: todayIso(),
     targets: { ...day.value.targets },
     meals: day.value.meals.map((m) => ({ items: m.items.map((i) => ({ ...i })) })),
     createdAt: now,
     updatedAt: now,
   });
-  router.replace({ name: 'day', params: { id } });
+  router.replace({ name: ROUTE.DAY, params: { id } });
 }
 
 function deleteDay() {
-  if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.value.date) }))) return;
+  if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.value.date) }))) {
+    return;
+  }
   saveSoon.cancel();
-  db.delete('days', day.value.id);
+  db.delete(COLLECTION.DAYS, day.value.id);
   goBack(daysOf(route));
 }
 
@@ -304,9 +366,14 @@ function openTargets() {
   const form = targetsForm.value;
   for (const [key, value] of Object.entries(day.value.targets)) {
     const field = form.elements[key];
-    if (!field) continue;
-    if (field.type === 'checkbox') field.checked = Boolean(value);
-    else field.value = value ? toInput(value) : '';
+    if (!field) {
+      continue;
+    }
+    if (field.type === 'checkbox') {
+      field.checked = Boolean(value);
+    } else {
+      field.value = value ? toInput(value) : '';
+    }
   }
   targetsDialog.value.showModal();
 }
@@ -326,7 +393,9 @@ function onTargetInput(e) {
 const mealKcal = (meal) => sumNutrition(meal.items, byId.value).kcal;
 
 async function addMeal() {
-  if (day.value.meals.length >= MAX_MEALS) return;
+  if (day.value.meals.length >= MAX_MEALS) {
+    return;
+  }
   day.value.meals.push({ items: [] });
   saveSoon();
   await nextTick();
@@ -335,10 +404,16 @@ async function addMeal() {
 
 function removeMeal(index) {
   const meal = day.value.meals[index];
-  if (meal.items.length && !confirm(t('meal.deleteConfirm', { n: index + 1 }))) return;
+  if (meal.items.length && !confirm(t('meal.deleteConfirm', { n: index + 1 }))) {
+    return;
+  }
   day.value.meals.splice(index, 1);
-  if (!day.value.meals.length) day.value.meals.push({ items: [] });
-  if (movingMeal.value !== null && movingMeal.value >= day.value.meals.length) movingMeal.value = null;
+  if (!day.value.meals.length) {
+    day.value.meals.push({ items: [] });
+  }
+  if (movingMeal.value !== null && movingMeal.value >= day.value.meals.length) {
+    movingMeal.value = null;
+  }
   changed();
 }
 
@@ -347,23 +422,33 @@ function removeItem(meal, index) {
   changed();
 }
 
-/** Long press on a meal header shows up / down arrows; a tap anywhere else hides them */
+/**
+ * Long press on a meal header shows up / down arrows; a tap anywhere else hides them
+ */
 function startMovingMeal(index) {
-  if (readonly.value || day.value.meals.length < 2) return;
+  if (readonly.value || day.value.meals.length < 2) {
+    return;
+  }
   movingMeal.value = index;
   const outside = (e) => {
-    if (e.target.closest('.section-head.is-moving')) return;
+    if (e.target.closest('.section-head.is-moving')) {
+      return;
+    }
     document.removeEventListener('pointerdown', outside, true);
     movingMeal.value = null;
   };
   document.addEventListener('pointerdown', outside, true);
 }
 
-/** Swap the meal with its neighbour; sections slide to their new places */
+/**
+ * Swap the meal with its neighbour; sections slide to their new places
+ */
 async function moveMeal(index, dir) {
   const meals = day.value.meals;
   const to = index + dir;
-  if (!meals[to]) return;
+  if (!meals[to]) {
+    return;
+  }
   const sections = () => [...mealsEl.value.children];
   const before = new Map(meals.map((m, i) => [toRaw(m), sections()[i].getBoundingClientRect().top]));
   [meals[index], meals[to]] = [meals[to], meals[index]];
@@ -373,24 +458,34 @@ async function moveMeal(index, dir) {
   meals.forEach((m, i) => {
     const el = sections()[i];
     const dy = before.get(toRaw(m)) - el.getBoundingClientRect().top;
-    if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    if (dy) {
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    }
   });
   sections()[to].querySelector('.section-head').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-/** Meal headers: long press starts moving the meal */
+/**
+ * Meal headers: long press starts moving the meal
+ */
 const vMealHold = {
   mounted(el, binding) {
     el.hold = binding.value;
     onLongPress(el, MEAL_HOLD_MS, () => el.hold(), { ignore: 'button' });
   },
-  updated(el, binding) { el.hold = binding.value; },
+  updated(el, binding) {
+    el.hold = binding.value;
+  },
 };
 
-/** Product rows can be dragged within a meal and to another meal */
+/**
+ * Product rows can be dragged within a meal and to another meal
+ */
 const vSortable = {
   mounted(el, binding) {
-    if (!binding.value) return;
+    if (!binding.value) {
+      return;
+    }
     sortableRow(el, {
       lists: () => [...mealsEl.value.querySelectorAll('.meal > .group')],
       onDrop: ({ fromList, fromIndex, toList, toIndex }) => {
@@ -441,7 +536,9 @@ async function addItems(meal, items, { merge = false } = {}) {
   const rows = mealsEl.value.children[mealIndex]?.querySelectorAll('.swipe');
   const last = Math.max(...touched.map((item) => meal.items.indexOf(item)));
   rows?.[last]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  requestAnimationFrame(() => { updated.value = new Set(touched.map(keyOf)); });
+  requestAnimationFrame(() => {
+    updated.value = new Set(touched.map(keyOf));
+  });
 }
 </script>
 

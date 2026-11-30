@@ -1,5 +1,7 @@
 <script setup>
-/** Progress bar; progress — on the way to a "not less than" target, see targetProgress */
+/**
+ * Progress bar; progress — on the way to a "not less than" target, see targetProgress
+ */
 import { computed } from 'vue';
 import { progressClass, progressStyle } from '../js/ui.js';
 

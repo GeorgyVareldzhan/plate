@@ -1,5 +1,7 @@
 <script setup>
-/** "Products" screen: the catalog and the user's own products by section, search, language switch */
+/**
+ * "Products" screen: the catalog and the user's own products by section, search, language switch
+ */
 import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { t, LANGUAGES, getLanguage, saveLanguage } from '../js/i18n.js';
 import { productCategory } from '../js/icons.js';
@@ -14,6 +16,7 @@ import AppIcon from '../components/AppIcon.vue';
 import AddRow from '../components/AddRow.vue';
 import ProductRow from '../components/ProductRow.vue';
 import SearchBar from '../components/SearchBar.vue';
+import { CHIP_ALL } from '../js/constants.js';
 
 defineOptions({ name: 'ProductsView' });
 
@@ -21,20 +24,28 @@ const list = ref(null);
 const bar = ref(null);
 const query = ref('');
 const q = computed(() => query.value.trim());
-const activeChip = ref('all'); // section filter while searching
+const activeChip = ref(CHIP_ALL); // section filter while searching
 const spyActive = ref(null); // section at the top while not searching
-watch(query, () => { activeChip.value = 'all'; });
+watch(query, () => {
+  activeChip.value = CHIP_ALL;
+});
 
 const groups = computed(() => groupProducts(products.value));
 const results = computed(() => (q.value ? searchProducts(products.value, q.value, usage.value) : []));
-const shown = computed(() => (activeChip.value === 'all' ? results.value
+const shown = computed(() => (activeChip.value === CHIP_ALL ? results.value
   : results.value.filter(({ item }) => productCategory(item) === activeChip.value)));
 const chips = computed(() => {
-  if (!q.value) return sectionChips(products.value);
+  if (!q.value) {
+    return sectionChips(products.value);
+  }
   return results.value.length ? resultChips(results.value) : [];
 });
 // A filter that has no matches any more falls back to "All"
-watch(chips, (all) => { if (q.value && !all.some((c) => c.id === activeChip.value)) activeChip.value = 'all'; });
+watch(chips, (all) => {
+  if (q.value && !all.some((c) => c.id === activeChip.value)) {
+    activeChip.value = CHIP_ALL;
+  }
+});
 
 function pickChip(id) {
   if (q.value) {
@@ -53,7 +64,9 @@ onMounted(() => {
     chips: () => bar.value.chipsEl,
     scrollRoot: window,
     enabled: () => !q.value && list.value?.isConnected,
-    onActive: (id) => { spyActive.value = id; },
+    onActive: (id) => {
+      spyActive.value = id;
+    },
   });
 });
 onActivated(async () => {
@@ -71,7 +84,9 @@ function chooseLanguage() {
   actionSheet(null, LANGUAGES.map(([code, name]) => ({
     label: code === getLanguage() ? `✓ ${name}` : name,
     onClick: () => {
-      if (code === getLanguage()) return;
+      if (code === getLanguage()) {
+        return;
+      }
       saveLanguage(code);
       location.reload(); // every screen is rebuilt in the new language; this screen is in the URL
     },

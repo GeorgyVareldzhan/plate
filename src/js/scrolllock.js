@@ -18,8 +18,11 @@ function unlock() {
 
 function update() {
   const open = document.querySelector('dialog[open]') !== null;
-  if (open && lockedAt === null) lock();
-  else if (!open && lockedAt !== null) unlock();
+  if (open && lockedAt === null) {
+    lock();
+  } else if (!open && lockedAt !== null) {
+    unlock();
+  }
 }
 
 export function initScrollLock() {

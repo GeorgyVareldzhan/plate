@@ -1,11 +1,15 @@
 <script setup>
-/** Sign in or create an account */
+/**
+ * Sign in or create an account
+ */
 import { reactive, ref } from 'vue';
 import { t, getLanguage } from '../js/i18n.js';
 import { signIn, signUp, resetPassword } from '../js/firebase.js';
 import { authErrorKey } from '../js/account.js';
 
-/** Creating accounts is hidden for now (the code stays): accounts are added by hand */
+/**
+ * Creating accounts is hidden for now (the code stays): accounts are added by hand
+ */
 const CAN_SIGN_UP = false;
 
 const form = reactive({ email: '', password: '' });
@@ -20,8 +24,14 @@ function toggleMode() {
 
 async function submit() {
   const email = form.email.trim();
-  if (!email) { error.value = t('auth.err.email'); return; }
-  if (signingUp.value && form.password.length < 6) { error.value = t('auth.err.weak'); return; }
+  if (!email) {
+    error.value = t('auth.err.email');
+    return;
+  }
+  if (signingUp.value && form.password.length < 6) {
+    error.value = t('auth.err.weak');
+    return;
+  }
   error.value = '';
   busy.value = true;
   try {
@@ -36,7 +46,10 @@ async function submit() {
 
 async function reset() {
   const email = form.email.trim();
-  if (!email) { error.value = t('auth.err.resetEmail'); return; }
+  if (!email) {
+    error.value = t('auth.err.resetEmail');
+    return;
+  }
   try {
     await resetPassword(email, getLanguage());
     error.value = '';

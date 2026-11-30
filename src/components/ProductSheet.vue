@@ -1,17 +1,20 @@
 <script setup>
-/** Product card: view a catalog product, edit or create one's own; nutrition from a label photo or text */
+/**
+ * Product card: view a catalog product, edit or create one's own; nutrition from a label photo or text
+ */
 import { computed, nextTick, onMounted, reactive, ref, shallowRef } from 'vue';
 import { db } from '../js/db.js';
 import { toInput } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import { ICONS, ICON_GROUPS } from '../js/icons.js';
 import { actionSheet } from '../js/ui.js';
-import { PRODUCT_FIELDS, MACRO_KEYS, kcalFromMacros, readProduct, deleteProduct } from '../js/products.js';
+import { PRODUCT_FIELDS, kcalFromMacros, readProduct, deleteProduct } from '../js/products.js';
 import { parseLabel, parseLabelCandidates } from '../js/label.js';
-import { readLabelPhoto, releaseOcr } from '../js/ocr.js';
+import { readLabelPhoto, releaseOcr, OCR_STAGE } from '../js/ocr.js';
 import { sheets } from '../js/sheets.js';
 import IconTile from './IconTile.vue';
 import AppSpinner from './AppSpinner.vue';
+import { MACRO_KEYS, NUTRIENT, NUTRIENT_KEYS } from '../js/constants.js';
 
 const MACRO_NAMES = { kcal: 'macro.kcal', protein: 'macro.protein', fat: 'macro.fat', carbs: 'macro.carbs' };
 
@@ -52,8 +55,12 @@ function open(product, prefill) {
   pasted.value = new Set();
   openedWith = product?.catalog ? null : formState();
   dialog.value.showModal();
-  if (!product && !source.name) setTimeout(() => nameInput.value?.focus(), 50);
-  return new Promise((resolve) => { resolveDialog = resolve; });
+  if (!product && !source.name) {
+    setTimeout(() => nameInput.value?.focus(), 50);
+  }
+  return new Promise((resolve) => {
+    resolveDialog = resolve;
+  });
 }
 
 onMounted(() => {
@@ -74,14 +81,18 @@ function save() {
     error.value = data;
     return;
   }
-  if (editing.value) data.id = editing.value.id;
+  if (editing.value) {
+    data.id = editing.value.id;
+  }
   data.id = db.put('products', data);
   result = data;
   dialog.value.close();
 }
 
 function remove() {
-  if (!deleteProduct(editing.value)) return;
+  if (!deleteProduct(editing.value)) {
+    return;
+  }
   result = { deleted: true };
   dialog.value.close();
 }
@@ -96,36 +107,50 @@ function chooseLabelSource() {
   ]);
 }
 
-/** Label text from the clipboard; if reading is not allowed, ask to paste it */
+/**
+ * Label text from the clipboard; if reading is not allowed, ask to paste it
+ */
 async function readLabelText() {
   try {
     const text = await navigator.clipboard.readText();
-    if (text.trim()) return text;
+    if (text.trim()) {
+      return text;
+    }
   } catch { /* denied or unsupported — fall back to a prompt */ }
   return prompt(t('product.pastePrompt')) ?? '';
 }
 
-/** Fill calories and macros from label text copied from a photo (iOS Live Text) */
+/**
+ * Fill calories and macros from label text copied from a photo (iOS Live Text)
+ */
 async function pasteFromLabel() {
   const text = await readLabelText();
-  if (!text.trim()) return;
+  if (!text.trim()) {
+    return;
+  }
   fillFromLabel(parseLabel(text), 'product.pasteNothing');
 }
 
 async function onPhoto(e) {
   const file = e.target.files[0];
   e.target.value = '';
-  if (file) await photoFromLabel(file);
+  if (file) {
+    await photoFromLabel(file);
+  }
 }
 
-/** Recognize a label photo on the device and fill the fields */
+/**
+ * Recognize a label photo on the device and fill the fields
+ */
 async function photoFromLabel(file) {
   reading.value = true;
   try {
     const found = await readLabelPhoto(file, parseLabelCandidates, ({ stage, percent }) => {
-      status.value = { text: t(stage === 'loading' ? 'product.ocrLoading' : 'product.ocrReading', { percent }), busy: true };
+      status.value = { text: t(stage === OCR_STAGE.LOADING ? 'product.ocrLoading' : 'product.ocrReading', { percent }), busy: true };
     });
-    if (dialog.value.open) fillFromLabel(found, 'product.photoNothing');
+    if (dialog.value.open) {
+      fillFromLabel(found, 'product.photoNothing');
+    }
   } catch (err) {
     console.error(err);
     status.value = { text: t('product.ocrFailed'), bad: true };
@@ -134,19 +159,25 @@ async function photoFromLabel(file) {
   }
 }
 
-/** Put the values found on a label into the form and highlight them */
+/**
+ * Put the values found on a label into the form and highlight them
+ */
 async function fillFromLabel(found, nothingKey) {
-  const keys = ['kcal', ...MACRO_KEYS].filter((key) => found[key] != null);
+  const keys = NUTRIENT_KEYS.filter((key) => found[key] != null);
   if (!keys.length) {
     status.value = { text: t(nothingKey), bad: true };
     return;
   }
-  for (const key of keys) values[key] = toInput(found[key]);
+  for (const key of keys) {
+    values[key] = toInput(found[key]);
+  }
   status.value = { text: t('product.pasteFilled', { fields: keys.map((key) => t(MACRO_NAMES[key]).toLowerCase()).join(', ') }) };
   // Restart the highlight: drop it, let a frame pass, set it again
   pasted.value = new Set();
   await nextTick();
-  requestAnimationFrame(() => requestAnimationFrame(() => { pasted.value = new Set(keys); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    pasted.value = new Set(keys);
+  }));
 }
 </script>
 
@@ -227,7 +258,7 @@ async function fillFromLabel(found, nothingKey) {
           <input id="product-photo" ref="photoInput" type="file" accept="image/*" hidden @change="onPhoto">
         </div>
         <ul class="group group--form">
-          <li :class="['form-row', { 'is-pasted': pasted.has('kcal') }]">
+          <li :class="['form-row', { 'is-pasted': pasted.has(NUTRIENT.KCAL) }]">
             <span class="form-row__label">{{ t('macro.kcal') }}</span>
             <span class="form-row__input"><input v-model="values.kcal" name="kcal" type="text" inputmode="decimal" autocomplete="off" :placeholder="kcalHint" :disabled="readOnly"><em>{{ t('unit.kcal') }}</em></span>
           </li>

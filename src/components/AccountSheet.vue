@@ -1,5 +1,7 @@
 <script setup>
-/** Account sheet: name, email, sync status, friends, password reset, logging out */
+/**
+ * Account sheet: name, email, sync status, friends, password reset, logging out
+ */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { t, getLanguage } from '../js/i18n.js';
 import { auth, resetPassword } from '../js/firebase.js';
@@ -21,7 +23,9 @@ const inviteError = ref('');
 const inviteInput = ref(null);
 
 const status = computed(() => {
-  if (!syncState.value.pending) return t('account.synced');
+  if (!syncState.value.pending) {
+    return t('account.synced');
+  }
   return syncState.value.online ? t('account.syncing') : t('account.offline');
 });
 
@@ -48,11 +52,15 @@ async function startInvite() {
 function sendInvite() {
   const error = invite(inviteEmail.value);
   inviteError.value = error ? t(error) : '';
-  if (!error) inviting.value = false;
+  if (!error) {
+    inviting.value = false;
+  }
 }
 
 function confirmRemove(friend) {
-  if (confirm(t('friends.removeConfirm', { name: displayName(friend) }))) removeFriend(friend.uid);
+  if (confirm(t('friends.removeConfirm', { name: displayName(friend) }))) {
+    removeFriend(friend.uid);
+  }
 }
 
 async function reset() {
@@ -65,7 +73,9 @@ async function reset() {
 }
 
 async function logOut() {
-  if (!confirm(t(syncState.value.pending ? 'account.logOutPending' : 'account.logOutConfirm'))) return;
+  if (!confirm(t(syncState.value.pending ? 'account.logOutPending' : 'account.logOutConfirm'))) {
+    return;
+  }
   await logOutAndClear();
 }
 

@@ -3,6 +3,28 @@
  * English models. Nothing is sent anywhere. The engine (~4 MB) and models (~6 MB) load on
  * the first photo; the service worker keeps them, so later photos work offline.
  */
+import { NUTRIENT_KEYS } from './constants.js';
+
+/**
+ * Progress stages reported to the caller
+ */
+export const OCR_STAGE = Object.freeze({ LOADING: 'loading', READING: 'reading' });
+
+/**
+ * Tesseract's status while it reads the text
+ */
+const TESSERACT_RECOGNIZING = 'recognizing text';
+
+/**
+ * Copies of the photo given to the recognizer (see prepareImage)
+ */
+const IMAGE = Object.freeze({ PLAIN: 'plain', ENHANCED: 'enhanced', BINARY: 'binary' });
+
+/**
+ * Tesseract page layout modes
+ */
+const PAGE_MODE = Object.freeze({ AUTO: '3', BLOCK: '6', SPARSE: '11' });
+
 // Served as is from public/vendor/tesseract (not bundled): the engine loads its own files by URL
 const BASE = new URL('vendor/tesseract/', document.baseURI).href;
 
@@ -33,18 +55,28 @@ function getWorker() {
   return workerPromise;
 }
 
-/** Free the recognizer's memory (it takes ~100 MB) */
+/**
+ * Free the recognizer's memory (it takes ~100 MB)
+ */
 export async function releaseOcr() {
-  if (!workerPromise) return;
+  if (!workerPromise) {
+    return;
+  }
   const pending = workerPromise;
   workerPromise = null;
-  try { (await pending).terminate(); } catch { /* failed to load — nothing to free */ }
+  try {
+    (await pending).terminate();
+  } catch { /* failed to load — nothing to free */ }
 }
 
-/** Photo drawn upright (EXIF orientation) with the long side scaled to fit `side` */
+/**
+ * Photo drawn upright (EXIF orientation) with the long side scaled to fit `side`
+ */
 function drawPhoto(bitmap, side, allowUpscale) {
   let scale = side / Math.max(bitmap.width, bitmap.height);
-  if (!allowUpscale) scale = Math.min(scale, 1);
+  if (!allowUpscale) {
+    scale = Math.min(scale, 1);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -54,7 +86,9 @@ function drawPhoto(bitmap, side, allowUpscale) {
   return canvas;
 }
 
-/** Grayscale with contrast stretched between the 1st and 99th percentiles — for faded or shadowed labels */
+/**
+ * Grayscale with contrast stretched between the 1st and 99th percentiles — for faded or shadowed labels
+ */
 function enhance(canvas) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -68,8 +102,12 @@ function enhance(canvas) {
   const total = canvas.width * canvas.height;
   let low = 0;
   let high = 255;
-  for (let sum = 0; low < 255 && (sum += histogram[low]) < total * 0.01;) low++;
-  for (let sum = 0; high > 0 && (sum += histogram[high]) < total * 0.01;) high--;
+  for (let sum = 0; low < 255 && (sum += histogram[low]) < total * 0.01;) {
+    low++;
+  }
+  for (let sum = 0; high > 0 && (sum += histogram[high]) < total * 0.01;) {
+    high--;
+  }
   const range = Math.max(high - low, 1);
   for (let i = 0; i < px.length; i += 4) {
     px[i] = px[i + 1] = px[i + 2] = Math.max(0, Math.min(255, ((px[i] - low) * 255) / range));
@@ -120,7 +158,9 @@ function binarize(source) {
   return canvas;
 }
 
-/** The photo as given (only upright and not too large), a contrast-enhanced and a black-and-white copy */
+/**
+ * The photo as given (only upright and not too large), a contrast-enhanced and a black-and-white copy
+ */
 export async function prepareImage(file) {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
     .catch(() => createImageBitmap(file));
@@ -128,10 +168,10 @@ export async function prepareImage(file) {
   const plain = drawPhoto(bitmap, MAX_SIDE, false);
   const enhanced = enhance(drawPhoto(bitmap, Math.min(Math.max(long, ENHANCED_MIN_SIDE), MAX_SIDE), true));
   bitmap.close?.();
-  return { plain, enhanced, binary: binarize(enhanced) };
+  return { [IMAGE.PLAIN]: plain, [IMAGE.ENHANCED]: enhanced, [IMAGE.BINARY]: binarize(enhanced) };
 }
 
-const ALL_VALUES = ['kcal', 'protein', 'fat', 'carbs'];
+const ALL_VALUES = NUTRIENT_KEYS;
 
 // Calories a label states usually match 4·protein + 9·fat + 4·carbs within this share
 const KCAL_MATCH = 0.2;
@@ -165,8 +205,14 @@ export function pickValues(readings) {
       .sort((a, b) => a.weight - b.weight);
   }
   const result = {};
-  for (const key of ALL_VALUES) if (candidates[key].length) result[key] = candidates[key][0].value;
-  if (!ALL_VALUES.every((key) => candidates[key].length)) return result;
+  for (const key of ALL_VALUES) {
+    if (candidates[key].length) {
+      result[key] = candidates[key][0].value;
+    }
+  }
+  if (!ALL_VALUES.every((key) => candidates[key].length)) {
+    return result;
+  }
 
   let best = result;
   let bestScore = Infinity;
@@ -174,7 +220,9 @@ export function pickValues(readings) {
     for (const protein of candidates.protein) {
       for (const fat of candidates.fat) {
         for (const carbs of candidates.carbs) {
-          if (protein.value + fat.value + carbs.value > 100) continue;
+          if (protein.value + fat.value + carbs.value > 100) {
+            continue;
+          }
           const values = { kcal: kcal.value, protein: protein.value, fat: fat.value, carbs: carbs.value };
           const score = kcalMismatch(values) + kcal.weight + protein.weight + fat.weight + carbs.weight;
           if (score < bestScore) {
@@ -188,30 +236,38 @@ export function pickValues(readings) {
   return best;
 }
 
-/** All four values read and the calories match the macros */
+/**
+ * All four values read and the calories match the macros
+ */
 const complete = (values) => ALL_VALUES.every((key) => values[key] != null) && kcalMismatch(values) <= KCAL_MATCH;
 
 /**
  * Recognize a label photo. parse(text) returns candidate values ({ fat: [5.5, 3] … }). Tesseract binarizes the photo
  * itself and usually reads it best as is; while values are missing or the calories don't match
  * the macros, further passes read the black-and-white copy (shadows), as sparse text (tables
- * with wide gaps) and as one block. onProgress({ stage: 'loading' | 'reading', percent }).
+ * with wide gaps) and as one block. onProgress({ stage: OCR_STAGE.*, percent }).
  */
 export async function readLabelPhoto(file, parse, onProgress) {
-  // [image, page layout mode]: 3 — automatic, 11 — sparse text, 6 — one uniform block
-  const passes = [['plain', '3'], ['binary', '3'], ['binary', '11'], ['enhanced', '6'], ['plain', '11']];
+  // [image, page layout mode]
+  const passes = [
+    [IMAGE.PLAIN, PAGE_MODE.AUTO],
+    [IMAGE.BINARY, PAGE_MODE.AUTO],
+    [IMAGE.BINARY, PAGE_MODE.SPARSE],
+    [IMAGE.ENHANCED, PAGE_MODE.BLOCK],
+    [IMAGE.PLAIN, PAGE_MODE.SPARSE],
+  ];
   let index = 0;
   progressHandler = ({ status, progress }) => {
-    if (status === 'recognizing text') {
+    if (status === TESSERACT_RECOGNIZING) {
       // The first pass usually finds everything: give it most of the bar
       const done = index === 0 ? progress * 60 : 60 + ((index - 1 + progress) * 40) / (passes.length - 1);
-      onProgress({ stage: 'reading', percent: Math.round(done) });
+      onProgress({ stage: OCR_STAGE.READING, percent: Math.round(done) });
     } else if (/loading|initializ/.test(status)) {
-      onProgress({ stage: 'loading', percent: Math.round(progress * 100) });
+      onProgress({ stage: OCR_STAGE.LOADING, percent: Math.round(progress * 100) });
     }
   };
   try {
-    onProgress({ stage: 'loading', percent: 0 });
+    onProgress({ stage: OCR_STAGE.LOADING, percent: 0 });
     const [worker, images] = await Promise.all([getWorker(), prepareImage(file)]);
     const readings = [];
     for (index = 0; index < passes.length; index++) {
@@ -219,7 +275,9 @@ export async function readLabelPhoto(file, parse, onProgress) {
       await worker.setParameters({ tessedit_pageseg_mode: layout, user_defined_dpi: '300' });
       const { data } = await worker.recognize(images[image]);
       readings.push(parse(data.text));
-      if (complete(pickValues(readings))) break;
+      if (complete(pickValues(readings))) {
+        break;
+      }
     }
     return pickValues(readings);
   } finally {

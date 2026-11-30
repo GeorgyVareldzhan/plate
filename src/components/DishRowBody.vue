@@ -1,5 +1,7 @@
 <script setup>
-/** Inside of a dish row: icon, name, ingredients, calories (the row element is the parent's) */
+/**
+ * Inside of a dish row: icon, name, ingredients, calories (the row element is the parent's)
+ */
 import { computed } from 'vue';
 import { sumNutrition } from '../js/calc.js';
 import { fmt0 } from '../js/dom.js';

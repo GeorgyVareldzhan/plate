@@ -4,7 +4,9 @@ let shownKcal = new Map();
 </script>
 
 <script setup>
-/** "Days" screen: days grouped by week with totals against the targets */
+/**
+ * "Days" screen: days grouped by week with totals against the targets
+ */
 import { computed, onActivated, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { db, revision } from '../js/db.js';
@@ -26,27 +28,36 @@ import {
 import AppIcon from '../components/AppIcon.vue';
 import ProgressRing from '../components/ProgressRing.vue';
 import SwipeRow from '../components/SwipeRow.vue';
+import { COLLECTION, NUTRIENT, ROUTE } from '../js/constants.js';
 
 defineOptions({ name: 'DaysView' });
 
 const router = useRouter();
 const route = useRoute();
-/** uid of the friend whose days are shown, or null for the user's own */
+/**
+ * uid of the friend whose days are shown, or null for the user's own
+ */
 const user = computed(() => route.query.user ?? null);
 const root = ref(null);
 const weeks = shallowRef([]);
 const empty = ref(false);
 const intro = ref(0); // bumped to replay the rings filling from zero
 
-/** Newest dates first; for equal dates, the later-created first */
+/**
+ * Newest dates first; for equal dates, the later-created first
+ */
 const byDateDesc = (a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt;
 const allItems = (day) => day.meals.flatMap((m) => m.items);
-/** Average of the numbers, or null for an empty list */
+/**
+ * Average of the numbers, or null for an empty list
+ */
 const average = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
 
-/** Rebuild the list. fromZero — rings fill from 0 (the list appears), otherwise only changed rings move */
+/**
+ * Rebuild the list. fromZero — rings fill from 0 (the list appears), otherwise only changed rings move
+ */
 function refresh(fromZero) {
-  const days = (user.value ? friendDays(user.value) : db.all('days')).sort(byDateDesc);
+  const days = (user.value ? friendDays(user.value) : db.all(COLLECTION.DAYS)).sort(byDateDesc);
   const byId = user.value ? friendProductsById(user.value) : productsById.value;
   const kcalTarget = kcalTargets(days, byId);
   const shown = new Map();
@@ -62,7 +73,7 @@ function refresh(fromZero) {
       total,
       target,
       carry: Math.round(carry),
-      status: targetStatus('kcal', total.kcal, target),
+      status: targetStatus(NUTRIENT.KCAL, total.kcal, target),
       weekday: fmtWeekday.format(date).replace('.', ''),
       dayOfMonth: String(date.getDate()),
       title: dateTitle(day.date),
@@ -75,13 +86,17 @@ function refresh(fromZero) {
   const groups = [];
   for (const day of days) {
     const start = weekStart(day.date);
-    if (groups.at(-1)?.start !== start) groups.push({ start, days: [] });
+    if (groups.at(-1)?.start !== start) {
+      groups.push({ start, days: [] });
+    }
     groups.at(-1).days.push(day);
   }
   weeks.value = groups.map((week) => ({ start: week.start, head: weekHead(week, kcalTarget, byId), rows: week.days.map(dayRow) }));
   empty.value = days.length === 0;
   shownKcal = shown;
-  if (fromZero) intro.value += 1;
+  if (fromZero) {
+    intro.value += 1;
+  }
 }
 
 /**
@@ -95,7 +110,9 @@ function weekHead(week, kcalTarget, byId) {
     total: sumNutrition(allItems(day), byId),
     targets: { ...day.targets, kcal: kcalTarget(day).target },
   }));
-  if (!filled.length) return { range, balance: null, stats: null };
+  if (!filled.length) {
+    return { range, balance: null, stats: null };
+  }
 
   let balance = null;
   const withTarget = filled.filter((d) => d.targets.kcal > 0);
@@ -110,7 +127,7 @@ function weekHead(week, kcalTarget, byId) {
     const progress = targetProgress(key, avg, target);
     return { text: fmt0.format(avg), target, cls: progressClass(targetStatus(key, avg, target), progress), style: progressStyle(progress) };
   };
-  const kcal = value('kcal');
+  const kcal = value(NUTRIENT.KCAL);
   return {
     range,
     balance,
@@ -126,25 +143,43 @@ let active = false;
 onActivated(() => {
   active = true;
   // Rings fill from 0 when the list appears; back from a day only changed days move
-  refresh(previousRoute.value !== 'day');
+  refresh(previousRoute.value !== ROUTE.DAY);
 });
-onDeactivated(() => { active = false; });
-watch([revision, friendRevision], () => { if (active) refresh(false); });
-watch(user, () => { if (active) refresh(true); });
+onDeactivated(() => {
+  active = false;
+});
+watch([revision, friendRevision], () => {
+  if (active) {
+    refresh(false);
+  }
+});
+watch(user, () => {
+  if (active) {
+    refresh(true);
+  }
+});
 
 // A friend removed while their days are shown: back to the user's own
 watch([friends, friendsLoaded], ([list, loaded]) => {
-  if (active && user.value && loaded && !list.some((f) => f.uid === user.value)) showUser(null);
+  if (active && user.value && loaded && !list.some((f) => f.uid === user.value)) {
+    showUser(null);
+  }
 });
 
-/** Show the user's own days (null) or a friend's */
-const showUser = (uid) => router.replace({ name: 'days', query: uid ? { user: uid } : {} });
-const openDay = (day) => router.push({ name: 'day', params: { id: day.id }, query: user.value ? { user: user.value } : {} });
-onMounted(() => { screenEls.days = root.value; });
+/**
+ * Show the user's own days (null) or a friend's
+ */
+const showUser = (uid) => router.replace({ name: ROUTE.DAYS, query: uid ? { user: uid } : {} });
+const openDay = (day) => router.push({ name: ROUTE.DAY, params: { id: day.id }, query: user.value ? { user: user.value } : {} });
+onMounted(() => {
+  screenEls.days = root.value;
+});
 
-/** New day: targets are taken from the latest day, with one empty meal */
+/**
+ * New day: targets are taken from the latest day, with one empty meal
+ */
 function createDay() {
-  const days = db.all('days').sort(byDateDesc);
+  const days = db.all(COLLECTION.DAYS).sort(byDateDesc);
   const now = Date.now();
   const day = {
     date: todayIso(),
@@ -153,13 +188,15 @@ function createDay() {
     createdAt: now,
     updatedAt: now,
   };
-  const id = db.put('days', day);
-  router.push({ name: 'day', params: { id } });
+  const id = db.put(COLLECTION.DAYS, day);
+  router.push({ name: ROUTE.DAY, params: { id } });
 }
 
 function deleteDay(day) {
-  if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.date) }))) return;
-  db.delete('days', day.id);
+  if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.date) }))) {
+    return;
+  }
+  db.delete(COLLECTION.DAYS, day.id);
 }
 </script>
 

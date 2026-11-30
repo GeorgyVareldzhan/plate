@@ -8,7 +8,9 @@
 // Whole word: \b in JS doesn't work with Cyrillic
 const W = (re) => new RegExp(`(^|[^а-яё])(${re})(?![а-яё])`);
 
-/** [category, icon, name pattern] — checked top to bottom */
+/**
+ * [category, icon, name pattern] — checked top to bottom
+ */
 export const RULES = [
   // --- First, things that more general rules would otherwise catch
   ['bakery', 'cookie', /^(?!.*(батончик|сывороточн|изолят|казеин)).*печенье/],      // before "liver"; "bar, Cookies & cream flavour" is a bar

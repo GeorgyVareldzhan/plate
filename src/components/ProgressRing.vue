@@ -29,9 +29,15 @@ const drawn = ref(intro ? props.from : props.value);
 
 onMounted(() => {
   // Two frames: the start position must be painted before the transition can run
-  if (intro) requestAnimationFrame(() => requestAnimationFrame(() => { drawn.value = props.value; }));
+  if (intro) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      drawn.value = props.value;
+    }));
+  }
 });
-watch(() => props.value, (value) => { drawn.value = value; });
+watch(() => props.value, (value) => {
+  drawn.value = value;
+});
 </script>
 
 <template>

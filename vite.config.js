@@ -6,7 +6,9 @@ import vue from '@vitejs/plugin-vue';
 
 const OUT_DIR = 'dist';
 
-/** All files under dir, as paths relative to it with forward slashes */
+/**
+ * All files under dir, as paths relative to it with forward slashes
+ */
 function listFiles(dir, root = dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -28,7 +30,9 @@ function serviceWorkerManifest() {
         .filter((file) => file !== 'sw.js' && !file.startsWith('vendor/tesseract/'))
         .sort();
       const hash = createHash('sha256');
-      for (const file of files) hash.update(file).update(readFileSync(join(OUT_DIR, file)));
+      for (const file of files) {
+        hash.update(file).update(readFileSync(join(OUT_DIR, file)));
+      }
       const version = hash.digest('hex').slice(0, 12);
       const assets = ['./', ...files];
       const swPath = join(OUT_DIR, 'sw.js');

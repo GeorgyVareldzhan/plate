@@ -12,7 +12,9 @@ const FLIP_MS = 160;
 let dragging = false;
 const pointY = (e) => (e.touches?.[0] ?? e.changedTouches?.[0] ?? e).clientY;
 
-/** True while a row is being dragged — swipe and click handlers stay out of the way */
+/**
+ * True while a row is being dragged — swipe and click handlers stay out of the way
+ */
 export const isDragging = () => dragging;
 
 /**
@@ -22,8 +24,12 @@ export const isDragging = () => dragging;
 export function onLongPress(el, ms, callback, { ignore } = {}) {
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   el.addEventListener('pointerdown', (down) => {
-    if (down.pointerType === 'mouse' && down.button !== 0) return;
-    if (ignore && down.target.closest(ignore)) return;
+    if (down.pointerType === 'mouse' && down.button !== 0) {
+      return;
+    }
+    if (ignore && down.target.closest(ignore)) {
+      return;
+    }
     const stop = () => {
       clearTimeout(timer);
       window.removeEventListener('pointermove', move);
@@ -32,9 +38,14 @@ export function onLongPress(el, ms, callback, { ignore } = {}) {
       window.removeEventListener('scroll', stop, true);
     };
     const move = (e) => {
-      if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > SLOP) stop();
+      if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > SLOP) {
+        stop();
+      }
     };
-    const timer = setTimeout(() => { stop(); callback(down); }, ms);
+    const timer = setTimeout(() => {
+      stop();
+      callback(down);
+    }, ms);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', stop);
     window.addEventListener('pointercancel', stop);
@@ -42,22 +53,30 @@ export function onLongPress(el, ms, callback, { ignore } = {}) {
   });
 }
 
-/** Nearest scrolling ancestor, or the page */
+/**
+ * Nearest scrolling ancestor, or the page
+ */
 function scrollParent(el) {
   for (let node = el.parentElement; node; node = node.parentElement) {
     const { overflowY } = getComputedStyle(node);
-    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+      return node;
+    }
   }
   return document.scrollingElement;
 }
 
-/** Animate elements from their old positions to the new ones */
+/**
+ * Animate elements from their old positions to the new ones
+ */
 function flip(elements, mutate) {
   const before = new Map(elements.map((el) => [el, el.getBoundingClientRect().top]));
   mutate();
   for (const [el, top] of before) {
     const dy = top - el.getBoundingClientRect().top;
-    if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: FLIP_MS, easing: 'ease-out' });
+    if (dy) {
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: FLIP_MS, easing: 'ease-out' });
+    }
   }
 }
 
@@ -77,7 +96,9 @@ export function sortableRow(row, { lists, onDrop }) {
 const sortables = (list, except) => [...list.children].filter((c) => c.classList.contains('swipe') && c !== except);
 
 function startDrag(row, down, lists, onDrop) {
-  if (dragging || row.classList.contains('is-open')) return;
+  if (dragging || row.classList.contains('is-open')) {
+    return;
+  }
   dragging = true;
   const fromList = lists.findIndex((l) => l === row.parentElement);
   const fromIndex = sortables(row.parentElement).indexOf(row);
@@ -105,20 +126,30 @@ function startDrag(row, down, lists, onDrop) {
     for (const list of lists) {
       const r = list.getBoundingClientRect();
       const distance = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
-      if (distance < best) { best = distance; target = list; }
+      if (distance < best) {
+        best = distance;
+        target = list;
+      }
     }
     const rows = sortables(target, row);
     const next = rows.find((r) => {
       const b = r.getBoundingClientRect();
       return y < b.top + b.height / 2;
     }) ?? [...target.children].find((c) => !c.classList.contains('swipe') && c !== placeholder) ?? null;
-    if (placeholder.parentElement === target && placeholder.nextElementSibling === next) return;
-    if (next === placeholder) return;
+    if (placeholder.parentElement === target && placeholder.nextElementSibling === next) {
+      return;
+    }
+    if (next === placeholder) {
+      return;
+    }
     flip(moving(), () => target.insertBefore(placeholder, next));
   };
 
   const move = (e) => {
-    if (e.cancelable) e.preventDefault(); // no page scroll while dragging
+    // No page scroll while dragging
+    if (e.cancelable) {
+      e.preventDefault();
+    }
     y = pointY(e);
     row.style.top = `${y - offset}px`;
     place();
@@ -130,19 +161,26 @@ function startDrag(row, down, lists, onDrop) {
       ? { top: 0, bottom: window.innerHeight }
       : scroller.getBoundingClientRect();
     let speed = 0;
-    if (y < view.top + EDGE) speed = -MAX_SCROLL_SPEED * Math.min(1, (view.top + EDGE - y) / EDGE);
-    else if (y > view.bottom - EDGE) speed = MAX_SCROLL_SPEED * Math.min(1, (y - view.bottom + EDGE) / EDGE);
+    if (y < view.top + EDGE) {
+      speed = -MAX_SCROLL_SPEED * Math.min(1, (view.top + EDGE - y) / EDGE);
+    } else if (y > view.bottom - EDGE) {
+      speed = MAX_SCROLL_SPEED * Math.min(1, (y - view.bottom + EDGE) / EDGE);
+    }
     if (speed) {
       const before = scroller.scrollTop;
       scroller.scrollTop += speed;
-      if (scroller.scrollTop !== before) place();
+      if (scroller.scrollTop !== before) {
+        place();
+      }
     }
     frame = requestAnimationFrame(tick);
   });
 
   let ended = false;
   const end = () => {
-    if (ended) return;
+    if (ended) {
+      return;
+    }
     ended = true;
     window.removeEventListener('pointermove', move);
     window.removeEventListener('touchmove', move);
@@ -158,17 +196,24 @@ function startDrag(row, down, lists, onDrop) {
     const target = placeholder.getBoundingClientRect();
     const finish = () => {
       placeholder.remove();
-      for (const key of ['position', 'left', 'top', 'width']) row.style.removeProperty(key);
+      for (const key of ['position', 'left', 'top', 'width']) {
+        row.style.removeProperty(key);
+      }
       row.classList.remove('is-dragging');
       document.body.classList.remove('is-sorting');
       // The finger lifts over the row — not a tap
-      const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      const swallow = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
       window.addEventListener('click', swallow, { capture: true, once: true });
       setTimeout(() => {
         window.removeEventListener('click', swallow, { capture: true });
         dragging = false;
       }, 0);
-      if (toList !== fromList || toIndex !== fromIndex) onDrop({ fromList, fromIndex, toList, toIndex });
+      if (toList !== fromList || toIndex !== fromIndex) {
+        onDrop({ fromList, fromIndex, toList, toIndex });
+      }
     };
     row.animate([{ top: row.style.top }, { top: `${target.top}px` }], { duration: FLIP_MS, easing: 'ease-out' })
       .finished.then(finish, finish);

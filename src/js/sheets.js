@@ -6,7 +6,9 @@ export const sheets = { account: null, picker: null, product: null };
 
 export const openAccount = () => sheets.account();
 
-/** options: { title, onProduct(product), dishes?: [...], onDish?(dish) } */
+/**
+ * options: { title, onProduct(product), dishes?: [...], onDish?(dish) }
+ */
 export const openPicker = (options) => sheets.picker(options);
 
 /**

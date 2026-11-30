@@ -1,8 +1,12 @@
-/** Shared UI helpers: motion preference, progress colors, system icon paths, the action sheet state */
+/**
+ * Shared UI helpers: motion preference, progress colors, system icon paths, the action sheet state
+ */
 import { shallowRef } from 'vue';
 import { statusClass } from './calc.js';
 
-/** The user asked the system for less motion: skip decorative animations */
+/**
+ * The user asked the system for less motion: skip decorative animations
+ */
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- System icons (SF Symbols style), drawn by AppIcon.vue ---------- */
@@ -27,14 +31,20 @@ export const ICON_PATHS = {
 
 /* ---------- Progress colors ---------- */
 
-/** Mix of two color variables: share 0 — `from`, 1 — `to` */
+/**
+ * Mix of two color variables: share 0 — `from`, 1 — `to`
+ */
 const mix = (from, to, share) => `color-mix(in srgb, var(${to}) ${Math.round(share * 100)}%, var(${from}))`;
 
-/** Class and style for an element colored by target status, or red → orange → green by progress */
+/**
+ * Class and style for an element colored by target status, or red → orange → green by progress
+ */
 export const progressClass = (status, progress) => (progress == null ? statusClass(status) : 'has-progress');
 
 export function progressStyle(progress) {
-  if (progress == null) return '';
+  if (progress == null) {
+    return '';
+  }
   const [text, fill] = progress < 0.5
     ? [mix('--bad', '--warn', progress * 2), mix('--bad', '--warn-fill', progress * 2)]
     : [mix('--warn', '--ok', progress * 2 - 1), mix('--warn-fill', '--ok-fill', progress * 2 - 1)];
@@ -43,7 +53,9 @@ export function progressStyle(progress) {
 
 /* ---------- Bottom action sheet (ActionSheet.vue) ---------- */
 
-/** { id, title, actions } of the open action sheet, or null */
+/**
+ * { id, title, actions } of the open action sheet, or null
+ */
 export const actionSheetState = shallowRef(null);
 let lastSheetId = 0;
 

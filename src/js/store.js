@@ -4,29 +4,36 @@
  */
 import { computed, shallowRef } from 'vue';
 import { db, revision } from './db.js';
+import { COLLECTION, NAME_COLLATION } from './constants.js';
 
-const byName = (a, b) => (a.name || '').localeCompare(b.name || '', 'ru');
+const byName = (a, b) => (a.name || '').localeCompare(b.name || '', NAME_COLLATION);
 
-/** All products (catalog and the user's own), by name */
+/**
+ * All products (catalog and the user's own), by name
+ */
 export const products = computed(() => {
   void revision.value;
-  return db.all('products').sort(byName);
+  return db.all(COLLECTION.PRODUCTS).sort(byName);
 });
 
 export const productsById = computed(() => new Map(products.value.map((p) => [p.id, p])));
 
-/** Dishes by name */
+/**
+ * Dishes by name
+ */
 export const dishes = computed(() => {
   void revision.value;
-  return db.all('dishes').sort(byName);
+  return db.all(COLLECTION.DISHES).sort(byName);
 });
 
 export const days = computed(() => {
   void revision.value;
-  return db.all('days');
+  return db.all(COLLECTION.DAYS);
 });
 
-/** Map productId → { count, lastUsed } over all days: for "Frequent" and for ranking search results */
+/**
+ * Map productId → { count, lastUsed } over all days: for "Frequent" and for ranking search results
+ */
 export const usage = computed(() => {
   const stats = new Map();
   for (const day of days.value) {
@@ -46,14 +53,20 @@ export const usage = computed(() => {
  */
 export const remoteTick = shallowRef(0);
 
-/** Save functions of open editors (a day, a dish) with debounced edits not written yet */
+/**
+ * Save functions of open editors (a day, a dish) with debounced edits not written yet
+ */
 const flushers = new Set();
 
-/** Register an editor's flush(); returns the function that unregisters it */
+/**
+ * Register an editor's flush(); returns the function that unregisters it
+ */
 export function registerFlush(flush) {
   flushers.add(flush);
   return () => flushers.delete(flush);
 }
 
-/** Write pending edits of all open editors now — before a reload or a remote refresh */
+/**
+ * Write pending edits of all open editors now — before a reload or a remote refresh
+ */
 export const flushEdits = () => Promise.all([...flushers].map((flush) => flush()));

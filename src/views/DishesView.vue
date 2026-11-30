@@ -1,5 +1,7 @@
 <script setup>
-/** "Dishes" screen: the list of dishes */
+/**
+ * "Dishes" screen: the list of dishes
+ */
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { db } from '../js/db.js';
@@ -10,22 +12,27 @@ import { screenEls } from '../js/backswipe.js';
 import AppIcon from '../components/AppIcon.vue';
 import DishRowBody from '../components/DishRowBody.vue';
 import SwipeRow from '../components/SwipeRow.vue';
+import { COLLECTION, ROUTE } from '../js/constants.js';
 
 defineOptions({ name: 'DishesView' });
 
 const router = useRouter();
 const root = ref(null);
-onMounted(() => { screenEls.dishes = root.value; });
+onMounted(() => {
+  screenEls.dishes = root.value;
+});
 
 function createDish() {
   const now = Date.now();
   const id = db.put('dishes', { name: '', items: [], createdAt: now, updatedAt: now });
-  router.push({ name: 'dish', params: { id } });
+  router.push({ name: ROUTE.DISH, params: { id } });
 }
 
 function deleteDish(dish) {
-  if (!confirm(t('dish.deleteConfirm', { name: dishName(dish) }))) return;
-  db.delete('dishes', dish.id);
+  if (!confirm(t('dish.deleteConfirm', { name: dishName(dish) }))) {
+    return;
+  }
+  db.delete(COLLECTION.DISHES, dish.id);
 }
 </script>
 
@@ -45,7 +52,7 @@ function deleteDish(dish) {
         :key="dish.id"
         tag="button"
         class="row"
-        @click="router.push({ name: 'dish', params: { id: dish.id } })"
+        @click="router.push({ name: ROUTE.DISH, params: { id: dish.id } })"
         @delete="deleteDish(dish)"
       >
         <DishRowBody :dish="dish" />

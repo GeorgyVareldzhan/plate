@@ -1,5 +1,7 @@
 <script setup>
-/** Dish editor: name, ingredients with portions, totals */
+/**
+ * Dish editor: name, ingredients with portions, totals
+ */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
 import { db } from '../js/db.js';
@@ -16,6 +18,7 @@ import { openPicker } from '../js/sheets.js';
 import AppIcon from '../components/AppIcon.vue';
 import AddRow from '../components/AddRow.vue';
 import ItemRow from '../components/ItemRow.vue';
+import { COLLECTION, MACRO_KEYS, ROUTE } from '../js/constants.js';
 
 const props = defineProps({ id: { type: String, required: true } });
 const router = useRouter();
@@ -25,20 +28,22 @@ const nameInput = ref(null);
 const itemsEl = ref(null);
 
 function load() {
-  const d = db.get('dishes', props.id);
+  const d = db.get(COLLECTION.DISHES, props.id);
   if (!d) {
-    router.replace({ name: 'dishes' });
+    router.replace({ name: ROUTE.DISHES });
     return;
   }
   dish.value = d;
 }
 
 const saveSoon = debounce(() => {
-  if (!dish.value) return;
+  if (!dish.value) {
+    return;
+  }
   dish.value.updatedAt = Date.now();
   // The dish was modified in the app — starter list updates no longer touch it
   delete dish.value.seed;
-  db.put('dishes', dish.value);
+  db.put(COLLECTION.DISHES, dish.value);
 }, 400);
 
 load();
@@ -46,7 +51,11 @@ watch(() => props.id, load);
 watch(remoteTick, load); // changed on another device
 
 const unregister = registerFlush(() => saveSoon.flush());
-const flushOnHide = () => { if (document.hidden) saveSoon.flush(); };
+const flushOnHide = () => {
+  if (document.hidden) {
+    saveSoon.flush();
+  }
+};
 document.addEventListener('visibilitychange', flushOnHide);
 onBeforeRouteLeave(() => saveSoon.flush());
 onBeforeRouteUpdate(() => saveSoon.flush());
@@ -68,7 +77,7 @@ const grams = computed(() => dish.value.items.reduce((total, i) => total + i.gra
 
 async function back() {
   await saveSoon.flush();
-  goBack('dishes');
+  goBack(ROUTE.DISHES);
 }
 
 function openActions() {
@@ -76,10 +85,12 @@ function openActions() {
 }
 
 function deleteDish() {
-  if (!confirm(t('dish.deleteConfirm', { name: dishName(dish.value) }))) return;
+  if (!confirm(t('dish.deleteConfirm', { name: dishName(dish.value) }))) {
+    return;
+  }
   saveSoon.cancel();
-  db.delete('dishes', dish.value.id);
-  goBack('dishes');
+  db.delete(COLLECTION.DISHES, dish.value.id);
+  goBack(ROUTE.DISHES);
 }
 
 function removeItem(index) {
@@ -97,7 +108,9 @@ function addIngredient() {
   });
 }
 
-/** Ingredient rows can be dragged to change their order */
+/**
+ * Ingredient rows can be dragged to change their order
+ */
 const vSortable = {
   mounted(el) {
     sortableRow(el, {
@@ -145,7 +158,7 @@ const vSortable = {
         <span class="muted">{{ ` ${t('unit.kcal')} · ${fmt0.format(grams)} ${t('unit.g')}` }}</span>
       </div>
       <div class="dish-summary__macros">
-        <div v-for="key in ['protein', 'fat', 'carbs']" :key="key" :class="['dish-macro', `dish-macro--${key}`]">
+        <div v-for="key in MACRO_KEYS" :key="key" :class="['dish-macro', `dish-macro--${key}`]">
           <b>{{ fmt1.format(sum[key]) }}</b>
           <span>{{ t('dish.macroUnit', { name: t(`macro.${key}`) }) }}</span>
         </div>

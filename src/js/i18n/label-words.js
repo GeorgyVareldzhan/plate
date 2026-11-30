@@ -11,7 +11,9 @@ export const LABEL_WORDS = {
   energy: /калорийн|энергетическ\S* ценност|energy/,
 };
 
-/** Units right after a number */
+/**
+ * Units right after a number
+ */
 export const KCAL_UNIT = /^\s*(ккал|kcal)/;
 export const KJ_UNIT = /^\s*(кдж|kj)/;
 // Words before a portion size: "на 100 г", "per 100 g" — that number is not a value

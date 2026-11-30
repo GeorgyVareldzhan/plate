@@ -8,6 +8,7 @@ import { portion, sumNutrition, targetStatus, targetProgress } from './calc.js';
 import { fmt0, fmt1 } from './dom.js';
 import { t, macrosLine } from './i18n.js';
 import { productIcon, renderIcon } from './icons.js';
+import { MACRO_KEYS, NUTRIENT, STATUS, UNIT } from './constants.js';
 
 // Preload the logo so it is ready by the time of the tap
 const logo = new Image();
@@ -39,45 +40,63 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** Truncate a string with an ellipsis to fit the width */
+/**
+ * Truncate a string with an ellipsis to fit the width
+ */
 function fit(ctx, text, maxWidth) {
-  if (ctx.measureText(text).width <= maxWidth) return text;
+  if (ctx.measureText(text).width <= maxWidth) {
+    return text;
+  }
   let s = text;
-  while (s.length > 1 && ctx.measureText(`${s}…`).width > maxWidth) s = s.slice(0, -1);
+  while (s.length > 1 && ctx.measureText(`${s}…`).width > maxWidth) {
+    s = s.slice(0, -1);
+  }
   return `${s.trimEnd()}…`;
 }
 
-/** Word-wrap a string into 2 lines to fit the width; the second gets an ellipsis if space runs out */
+/**
+ * Word-wrap a string into 2 lines to fit the width; the second gets an ellipsis if space runs out
+ */
 function wrap2(ctx, text, maxWidth) {
-  if (ctx.measureText(text).width <= maxWidth) return [text];
+  if (ctx.measureText(text).width <= maxWidth) {
+    return [text];
+  }
   const words = text.split(' ');
   let first = '';
   for (const word of words) {
     const next = first ? `${first} ${word}` : word;
-    if (ctx.measureText(next).width > maxWidth) break;
+    if (ctx.measureText(next).width > maxWidth) {
+      break;
+    }
     first = next;
   }
-  if (!first) return [fit(ctx, text, maxWidth)];
+  if (!first) {
+    return [fit(ctx, text, maxWidth)];
+  }
   return [first, fit(ctx, text.slice(first.length).trim(), maxWidth)];
 }
 
-/** Quantity in the form convenient for measuring: "3 pcs · 165 g" or "250 g" */
+/**
+ * Quantity in the form convenient for measuring: "3 pcs · 165 g" or "250 g"
+ */
 function amountText(item, product) {
   const grams = `${fmt0.format(item.grams)} ${t('unit.g')}`;
-  if (item.unit === 'pcs' && product?.pieceGrams > 0) {
+  if (item.unit === UNIT.PCS && product?.pieceGrams > 0) {
     return `${fmt1.format(item.grams / product.pieceGrams)} ${t('unit.pcs')} · ${grams}`;
   }
   return grams;
 }
 
-/** Red → orange → green as in the app (see progressStyle in ui.js) */
+/**
+ * Red → orange → green as in the app (see progressStyle in ui.js)
+ */
 function progressColor(progress) {
   const stops = [[255, 59, 48], [201, 52, 0], [36, 138, 61]];
   const [a, b, k] = progress < 0.5 ? [stops[0], stops[1], progress * 2] : [stops[1], stops[2], progress * 2 - 1];
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
 }
 
-const statusColor = (status) => (status === 'ok' ? C.ok : status === 'bad' ? C.bad : C.neutral);
+const statusColor = (status) => (status === STATUS.OK ? C.ok : status === STATUS.BAD ? C.bad : C.neutral);
 
 /**
  * Draw the day card.
@@ -146,7 +165,7 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
   ctx.fillStyle = C.card;
   ctx.fill();
 
-  ctx.fillStyle = statusColor(targetStatus('kcal', sum.kcal, targets.kcal));
+  ctx.fillStyle = statusColor(targetStatus(NUTRIENT.KCAL, sum.kcal, targets.kcal));
   ctx.font = font(76, 700);
   const kcalText = fmt0.format(sum.kcal);
   ctx.fillText(kcalText, CARD_X + 40, y + 104);
@@ -155,7 +174,7 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
   ctx.font = font(36, 400);
   ctx.fillText(` ${targets.kcal ? t('summary.ofKcal', { value: fmt0.format(targets.kcal) }) : t('unit.kcal')}`, CARD_X + 40 + kcalW, y + 104);
 
-  const macros = ['protein', 'fat', 'carbs'].map((key) => [key, t(`macro.${key}`)]);
+  const macros = MACRO_KEYS.map((key) => [key, t(`macro.${key}`)]);
   const colW = (CARD_W - 80) / 3;
   macros.forEach(([key, label], i) => {
     const x = CARD_X + 40 + i * colW;
@@ -248,16 +267,22 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
   return canvas;
 }
 
-/** canvas → File synchronously (toBlob is async, but share() must be called right after the tap) */
+/**
+ * canvas → File synchronously (toBlob is async, but share() must be called right after the tap)
+ */
 export function canvasToFile(canvas, name) {
   const dataUrl = canvas.toDataURL('image/png');
   const bytes = atob(dataUrl.split(',')[1]);
   const buffer = new Uint8Array(bytes.length);
-  for (let i = 0; i < bytes.length; i++) buffer[i] = bytes.charCodeAt(i);
+  for (let i = 0; i < bytes.length; i++) {
+    buffer[i] = bytes.charCodeAt(i);
+  }
   return new File([buffer], name, { type: 'image/png' });
 }
 
-/** System share sheet; if unavailable (desktop), download the file */
+/**
+ * System share sheet; if unavailable (desktop), download the file
+ */
 export function shareFile(file, title) {
   const download = () => {
     const url = URL.createObjectURL(file);
@@ -271,7 +296,9 @@ export function shareFile(file, title) {
   };
   if (navigator.canShare?.({ files: [file] })) {
     navigator.share({ files: [file], title }).catch((e) => {
-      if (e.name !== 'AbortError') download();
+      if (e.name !== 'AbortError') {
+        download();
+      }
     });
   } else {
     download();
