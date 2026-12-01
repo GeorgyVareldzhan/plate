@@ -6,11 +6,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } fro
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { db } from '../js/db.js';
 import {
-  MACROS, EMPTY_TARGETS, sumNutrition, targetStatus, statusClass, kcalTargets, targetProgress, shiftIso,
+  MACROS, EMPTY_TARGETS, sumNutrition, targetStatus, statusClass, kcalTargets, targetProgress,
 } from '../js/calc.js';
 import { fmt0, fmt1, num, toInput, debounce, signed } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { todayIso, dateTitle, fullDate } from '../js/dates.js';
+import { todayIso, dateTitle, fullDate, shortDate } from '../js/dates.js';
 import { actionSheet, progressClass, progressStyle, reducedMotion } from '../js/ui.js';
 import { newItem, keyOf } from '../js/items.js';
 import { days, dishes, productsById, remoteTick, registerFlush } from '../js/store.js';
@@ -294,18 +294,24 @@ function onWeightInput(e) {
 }
 
 /**
- * The morning weight shows how the previous day went: the change since the previous morning.
- * Shown only when the previous calendar day has a weight too.
+ * The morning weight shows how it went since the last weighing: the change since the latest
+ * earlier day with a weight (days without one in between are skipped).
  */
 const weightNote = computed(() => {
-  const previous = otherDays.value.find((d) => d.date === shiftIso(day.value.date, -1) && d.weight != null);
-  if (day.value.weight == null || !previous) {
+  if (day.value.weight == null) {
+    return null;
+  }
+  const previous = otherDays.value
+    .filter((d) => d.date < day.value.date && d.weight != null)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)[0];
+  if (!previous) {
     return null;
   }
   const delta = Math.round((day.value.weight - previous.weight) * 10) / 10;
   return {
     cls: delta < 0 ? 'is-ok' : delta > 0 ? 'is-bad' : '',
     text: t('day.weightDelta', { value: `${delta < 0 ? '−' : delta > 0 ? '+' : ''}${fmt1.format(Math.abs(delta))}` }),
+    since: t('day.weightDeltaNote', { date: shortDate(previous.date) }),
   };
 });
 
@@ -607,7 +613,7 @@ async function addItems(meal, items, { merge = false } = {}) {
         <span class="form-row__input"><input id="day-weight" v-model="weightText" type="text" inputmode="decimal" autocomplete="off" :readonly="readonly" placeholder="—" @input="onWeightInput"><em>{{ t('unit.kg') }}</em></span>
       </li>
     </ul>
-    <p v-if="weightNote" id="day-weight-note" class="footnote"><b :class="weightNote.cls">{{ weightNote.text }}</b>{{ ` ${t('day.weightDeltaNote')}` }}</p>
+    <p v-if="weightNote" id="day-weight-note" class="footnote"><b :class="weightNote.cls">{{ weightNote.text }}</b>{{ ` ${weightNote.since}` }}</p>
 
     <div id="day-meals" ref="mealsEl">
       <section v-for="(meal, index) in day.meals" :key="keyOf(meal)" class="meal">

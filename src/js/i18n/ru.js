@@ -235,5 +235,5 @@ export default {
   'day.weight': 'Вес утром',
   'unit.kg': 'кг',
   'day.weightDelta': '{value} кг',
-  'day.weightDeltaNote': '— итог предыдущего дня',
+  'day.weightDeltaNote': '— с {date}',
 };

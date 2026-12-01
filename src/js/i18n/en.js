@@ -254,5 +254,5 @@ export default {
   'day.weight': 'Morning weight',
   'unit.kg': 'kg',
   'day.weightDelta': '{value} kg',
-  'day.weightDeltaNote': '— result of the previous day',
+  'day.weightDeltaNote': '— since {date}',
 };

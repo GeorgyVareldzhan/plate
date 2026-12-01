@@ -42,6 +42,14 @@ export function dateTitle(iso) {
 }
 
 /**
+ * Short date inside a sentence: "Fri, 27 November" (with the year if it's not this year)
+ */
+export function shortDate(iso) {
+  const date = parseIso(iso);
+  return (date.getFullYear() === new Date().getFullYear() ? fmtShort : fmtShortYear).format(date);
+}
+
+/**
  * Full date: "Saturday, 22 November 2026"
  */
 export const fullDate = (iso) => capitalize(fmtFull.format(parseIso(iso)));
