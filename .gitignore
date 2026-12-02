@@ -12,3 +12,6 @@ firebase-debug.log
 # Node
 node_modules/
 dist/
+
+# Catalog value exports for cross-checking (generated locally)
+/*-table.md
