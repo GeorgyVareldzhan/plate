@@ -12,7 +12,8 @@ import { VARIANT, GENDER } from '../constants.js';
  * [state, pattern of the state words] — checked top to bottom; a name with none of them is raw (dry)
  */
 export const STATE_WORDS = [
-  [VARIANT.WHOLE, /\s+с (кожурой|косточк[а-яё]*)( и косточк[а-яё]*)?(?=\s|,|$)/],
+  // A fruit weighed whole: "Банан целиком", also "… с кожурой"; "курица / утка целиком" is a whole bird, not a variant
+  [VARIANT.WHOLE, /(?<!^(курица|утка))\s+целиком(?=\s|,|$)|\s+с (кожурой|косточк[а-яё]*)( и косточк[а-яё]*)?(?=\s|,|$)/],
   [VARIANT.GRILL, /^шашлык из |^стейк |\s+на гриле(?=\s|,|$)|-гриль(?=\s|,|$)/],
   [VARIANT.BAKED, /\s+запеч[её]нн?[а-яё]*/],      // also the common misspelling "запеченое"
   [VARIANT.BOILED, /\s+(отвар|вар[её]н)[а-яё]*|\s+на воде(?=\s|,|$)/],
