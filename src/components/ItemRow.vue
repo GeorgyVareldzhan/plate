@@ -13,7 +13,7 @@ import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf, roun
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
-import { variantsOf, variantTitle } from '../js/variants.js';
+import { variantsOf, skinsOf, variantTitle } from '../js/variants.js';
 import { refuseOf, isWhole, wholeNote } from '../js/refuse.js';
 import { REFUSE } from '../js/constants.js';
 import SwipeRow from './SwipeRow.vue';
@@ -41,12 +41,14 @@ if (!units.value.includes(props.item.unit) && !props.readonly) {
 
 // Cooking variants: switching keeps the weight and replaces the product
 const variants = computed(() => (props.readonly ? [] : variantsOf(props.product)));
-// With the toggle shown the state is not repeated in the name: "Куриная грудка" + [Отварная]
+// With and without skin: switches the product, keeping the cooking state when there is one
+const skins = computed(() => (props.readonly ? [] : skinsOf(props.product)));
+// With the toggles shown the state and skin are not repeated in the name: "Куриное бедро" + [С кожей] [Отварное]
 const title = computed(() => {
   if (!props.product) {
     return t('product.unknown');
   }
-  return variants.value.length ? variantTitle(props.product, variants.value) : props.product.name;
+  return variants.value.length || skins.value.length ? variantTitle(props.product, variants.value, skins.value) : props.product.name;
 });
 
 // Weighed whole (meat on the bone, a fruit with the peel): the weight is as weighed, nutrition counts the edible part.
@@ -227,15 +229,15 @@ function onFocus() {
         </div>
       </div>
     </div>
-    <div v-if="variants.length" class="units item__variants" role="group" :aria-label="t('item.variants')">
+    <div v-if="skins.length" class="units item__variants" role="group" :aria-label="t('item.skin')">
       <button
-        v-for="v in variants"
-        :key="v.state"
+        v-for="o in skins"
+        :key="o.skin"
         type="button"
-        :aria-pressed="String(v.product.id === item.productId)"
-        @click="setVariant(v.product)"
+        :aria-pressed="String(o.product.id === item.productId)"
+        @click="setVariant(o.product)"
       >
-        {{ t(v.label) }}
+        {{ t(o.label) }}
       </button>
     </div>
     <div v-if="wholeOptions.length" class="units item__variants" role="group" :aria-label="t('item.wholeToggle')">
@@ -247,6 +249,17 @@ function onFocus() {
         @click="setWhole(o.whole)"
       >
         {{ t(o.label) }}
+      </button>
+    </div>
+    <div v-if="variants.length" class="units item__variants" role="group" :aria-label="t('item.variants')">
+      <button
+        v-for="v in variants"
+        :key="v.state"
+        type="button"
+        :aria-pressed="String(v.product.id === item.productId)"
+        @click="setVariant(v.product)"
+      >
+        {{ t(v.label) }}
       </button>
     </div>
   </SwipeRow>

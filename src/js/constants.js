@@ -14,6 +14,11 @@ export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs', ML: 'ml' });
 export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', BAKED: 'baked', GRILL: 'grill' });
 
 /**
+ * Skin of a product that comes with or without it (chicken thigh, duck fillet) — the skin toggle of an item
+ */
+export const SKIN = Object.freeze({ WITH: 'with', WITHOUT: 'without' });
+
+/**
  * What is not eaten of a product weighed whole: the bone of meat, the peel or stone of a fruit
  */
 export const REFUSE = Object.freeze({ BONE: 'bone', PEEL: 'peel' });

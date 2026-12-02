@@ -1,18 +1,19 @@
 /**
- * Cooking variants of products: raw, boiled, baked, grilled versions of the same product are linked
- * by name (rules in i18n/variants.ru.js), so a meal item can switch between them in one tap.
+ * Variants of products: raw, boiled, baked, grilled versions of the same product, with and without skin,
+ * are linked by name (rules in i18n/variants.ru.js), so a meal item can switch between them in one tap.
  * The product list stays flat: every variant is still a separate product.
  */
 import { computed } from 'vue';
 import { products } from './store.js';
 import { classify, CATEGORY } from './icons.js';
-import { STATE_WORDS, BASE_ALIASES, ADJECTIVE_GENDER, NOUN_GENDER } from './i18n/variants.ru.js';
-import { VARIANT, GENDER } from './constants.js';
+import { STATE_WORDS, SKIN_WORDS, BASE_ALIASES, ADJECTIVE_GENDER, NOUN_GENDER } from './i18n/variants.ru.js';
+import { VARIANT, GENDER, SKIN } from './constants.js';
 
 /**
  * Product states in the order of the toggle
  */
 const ORDER = [VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
+const SKIN_ORDER = [SKIN.WITH, SKIN.WITHOUT];
 
 /**
  * Categories whose raw state is "dry" and boiled one is "cooked" (grains, pasta)
@@ -20,9 +21,11 @@ const ORDER = [VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
 const DRY_CATEGORIES = new Set([CATEGORY.GRAINS, CATEGORY.PASTA]);
 
 const normalize = (name) => name.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim();
+const strip = (text, pattern) => text.replace(pattern, '').replace(/\s+/g, ' ').replace(/,$/, '').trim();
 
 /**
- * State and base name of a product name: "Куриная грудка отварная" → { state: boiled, base: "куриная грудка" }
+ * State, skin and base name of a product name:
+ * "Куриное бедро запечённое без кожи" → { state: baked, skin: without, base: "куриное бедро" }; skin is null if not named
  */
 export function variantKey(name) {
   let base = normalize(name ?? '');
@@ -30,57 +33,94 @@ export function variantKey(name) {
   for (const [key, pattern] of STATE_WORDS) {
     if (pattern.test(base)) {
       state = key;
-      base = base.replace(pattern, '').replace(/\s+/g, ' ').replace(/,$/, '').trim();
+      base = strip(base, pattern);
       break;
     }
   }
-  return { state, base: BASE_ALIASES[base] ?? base };
+  let skin = null;
+  for (const [key, pattern] of SKIN_WORDS) {
+    if (pattern.test(base)) {
+      skin = key;
+      base = strip(base, pattern);
+      break;
+    }
+  }
+  return { state, skin, base: BASE_ALIASES[base] ?? base };
 }
 
+const slot = (skin, state) => `${skin}/${state}`;
+
 /**
- * Base name → Map(state → product), only bases with two or more states
+ * Base name → Map(skin/state → product), only bases with two or more products
  */
 const groups = computed(() => {
   const all = new Map();
   for (const product of products.value) {
-    const { state, base } = variantKey(product.name);
+    const { state, skin, base } = variantKey(product.name);
     if (!all.has(base)) {
       all.set(base, new Map());
     }
-    const states = all.get(base);
-    if (!states.has(state)) {
-      states.set(state, product);
+    const slots = all.get(base);
+    if (!slots.has(slot(skin, state))) {
+      slots.set(slot(skin, state), product);
     }
   }
-  return new Map([...all].filter(([, states]) => states.size > 1));
+  return new Map([...all].filter(([, slots]) => slots.size > 1));
 });
 
 /**
- * Variants of a product including itself: [{ state, product, label }] in toggle order (label — translation key);
- * empty if it has none
+ * The group of a product with the product itself in its slot (a user's own copy of a catalog product
+ * takes that slot in its own toggles), and its key
  */
-export function variantsOf(product) {
+function groupOf(product) {
   if (!product) {
-    return [];
+    return null;
   }
-  const { base, state } = variantKey(product.name);
-  const states = groups.value.get(base);
-  if (!states) {
-    return [];
+  const key = variantKey(product.name);
+  const slots = groups.value.get(key.base);
+  if (!slots) {
+    return null;
   }
-  // A second product with the same state (a user's own copy) takes that state's place in its own toggle
-  return ordered(states.get(state)?.id === product.id ? states : new Map(states).set(state, product));
+  const own = slots.get(slot(key.skin, key.state))?.id === product.id ? slots : new Map(slots).set(slot(key.skin, key.state), product);
+  return { key, slots: own };
 }
 
-function ordered(states) {
-  const list = [...states.values()];
+/**
+ * Cooking variants of a product with the same skin, including itself: [{ state, product, label }] in toggle order
+ * (label — translation key); empty if it has none
+ */
+export function variantsOf(product) {
+  const group = groupOf(product);
+  if (!group) {
+    return [];
+  }
+  const { skin } = group.key;
+  const states = ORDER.filter((state) => group.slots.has(slot(skin, state)));
+  if (states.length < 2) {
+    return [];
+  }
+  const list = states.map((state) => group.slots.get(slot(skin, state)));
   const gender = genderOf(list);
   const dry = DRY_CATEGORIES.has(classify(list[0].name).category);
-  return ORDER.filter((state) => states.has(state)).map((state) => ({
-    state,
-    product: states.get(state),
-    label: variantLabel(state, gender, dry),
-  }));
+  return states.map((state, i) => ({ state, product: list[i], label: variantLabel(state, gender, dry) }));
+}
+
+/**
+ * The product with and without skin: [{ skin, product, label }] — in the same cooking state, or raw if there is
+ * no such state with the other skin; empty if the product does not come both ways
+ */
+export function skinsOf(product) {
+  const group = groupOf(product);
+  if (!group?.key.skin) {
+    return [];
+  }
+  const { state } = group.key;
+  const options = SKIN_ORDER.map((skin) => ({
+    skin,
+    product: group.slots.get(slot(skin, state)) ?? group.slots.get(slot(skin, VARIANT.RAW)),
+    label: `variant.skin.${skin}`,
+  })).filter((o) => o.product);
+  return options.length > 1 ? options : [];
 }
 
 const matchGender = (word, table) => table.find(([pattern]) => pattern.test(word))?.[1];
@@ -89,8 +129,8 @@ const matchGender = (word, table) => table.find(([pattern]) => pattern.test(word
  * Gender of a variant group: from the state adjective in a cooked variant's name ("грудка отварная"),
  * otherwise from the first word of the name ("говядина, фланк", "свиные рёбрышки")
  */
-function genderOf(products) {
-  for (const product of products) {
+function genderOf(list) {
+  for (const product of list) {
     const name = normalize(product.name);
     for (const [, pattern] of STATE_WORDS) {
       const word = name.match(pattern)?.[0].trim();
@@ -100,16 +140,22 @@ function genderOf(products) {
       }
     }
   }
-  const first = normalize(products[0].name).split(' ')[0].replace(/[^а-я-]/g, '');
+  const first = normalize(list[0].name).split(' ')[0].replace(/[^а-я-]/g, '');
   return matchGender(first, ADJECTIVE_GENDER) ?? matchGender(first, NOUN_GENDER) ?? GENDER.M;
 }
 
 /**
- * Name of a product without its state, for a row that shows the state in the toggle:
- * "Куриная грудка отварная" → "Куриная грудка" (the raw variant's name); the full name if there is no raw one
+ * Name of a product without what its toggles show: "Куриное бедро запечённое без кожи" → "Куриное бедро"
+ * (the raw variant's name without the skin words); the full name if there is no raw one
  */
-export function variantTitle(product, variants) {
-  return variants.find((v) => v.state === VARIANT.RAW)?.product.name ?? product.name;
+export function variantTitle(product, variants, skins) {
+  let name = variants.find((v) => v.state === VARIANT.RAW)?.product.name ?? product.name;
+  if (skins.length) {
+    for (const [, pattern] of SKIN_WORDS) {
+      name = name.replace(pattern, '');
+    }
+  }
+  return name.trim();
 }
 
 /**

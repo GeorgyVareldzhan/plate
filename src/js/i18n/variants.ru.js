@@ -6,7 +6,7 @@
  * Names that do not reduce to the same base (genitive after "шашлык из", a note in brackets) are
  * mapped by BASE_ALIASES.
  */
-import { VARIANT, GENDER } from '../constants.js';
+import { VARIANT, GENDER, SKIN } from '../constants.js';
 
 /**
  * [state, pattern of the state words] — checked top to bottom; a name with none of them is raw (dry)
@@ -18,15 +18,22 @@ export const STATE_WORDS = [
 ];
 
 /**
- * Base name (lower case, ё → е, state words removed) → the base name of the raw product
+ * [skin, pattern of the skin words]: "Куриное бедро с кожей" / "… без кожи" are one product with and without skin
+ */
+export const SKIN_WORDS = [
+  [SKIN.WITH, /\s+с кожей(?=\s|,|$)/],
+  [SKIN.WITHOUT, /\s+без кожи(?=\s|,|$)/],
+];
+
+/**
+ * Base name (lower case, ё → е, state and skin words removed) → the base name of the raw product
  */
 export const BASE_ALIASES = {
   'курица': 'курица целиком',
   'говядина, лопатка': 'говядина, лопатка (гуляш)',
   'говядина, толстый край': 'говядина, толстый край (рибай)',
   'куриной грудки': 'куриная грудка',
-  'куриного бедра без кожи': 'куриное бедро без кожи',
-  'куриного бедра с кожей': 'куриное бедро с кожей',
+  'куриного бедра': 'куриное бедро',
   'свинины, шея': 'свинина, шея',
   'свинины, корейка': 'свинина, корейка',
   'свинины, вырезка': 'свинина, вырезка',
@@ -37,8 +44,7 @@ export const BASE_ALIASES = {
   'говядины, лопатка': 'говядина, лопатка (гуляш)',
   'индейки, филе': 'индейка, филе',
   'индейки, бедро': 'индейка, бедро',
-  'утиного филе без кожи': 'утиное филе без кожи',
-  'утиного филе с кожей': 'утиное филе с кожей',
+  'утиного филе': 'утиное филе',
   'лазанья, листы': 'листы для лазаньи',
   'овсянка': 'овсяные хлопья',
   'баранины': 'баранина',
