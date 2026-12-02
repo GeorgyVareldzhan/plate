@@ -55,14 +55,14 @@ const title = computed(() => {
 });
 
 // Weighed whole (meat on the bone, a fruit with the peel): the weight is as weighed, nutrition counts the edible part.
-// Meat: "Boneless | With bone"; fruit: "Whole | Edible part"
+// "As it is" first, like the skin row: meat "With bone | Boneless", fruit "Whole | Edible part"
 const refuse = computed(() => (props.readonly ? null : refuseOf(props.product)));
 const wholeOptions = computed(() => {
   if (!refuse.value) {
     return [];
   }
   return refuse.value.kind === REFUSE.BONE
-    ? [{ whole: false, label: 'item.boneless' }, { whole: true, label: 'item.withBoneLabel' }]
+    ? [{ whole: true, label: 'item.withBoneLabel' }, { whole: false, label: 'item.boneless' }]
     : [{ whole: true, label: 'item.whole' }, { whole: false, label: 'item.edible' }];
 });
 
