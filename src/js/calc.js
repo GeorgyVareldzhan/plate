@@ -2,7 +2,7 @@
  * Nutrition calculations and target checks
  */
 import { NUTRIENT, STATUS } from './constants.js';
-import { edibleGrams } from './bones.js';
+import { edibleGrams } from './refuse.js';
 
 // Allowed deviation from the target for highlighting
 export const TOLERANCE = 0.03;
@@ -51,7 +51,7 @@ export function portion(product, grams) {
 }
 
 /**
- * Nutrition of a meal item: its weight, without the bone when it is weighed with one
+ * Nutrition of a meal item: its weight, only the edible part when it is weighed whole
  */
 export const itemPortion = (item, product) => portion(product, edibleGrams(item, product));
 

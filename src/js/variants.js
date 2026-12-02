@@ -1,7 +1,6 @@
 /**
- * Variants of products: raw, boiled, baked, grilled versions of the same product, and a fruit weighed
- * with its peel or stone, are linked by name (rules in i18n/variants.ru.js), so a meal item can switch
- * between them in one tap.
+ * Cooking variants of products: raw, boiled, baked, grilled versions of the same product are linked
+ * by name (rules in i18n/variants.ru.js), so a meal item can switch between them in one tap.
  * The product list stays flat: every variant is still a separate product.
  */
 import { computed } from 'vue';
@@ -13,7 +12,7 @@ import { VARIANT, GENDER } from './constants.js';
 /**
  * Product states in the order of the toggle
  */
-const ORDER = [VARIANT.WHOLE, VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
+const ORDER = [VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
 
 /**
  * Categories whose raw state is "dry" and boiled one is "cooked" (grains, pasta)
@@ -77,17 +76,12 @@ function ordered(states) {
   const list = [...states.values()];
   const gender = genderOf(list);
   const dry = DRY_CATEGORIES.has(classify(list[0].name).category);
-  // Fruit weighed whole or only its edible part: "Whole | Edible part"
-  const fruit = states.has(VARIANT.WHOLE);
   return ORDER.filter((state) => states.has(state)).map((state) => ({
     state,
     product: states.get(state),
-    label: fruit ? FRUIT_LABEL[state] : variantLabel(state, gender, dry),
+    label: variantLabel(state, gender, dry),
   }));
 }
-
-// Labels of a fruit's variants
-const FRUIT_LABEL = Object.freeze({ [VARIANT.WHOLE]: 'variant.whole', [VARIANT.RAW]: 'variant.edible' });
 
 const matchGender = (word, table) => table.find(([pattern]) => pattern.test(word))?.[1];
 

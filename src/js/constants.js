@@ -9,10 +9,14 @@
 export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs', ML: 'ml' });
 
 /**
- * State of a product: raw (dry, peeled), boiled (cooked), baked, grilled, weighed with the peel or stone —
- * the variant toggle of an item
+ * Cooking state of a product: raw (dry), boiled (cooked), baked, grilled — the variant toggle of an item
  */
-export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', BAKED: 'baked', GRILL: 'grill', WHOLE: 'whole' });
+export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', BAKED: 'baked', GRILL: 'grill' });
+
+/**
+ * What is not eaten of a product weighed whole: the bone of meat, the peel or stone of a fruit
+ */
+export const REFUSE = Object.freeze({ BONE: 'bone', PEEL: 'peel' });
 
 /**
  * Grammatical gender of a product name — the form of its variant labels ("Сырая грудка", "Сырой картофель")

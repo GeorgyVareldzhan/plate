@@ -9,12 +9,13 @@ import { computed, onMounted, ref } from 'vue';
 import { itemPortion } from '../js/calc.js';
 import { fmt0, fmt1, num } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf } from '../js/items.js';
+import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf, round } from '../js/items.js';
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
 import { variantsOf, variantTitle } from '../js/variants.js';
-import { meatShare } from '../js/bones.js';
+import { refuseOf, isWhole, wholeNote } from '../js/refuse.js';
+import { REFUSE } from '../js/constants.js';
 import SwipeRow from './SwipeRow.vue';
 import { UNIT } from '../js/constants.js';
 
@@ -48,21 +49,36 @@ const title = computed(() => {
   return variants.value.length ? variantTitle(props.product, variants.value) : props.product.name;
 });
 
-// Bone-in cuts: "Boneless | With bone" — the weight is the same, nutrition counts the meat only
-const boneIn = computed(() => !props.readonly && meatShare(props.product) !== null);
+// Weighed whole (meat on the bone, a fruit with the peel): the weight is as weighed, nutrition counts the edible part.
+// Meat: "Boneless | With bone"; fruit: "Whole | Edible part"
+const refuse = computed(() => (props.readonly ? null : refuseOf(props.product)));
+const wholeOptions = computed(() => {
+  if (!refuse.value) {
+    return [];
+  }
+  return refuse.value.kind === REFUSE.BONE
+    ? [{ whole: false, label: 'item.boneless' }, { whole: true, label: 'item.withBoneLabel' }]
+    : [{ whole: true, label: 'item.whole' }, { whole: false, label: 'item.edible' }];
+});
 
 /**
- * Mark the item as weighed with or without the bone
+ * Mark the item as weighed whole or edible; a quantity in pieces keeps its count (2 bananas stay 2 bananas)
  */
-function setBone(bone) {
-  if (Boolean(props.item.bone) === bone) {
+function setWhole(whole) {
+  if (isWhole(props.item) === whole) {
     return;
   }
-  if (bone) {
-    props.item.bone = true;
+  const pieces = props.item.unit === UNIT.PCS ? props.item.grams / unitGrams(props.item, props.product) : null;
+  delete props.item.bone;
+  if (whole) {
+    props.item.whole = true;
   } else {
-    delete props.item.bone;
+    delete props.item.whole;
   }
+  if (pieces !== null) {
+    props.item.grams = round(pieces * unitGrams(props.item, props.product), 1);
+  }
+  showAmount();
   emit('change');
 }
 
@@ -74,7 +90,8 @@ function setVariant(product) {
     return;
   }
   props.item.productId = product.id;
-  if (props.item.bone && meatShare(product) === null) {
+  if (isWhole(props.item) && !refuseOf(product)) {
+    delete props.item.whole;
     delete props.item.bone;
   }
   if ((props.item.unit === UNIT.PCS && !pieceGramsOf(product)) || (props.item.unit === UNIT.ML && !mlDensity(product))) {
@@ -115,9 +132,10 @@ const subParts = computed(() => {
       // Liquids saved in pieces before pieces were dropped for them read as ml
       parts.unshift(unit !== UNIT.G && density.value ? ml : grams);
     }
-    // No bone toggle in a friend's day: say it in text
-    if (props.item.bone && meatShare(props.product) !== null) {
-      parts[0] += ` ${t('item.withBone')}`;
+    // No toggle in a friend's day: say it in text
+    const note = wholeNote(props.item, props.product);
+    if (note) {
+      parts[0] += ` ${t(note)}`;
     }
   } else if (unit === UNIT.PCS) {
     // A piece of a drink is shown in ml (a 330 ml can), of food in g
@@ -144,7 +162,7 @@ onMounted(() => {
  */
 function setAmount(amount) {
   const value = Number.isFinite(amount) && amount > 0 ? amount : 0;
-  props.item.grams = Math.min(MAX_GRAMS, value * unitGrams(props.item.unit, props.product));
+  props.item.grams = Math.min(MAX_GRAMS, value * unitGrams(props.item, props.product));
   emit('change');
 }
 
@@ -220,9 +238,16 @@ function onFocus() {
         {{ t(v.label) }}
       </button>
     </div>
-    <div v-if="boneIn" class="units item__variants" role="group" :aria-label="t('item.bone')">
-      <button type="button" :aria-pressed="String(!item.bone)" @click="setBone(false)">{{ t('item.boneless') }}</button>
-      <button type="button" :aria-pressed="String(Boolean(item.bone))" @click="setBone(true)">{{ t('item.withBoneLabel') }}</button>
+    <div v-if="wholeOptions.length" class="units item__variants" role="group" :aria-label="t('item.wholeToggle')">
+      <button
+        v-for="o in wholeOptions"
+        :key="o.label"
+        type="button"
+        :aria-pressed="String(isWhole(item) === o.whole)"
+        @click="setWhole(o.whole)"
+      >
+        {{ t(o.label) }}
+      </button>
     </div>
   </SwipeRow>
 </template>

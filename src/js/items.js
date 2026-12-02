@@ -6,6 +6,7 @@ import { toRaw } from 'vue';
 import { toInput } from './dom.js';
 import { UNIT } from './constants.js';
 import { mlDensity } from './icons.js';
+import { refuseOf, isWhole } from './refuse.js';
 
 export const MAX_GRAMS = 5000;
 export const DEFAULT_GRAMS = 100;
@@ -36,12 +37,14 @@ export function newItem(product) {
 }
 
 /**
- * Grams in one unit of the item: a piece weight, a milliliter by density, or 1 g.
- * A unit the product no longer supports counts as grams.
+ * Grams in one unit of the item: a piece weight (of the whole piece when weighed whole: a banana with the peel),
+ * a milliliter by density, or 1 g. A unit the product no longer supports counts as grams.
  */
-export function unitGrams(unit, product) {
+export function unitGrams(item, product) {
+  const { unit } = item;
   if (unit === UNIT.PCS && pieceGramsOf(product)) {
-    return pieceGramsOf(product);
+    const refuse = isWhole(item) ? refuseOf(product) : null;
+    return refuse ? pieceGramsOf(product) / refuse.share : pieceGramsOf(product);
   }
   if (unit === UNIT.ML) {
     return mlDensity(product) ?? 1;
@@ -53,7 +56,7 @@ export function unitGrams(unit, product) {
  * Value for the quantity input in the item's unit
  */
 export function amountForInput(item, product) {
-  return toInput(round(item.grams / unitGrams(item.unit, product), item.unit === UNIT.PCS ? 2 : 1));
+  return toInput(round(item.grams / unitGrams(item, product), item.unit === UNIT.PCS ? 2 : 1));
 }
 
 /**
@@ -61,7 +64,7 @@ export function amountForInput(item, product) {
  */
 export function steppedAmount(item, product, direction) {
   const size = item.unit === UNIT.PCS ? STEP_PIECES : STEP_GRAMS;
-  const amountNow = item.grams / unitGrams(item.unit, product);
+  const amountNow = item.grams / unitGrams(item, product);
   const units = amountNow / size;
   const next = direction > 0
     ? (Math.floor(units + 1e-9) + 1) * size

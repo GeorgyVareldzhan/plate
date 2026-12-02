@@ -9,6 +9,7 @@ import { fmt0, fmt1 } from './dom.js';
 import { t, macrosLine } from './i18n.js';
 import { productIcon, renderIcon, mlDensity } from './icons.js';
 import { pieceGramsOf } from './items.js';
+import { wholeNote } from './refuse.js';
 import { MACRO_KEYS, NUTRIENT, STATUS, UNIT } from './constants.js';
 
 // Preload the logo so it is ready by the time of the tap
@@ -82,13 +83,14 @@ function wrap2(ctx, text, maxWidth) {
  */
 function amountText(item, product) {
   const grams = `${fmt0.format(item.grams)} ${t('unit.g')}`;
+  const note = wholeNote(item, product) ? ` ${t(wholeNote(item, product))}` : '';
   const density = mlDensity(product);
   const ml = density ? `${fmt0.format(item.grams / density)} ${t('unit.ml')}` : grams;
   if (item.unit === UNIT.PCS && pieceGramsOf(product)) {
-    return `${fmt1.format(item.grams / pieceGramsOf(product))} ${t('unit.pcs')} · ${grams}${item.bone ? ` ${t('item.withBone')}` : ''}`;
+    return `${fmt1.format(item.grams / pieceGramsOf(product))} ${t('unit.pcs')} · ${grams}${note}`;
   }
   const amount = item.unit !== UNIT.G && density ? ml : grams;
-  return item.bone ? `${amount} ${t('item.withBone')}` : amount;
+  return amount + note;
 }
 
 /**
