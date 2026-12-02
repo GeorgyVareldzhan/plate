@@ -338,7 +338,7 @@ function shareDay() {
   const date = fullDate(day.value.date);
   const canvas = renderDayImage({ day: day.value, productsById: productsById.value, date, kcalTarget: kcal.value.target });
   const file = canvasToFile(canvas, `plate-${day.value.date}.png`);
-  shareFile(file, `Plate · ${date}`);
+  shareFile(file, `${t('app.name')} · ${date}`);
 }
 
 /**

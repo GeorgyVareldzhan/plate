@@ -64,7 +64,7 @@ async function reset() {
   <section id="view-auth" class="view">
     <form id="auth-form" class="auth" novalidate @submit.prevent="submit">
       <img class="empty-state__logo" src="icons/logo.svg" alt="" width="96" height="96">
-      <h1 class="empty-state__title">Plate</h1>
+      <h1 class="empty-state__title">{{ t('app.name') }}</h1>
       <p class="empty-state__text">{{ t('auth.text') }}</p>
       <ul class="group group--form auth__fields">
         <li class="form-row">

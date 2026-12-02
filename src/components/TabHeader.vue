@@ -22,7 +22,7 @@ defineEmits(['add']);
   <header class="navbar">
     <div class="brand">
       <img class="brand__logo" src="icons/logo.svg" alt="" width="30" height="30">
-      <span class="brand__name">Plate</span>
+      <span class="brand__name">{{ t('app.name') }}</span>
     </div>
     <span class="navbar__actions">
       <!-- The dot: changes not saved to the server yet, or a friend request -->

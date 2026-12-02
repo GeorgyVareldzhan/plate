@@ -147,7 +147,7 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // --- Header: logo, Plate, date
+  // --- Header: logo, app name, date
   let y = PAD;
   if (logo.complete && logo.naturalWidth) {
     ctx.save();
@@ -158,7 +158,7 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
   }
   ctx.fillStyle = C.text;
   ctx.font = font(46, 700);
-  ctx.fillText('Plate', PAD + 112, y + 40);
+  ctx.fillText(t('app.name'), PAD + 112, y + 40);
   ctx.fillStyle = C.muted;
   ctx.font = font(34, 400);
   ctx.fillText(fit(ctx, date, CARD_W - 112), PAD + 112, y + 84);

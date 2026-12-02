@@ -3,6 +3,7 @@
  * Plural entries use Russian Intl.PluralRules categories: one, few, many (other for fractions).
  */
 export default {
+  'app.name': 'Тарелка',
   'unit.g': 'г',
   'unit.ml': 'мл',
   'unit.pcs': 'шт',
@@ -24,7 +25,7 @@ export default {
 
   'days.title': 'Дни',
   'days.new': 'Новый день',
-  'days.welcome.title': 'Добро пожаловать в Plate',
+  'days.welcome.title': 'Добро пожаловать в Тарелку',
   'days.welcome.text': 'Создайте день, задайте калораж и подбирайте граммовки.',
   'days.welcome.button': 'Создать день',
   'days.meals': { one: '{count} приём', few: '{count} приёма', many: '{count} приёмов', other: '{count} приёма' },
@@ -183,7 +184,7 @@ export default {
   'dish.macroUnit': '{name}, г',
 
   'share.empty': 'В этом дне пока нет продуктов',
-  'share.footer': 'Plate — граммовки под калораж',
+  'share.footer': 'Тарелка — граммовки под калораж',
 
   'app.dbError': 'Не удалось открыть базу данных. Возможно, включён режим «Частный доступ».',
   'language.label': 'Язык: {name}',

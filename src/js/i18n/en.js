@@ -7,6 +7,7 @@
  */
 export default {
   // Units and macros
+  'app.name': 'Plate',
   'unit.g': 'g',
   'unit.ml': 'ml',
   'unit.pcs': 'pcs',
