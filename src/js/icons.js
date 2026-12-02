@@ -21,9 +21,9 @@ import { RULES, LIQUID, DENSITY } from './i18n/icon-rules.ru.js';
 export const OTHER_CATEGORY = 'other';
 
 /**
- * Category whose products are liquids
+ * Categories referred to in code (the full list is CATEGORIES)
  */
-const DRINKS_CATEGORY = 'drinks';
+export const CATEGORY = Object.freeze({ DRINKS: 'drinks', GRAINS: 'grains', PASTA: 'pasta' });
 
 /**
  * Icon picker grid sections: [title, { key: emoji }]
@@ -182,13 +182,8 @@ export function mlDensity(product) {
   if (density) {
     return density;
   }
-  return typeCategory(product) === DRINKS_CATEGORY || LIQUID.test(name) ? 1 : null;
+  return typeCategory(product) === CATEGORY.DRINKS || LIQUID.test(name) ? 1 : null;
 }
-
-/**
- * Translation key of the amount unit: ml for liquids, g otherwise
- */
-export const amountUnit = (product) => (isLiquid(product) ? 'unit.ml' : 'unit.g');
 
 /**
  * Length of the brand prefix in a product name ("Bombbar …"), 0 for products without a brand

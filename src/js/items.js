@@ -16,15 +16,22 @@ export const STEP_PIECES = 1;
 export const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 /**
- * New item for a product: piece-based — 1 piece, liquids — 100 ml, others — 100 g
+ * Piece weight of a product that is counted in pieces; liquids are not (their piece weight is the usual
+ * portion in ml: a 330 ml can)
+ */
+export const pieceGramsOf = (product) => (product?.pieceGrams > 0 && !mlDensity(product) ? product.pieceGrams : null);
+
+/**
+ * New item for a product: liquids — their usual portion or 100 ml, piece-based — 1 piece, others — 100 g
  */
 export function newItem(product) {
-  if (product.pieceGrams > 0) {
-    return { productId: product.id, grams: product.pieceGrams, unit: UNIT.PCS };
-  }
   const density = mlDensity(product);
-  return density
-    ? { productId: product.id, grams: round(DEFAULT_GRAMS * density, 1), unit: UNIT.ML }
+  if (density) {
+    const ml = product.pieceGrams > 0 ? product.pieceGrams : DEFAULT_GRAMS;
+    return { productId: product.id, grams: round(ml * density, 1), unit: UNIT.ML };
+  }
+  return pieceGramsOf(product)
+    ? { productId: product.id, grams: product.pieceGrams, unit: UNIT.PCS }
     : { productId: product.id, grams: DEFAULT_GRAMS, unit: UNIT.G };
 }
 
@@ -33,8 +40,8 @@ export function newItem(product) {
  * A unit the product no longer supports counts as grams.
  */
 export function unitGrams(unit, product) {
-  if (unit === UNIT.PCS && product?.pieceGrams > 0) {
-    return product.pieceGrams;
+  if (unit === UNIT.PCS && pieceGramsOf(product)) {
+    return pieceGramsOf(product);
   }
   if (unit === UNIT.ML) {
     return mlDensity(product) ?? 1;

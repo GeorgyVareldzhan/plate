@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import { fmt0 } from '../js/dom.js';
 import { t, macrosLine } from '../js/i18n.js';
-import { amountUnit } from '../js/icons.js';
+import { pieceGramsOf } from '../js/items.js';
 import { nameInSection } from '../js/products.js';
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
@@ -29,8 +29,8 @@ const titleRanges = computed(() => {
 });
 const sub = computed(() => {
   const { product, note } = props;
-  const piece = product.pieceGrams
-    ? ` · ${t('products.piece', { pcs: t('unit.pcs'), grams: fmt0.format(product.pieceGrams), g: t(amountUnit(product)) })}`
+  const piece = pieceGramsOf(product)
+    ? ` · ${t('products.piece', { pcs: t('unit.pcs'), grams: fmt0.format(product.pieceGrams), g: t('unit.g') })}`
     : '';
   return note ? `${note} · ${macrosLine(product)}${piece}` : macrosLine(product) + piece;
 });

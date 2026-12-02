@@ -33,7 +33,7 @@ const pasted = ref(new Set()); // fields just filled from a label — highlighte
 
 // Catalog products are shared and edited only by the admin — the card is read-only
 const readOnly = computed(() => Boolean(editing.value?.catalog));
-// Drinks and broths: values per 100 ml, piece weight in ml
+// Drinks, broths, milk: values per 100 ml; instead of a piece weight — the usual portion in ml
 const liquid = computed(() => isLiquid({ name: values.name, icon: chosenIcon.value }));
 const kcalHint = computed(() => String(kcalFromMacros(values)));
 
@@ -276,11 +276,11 @@ async function fillFromLabel(found, nothingKey) {
 
         <ul class="group group--form">
           <li class="form-row">
-            <span class="form-row__label">{{ t('product.pieceWeight') }}</span>
+            <span class="form-row__label">{{ t(liquid ? 'product.portion' : 'product.pieceWeight') }}</span>
             <span class="form-row__input"><input v-model="values.pieceGrams" name="pieceGrams" type="text" inputmode="decimal" autocomplete="off" :placeholder="t('product.pieceNone')" :disabled="readOnly"><em>{{ t(liquid ? 'unit.ml' : 'unit.g') }}</em></span>
           </li>
         </ul>
-        <p class="footnote">{{ t('product.pieceNote') }}</p>
+        <p class="footnote">{{ t(liquid ? 'product.portionNote' : 'product.pieceNote') }}</p>
 
         <p v-if="error" class="error" role="alert">{{ error }}</p>
         <button v-if="editing && !readOnly" type="button" class="btn btn--danger btn--block" @click="remove">{{ t('product.delete') }}</button>

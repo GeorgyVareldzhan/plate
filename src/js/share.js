@@ -8,6 +8,7 @@ import { portion, sumNutrition, targetStatus, targetProgress } from './calc.js';
 import { fmt0, fmt1 } from './dom.js';
 import { t, macrosLine } from './i18n.js';
 import { productIcon, renderIcon, mlDensity } from './icons.js';
+import { pieceGramsOf } from './items.js';
 import { MACRO_KEYS, NUTRIENT, STATUS, UNIT } from './constants.js';
 
 // Preload the logo so it is ready by the time of the tap
@@ -83,10 +84,10 @@ function amountText(item, product) {
   const grams = `${fmt0.format(item.grams)} ${t('unit.g')}`;
   const density = mlDensity(product);
   const ml = density ? `${fmt0.format(item.grams / density)} ${t('unit.ml')}` : grams;
-  if (item.unit === UNIT.PCS && product?.pieceGrams > 0) {
-    return `${fmt1.format(item.grams / product.pieceGrams)} ${t('unit.pcs')} · ${ml}`;
+  if (item.unit === UNIT.PCS && pieceGramsOf(product)) {
+    return `${fmt1.format(item.grams / pieceGramsOf(product))} ${t('unit.pcs')} · ${grams}`;
   }
-  return item.unit === UNIT.ML ? ml : grams;
+  return item.unit !== UNIT.G && density ? ml : grams;
 }
 
 /**

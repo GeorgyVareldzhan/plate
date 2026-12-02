@@ -689,6 +689,9 @@ button.row:active, .row--tap:active { background: var(--row-active); }
 .item__line { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .item__sub { flex: 1; min-width: 0; font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; line-height: 18px; }
 .item__controls { flex: none; display: grid; justify-items: end; gap: 6px; }
+/* "Raw | Boiled | Baked | Grill": a row of its own under the quantity */
+.item__variants { grid-column: 2; justify-self: start; max-width: 100%; overflow-x: auto; }
+.item__variants button { white-space: nowrap; }
 .nowrap { white-space: nowrap; }
 
 /* Stepper "− 150 g +" */

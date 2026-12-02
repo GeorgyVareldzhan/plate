@@ -9,6 +9,11 @@
 export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs', ML: 'ml' });
 
 /**
+ * Cooking state of a product: raw (dry), boiled (cooked), baked, grilled — the variant toggle of an item
+ */
+export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', BAKED: 'baked', GRILL: 'grill' });
+
+/**
  * Nutrients: product values per 100 g, day totals and targets
  */
 export const NUTRIENT = Object.freeze({ KCAL: 'kcal', PROTEIN: 'protein', FAT: 'fat', CARBS: 'carbs' });

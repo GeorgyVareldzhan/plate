@@ -8,6 +8,7 @@ Firestore with the offline cache, built by Vite and deployed to GitHub Pages by 
 - `make install` — install dependencies (Node 20.19+ or 22.12+)
 - `make dev` — dev server at http://localhost:8080 (no service worker)
 - `make preview` — production build with the service worker
+- `make catalog` — upload new products from `scripts/seed.js` to Firestore (the user runs it)
 - `npm run lint` / `npm run lint:fix` — code style check / autofix
 - `npm run build` — build into `dist/`
 

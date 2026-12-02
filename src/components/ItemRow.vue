@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Product row with quantity: icon, name, portion calories, macros, stepper "− 150 g +"
- * and "g | pcs" / "ml | g" toggle. The same row is used in meals and in dish ingredients.
+ * and "g | pcs" / "ml | g" toggle, and a "raw | boiled | baked | grill" toggle for products with cooking variants. The same row is used in meals and in dish ingredients.
  * item — { productId, grams, unit }, a reactive object of the parent, changed in place; emits change after any change of
  * quantity or unit, delete — "Delete" swipe.
  */
@@ -9,10 +9,11 @@ import { computed, onMounted, ref } from 'vue';
 import { portion } from '../js/calc.js';
 import { fmt0, fmt1, num } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams } from '../js/items.js';
+import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf } from '../js/items.js';
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
-import { amountUnit, mlDensity } from '../js/icons.js';
+import { mlDensity } from '../js/icons.js';
+import { variantsOf, variantLabel } from '../js/variants.js';
 import SwipeRow from './SwipeRow.vue';
 import { UNIT } from '../js/constants.js';
 
@@ -24,20 +25,35 @@ const props = defineProps({
 });
 const emit = defineEmits(['change', 'delete']);
 
-const pieceGrams = computed(() => (props.product?.pieceGrams > 0 ? props.product.pieceGrams : null));
+const pieceGrams = computed(() => pieceGramsOf(props.product));
 const density = computed(() => mlDensity(props.product));
-// Units the product supports: ml for liquids, grams always, pieces with a piece weight
+// Units the product supports: ml for liquids, grams always, pieces with a piece weight (not liquids)
 const units = computed(() => [
   ...(density.value ? [UNIT.ML] : []),
   UNIT.G,
   ...(pieceGrams.value ? [UNIT.PCS] : []),
 ]);
 if (!units.value.includes(props.item.unit) && !props.readonly) {
-  props.item.unit = UNIT.G;
+  props.item.unit = units.value[0];
 }
 
-// Unit of the piece weight: "g", or "ml" for liquids
-const pieceUnit = computed(() => t(amountUnit(props.product)));
+// Cooking variants: switching keeps the weight and replaces the product
+const variants = computed(() => (props.readonly ? [] : variantsOf(props.product)));
+
+/**
+ * Replace the product with its other cooking variant; a unit the new product lacks falls back to ml or grams
+ */
+function setVariant(product) {
+  if (product.id === props.item.productId) {
+    return;
+  }
+  props.item.productId = product.id;
+  if ((props.item.unit === UNIT.PCS && !pieceGramsOf(product)) || (props.item.unit === UNIT.ML && !mlDensity(product))) {
+    props.item.unit = mlDensity(product) ? UNIT.ML : UNIT.G;
+  }
+  showAmount();
+  emit('change');
+}
 
 /**
  * Short name of a unit for the stepper and the toggle
@@ -67,7 +83,8 @@ const subParts = computed(() => {
     if (unit === UNIT.PCS && pieceGrams.value) {
       parts.unshift(`${fmt1.format(props.item.grams / pieceGrams.value)} ${t('unit.pcs')} · ${ml}`);
     } else {
-      parts.unshift(unit === UNIT.ML ? ml : grams);
+      // Liquids saved in pieces before pieces were dropped for them read as ml
+      parts.unshift(unit !== UNIT.G && density.value ? ml : grams);
     }
   } else if (unit === UNIT.PCS) {
     // A piece of a drink is shown in ml (a 330 ml can), of food in g
@@ -154,10 +171,21 @@ function onFocus() {
         </div>
         <div v-if="units.length > 1" class="units" role="group" :aria-label="t('item.units')">
           <button v-for="u in units" :key="u" type="button" :data-unit="u" :aria-pressed="String(item.unit === u)" @click="setUnit(u)">
-            {{ u === UNIT.PCS ? `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${pieceUnit}` : unitLabel(u) }}
+            {{ u === UNIT.PCS ? `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${t('unit.g')}` : unitLabel(u) }}
           </button>
         </div>
       </div>
+    </div>
+    <div v-if="variants.length" class="units item__variants" role="group" :aria-label="t('item.variants')">
+      <button
+        v-for="v in variants"
+        :key="v.state"
+        type="button"
+        :aria-pressed="String(v.product.id === item.productId)"
+        @click="setVariant(v.product)"
+      >
+        {{ t(variantLabel(v.state, v.product)) }}
+      </button>
     </div>
   </SwipeRow>
 </template>

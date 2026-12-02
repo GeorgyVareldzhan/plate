@@ -5,6 +5,7 @@
 import { fmt0, fmt1 } from './dom.js';
 import { t } from './i18n.js';
 import { mlDensity } from './icons.js';
+import { pieceGramsOf } from './items.js';
 import { UNIT } from './constants.js';
 
 /**
@@ -27,9 +28,9 @@ export function compositionLine(dish, byId) {
       return null;
     }
     let amount = `${fmt0.format(i.grams)} ${t('unit.g')}`;
-    if (i.unit === UNIT.PCS && p.pieceGrams) {
-      amount = `${fmt1.format(i.grams / p.pieceGrams)} ${t('unit.pcs')}`;
-    } else if (i.unit === UNIT.ML && mlDensity(p)) {
+    if (i.unit === UNIT.PCS && pieceGramsOf(p)) {
+      amount = `${fmt1.format(i.grams / pieceGramsOf(p))} ${t('unit.pcs')}`;
+    } else if (i.unit !== UNIT.G && mlDensity(p)) {
       amount = `${fmt0.format(i.grams / mlDensity(p))} ${t('unit.ml')}`;
     }
     return `${p.name} ${amount}`;

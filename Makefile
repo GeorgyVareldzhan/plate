@@ -8,7 +8,7 @@ export PATH := $(NVM_NODE_BIN):$(PATH)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev lan preview icons
+.PHONY: help install dev lan preview icons catalog
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  make %-8s %s\n", $$1, $$2}'
@@ -27,3 +27,6 @@ preview: ## Build and serve the production version (with the service worker) at 
 
 icons: ## Regenerate icons (requires Pillow)
 	$(PYTHON) tools/icons.py public/icons
+
+catalog: ## Upload new products from scripts/seed.js to Firestore (needs "firebase login"; never overwrites existing ones)
+	firebase projects:list >/dev/null && node scripts/upload-catalog.mjs

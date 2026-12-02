@@ -4,7 +4,9 @@
  *   starterDishes/{id} — dishes copied to every new account
  *
  * Writes go through the REST API with the Firebase CLI login (project owner), so security rules
- * do not apply. Ids are derived from names, existing documents are left untouched — safe to re-run.
+ * do not apply. A product whose name is already in the catalog is skipped, whatever its id (a product
+ * renamed in the database and in seed.js is not uploaded twice). New ids are derived from names,
+ * existing documents are left untouched — safe to re-run.
  *
  * Usage: firebase projects:list >/dev/null && node scripts/upload-catalog.mjs
  */
@@ -29,6 +31,28 @@ if (tokens.expires_at < Date.now() + 60_000) {
 }
 
 const idOf = (name) => createHash('sha1').update(name).digest('base64url').slice(0, 20);
+const authorization = `Bearer ${tokens.access_token}`;
+
+/**
+ * Names of the catalog products already in Firestore: name → document id
+ */
+async function existingCatalog() {
+  const ids = new Map();
+  let pageToken = '';
+  do {
+    const url = `https://firestore.googleapis.com/v1/${BASE}/${COLLECTION.CATALOG}?pageSize=300&mask.fieldPaths=name${pageToken ? `&pageToken=${pageToken}` : ''}`;
+    const res = await fetch(url, { headers: { authorization } });
+    if (!res.ok) {
+      throw new Error(`catalog list: ${res.status} ${await res.text()}`);
+    }
+    const page = await res.json();
+    for (const doc of page.documents ?? []) {
+      ids.set(doc.fields?.name?.stringValue, doc.name.split('/').pop());
+    }
+    pageToken = page.nextPageToken ?? '';
+  } while (pageToken);
+  return ids;
+}
 
 /**
  * JS value → Firestore REST value
@@ -57,7 +81,14 @@ const now = Date.now();
 const writes = [];
 const catalogIds = new Map();
 
+const existing = await existingCatalog();
+let known = 0;
 for (const product of SEED_PRODUCTS) {
+  if (existing.has(product.name)) {
+    catalogIds.set(product.name, { id: existing.get(product.name), product });
+    known += 1;
+    continue;
+  }
   const id = idOf(product.name);
   catalogIds.set(product.name, { id, product });
   writes.push({ path: `${COLLECTION.CATALOG}/${id}`, data: { ...product, updatedAt: now } });
@@ -82,7 +113,7 @@ let skipped = 0;
 for (const w of writes) {
   const res = await fetch(`https://firestore.googleapis.com/v1/${BASE}:commit`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${tokens.access_token}`, 'content-type': 'application/json' },
+    headers: { authorization, 'content-type': 'application/json' },
     body: JSON.stringify({
       writes: [{ update: { name: `${BASE}/${w.path}`, fields: fields(w.data) }, currentDocument: { exists: false } }],
     }),
@@ -95,4 +126,4 @@ for (const w of writes) {
     throw new Error(`${w.path}: ${res.status} ${await res.text()}`);
   }
 }
-console.log(`catalog + starter dishes: ${created} created, ${skipped} already existed`);
+console.log(`catalog + starter dishes: ${created} created, ${skipped + known} already existed`);
