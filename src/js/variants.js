@@ -51,12 +51,28 @@ export function variantKey(name) {
 const slot = (skin, state) => `${skin}/${state}`;
 
 /**
+ * Bases that have a product named "с кожей": there a name without skin words means skinless ("Куриная грудка")
+ */
+const skinnedBases = computed(() => new Set(products.value
+  .map((p) => variantKey(p.name))
+  .filter((key) => key.skin === SKIN.WITH)
+  .map((key) => key.base)));
+
+/**
+ * Variant key with the skin filled in: skinless when the name does not say but the product also comes with skin
+ */
+function keyOf(name) {
+  const key = variantKey(name);
+  return key.skin === null && skinnedBases.value.has(key.base) ? { ...key, skin: SKIN.WITHOUT } : key;
+}
+
+/**
  * Base name → Map(skin/state → product), only bases with two or more products
  */
 const groups = computed(() => {
   const all = new Map();
   for (const product of products.value) {
-    const { state, skin, base } = variantKey(product.name);
+    const { state, skin, base } = keyOf(product.name);
     if (!all.has(base)) {
       all.set(base, new Map());
     }
@@ -76,7 +92,7 @@ function groupOf(product) {
   if (!product) {
     return null;
   }
-  const key = variantKey(product.name);
+  const key = keyOf(product.name);
   const slots = groups.value.get(key.base);
   if (!slots) {
     return null;
