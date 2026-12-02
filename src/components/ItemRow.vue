@@ -13,7 +13,7 @@ import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf } fro
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
-import { variantsOf, variantLabel } from '../js/variants.js';
+import { variantsOf } from '../js/variants.js';
 import SwipeRow from './SwipeRow.vue';
 import { UNIT } from '../js/constants.js';
 
@@ -184,7 +184,7 @@ function onFocus() {
         :aria-pressed="String(v.product.id === item.productId)"
         @click="setVariant(v.product)"
       >
-        {{ t(variantLabel(v.state, v.product)) }}
+        {{ t(v.label) }}
       </button>
     </div>
   </SwipeRow>

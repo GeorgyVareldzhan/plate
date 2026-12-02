@@ -6,8 +6,8 @@
 import { computed } from 'vue';
 import { products } from './store.js';
 import { classify, CATEGORY } from './icons.js';
-import { STATE_WORDS, BASE_ALIASES } from './i18n/variants.ru.js';
-import { VARIANT } from './constants.js';
+import { STATE_WORDS, BASE_ALIASES, ADJECTIVE_GENDER, NOUN_GENDER } from './i18n/variants.ru.js';
+import { VARIANT, GENDER } from './constants.js';
 
 /**
  * Product states in the order of the toggle
@@ -56,7 +56,8 @@ const groups = computed(() => {
 });
 
 /**
- * Variants of a product including itself: [{ state, product }] in toggle order; empty if it has none
+ * Variants of a product including itself: [{ state, product, label }] in toggle order (label — translation key);
+ * empty if it has none
  */
 export function variantsOf(product) {
   if (!product) {
@@ -70,18 +71,45 @@ export function variantsOf(product) {
   return ordered(states);
 }
 
-const ordered = (states) => ORDER.filter((state) => states.has(state)).map((state) => ({ state, product: states.get(state) }));
+function ordered(states) {
+  const list = [...states.values()];
+  const gender = genderOf(list);
+  const dry = DRY_CATEGORIES.has(classify(list[0].name).category);
+  return ORDER.filter((state) => states.has(state)).map((state) => ({
+    state,
+    product: states.get(state),
+    label: variantLabel(state, gender, dry),
+  }));
+}
+
+const matchGender = (word, table) => table.find(([pattern]) => pattern.test(word))?.[1];
 
 /**
- * Translation key of a state label: grains and pasta are "dry / cooked", the rest "raw / boiled"
+ * Gender of a variant group: from the state adjective in a cooked variant's name ("грудка отварная"),
+ * otherwise from the first word of the name ("говядина, фланк", "свиные рёбрышки")
  */
-export function variantLabel(state, product) {
-  const dry = DRY_CATEGORIES.has(classify(product?.name ?? '').category);
-  if (state === VARIANT.RAW) {
-    return dry ? 'variant.dry' : 'variant.raw';
+function genderOf(products) {
+  for (const product of products) {
+    const name = normalize(product.name);
+    for (const [, pattern] of STATE_WORDS) {
+      const word = name.match(pattern)?.[0].trim();
+      const gender = word && matchGender(word, ADJECTIVE_GENDER);
+      if (gender) {
+        return gender;
+      }
+    }
   }
-  if (state === VARIANT.BOILED) {
-    return dry ? 'variant.cooked' : 'variant.boiled';
+  const first = normalize(products[0].name).split(' ')[0].replace(/[^а-я-]/g, '');
+  return matchGender(first, ADJECTIVE_GENDER) ?? matchGender(first, NOUN_GENDER) ?? GENDER.M;
+}
+
+/**
+ * Translation key of a state label in the group's gender: grains and pasta are "dry / cooked", the rest "raw / boiled"
+ */
+function variantLabel(state, gender, dry) {
+  if (state === VARIANT.GRILL) {
+    return 'variant.grill';
   }
-  return state === VARIANT.BAKED ? 'variant.baked' : 'variant.grill';
+  const kinds = { [VARIANT.RAW]: dry ? 'dry' : 'raw', [VARIANT.BOILED]: dry ? 'cooked' : 'boiled', [VARIANT.BAKED]: 'baked' };
+  return `variant.${kinds[state]}.${gender}`;
 }

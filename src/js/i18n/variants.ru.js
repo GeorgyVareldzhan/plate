@@ -6,7 +6,7 @@
  * Names that do not reduce to the same base (genitive after "шашлык из", a note in brackets) are
  * mapped by BASE_ALIASES.
  */
-import { VARIANT } from '../constants.js';
+import { VARIANT, GENDER } from '../constants.js';
 
 /**
  * [state, pattern of the state words] — checked top to bottom; a name with none of them is raw (dry)
@@ -52,3 +52,22 @@ export const BASE_ALIASES = {
   'мачете (скерт)': 'говядина, мачете (скерт)',
   'фланк': 'говядина, фланк',
 };
+
+/**
+ * Gender by an adjective ending: "отварная", "запечённый", "варёные"
+ */
+export const ADJECTIVE_GENDER = [
+  [/(ая|яя)$/, GENDER.F],
+  [/(ые|ие)$/, GENDER.PL],
+  [/(ое|ее)$/, GENDER.N],
+  [/(ый|ий|ой)$/, GENDER.M],
+];
+
+/**
+ * Gender by a noun ending, when no adjective tells it: "говядина", "крылья", "картофель"
+ */
+export const NOUN_GENDER = [
+  [/[ая]$/, GENDER.F],
+  [/[ыи]$/, GENDER.PL],
+  [/[ое]$/, GENDER.N],
+];

@@ -14,6 +14,11 @@ export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs', ML: 'ml' });
 export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', BAKED: 'baked', GRILL: 'grill' });
 
 /**
+ * Grammatical gender of a product name — the form of its variant labels ("Сырая грудка", "Сырой картофель")
+ */
+export const GENDER = Object.freeze({ M: 'm', F: 'f', N: 'n', PL: 'pl' });
+
+/**
  * Nutrients: product values per 100 g, day totals and targets
  */
 export const NUTRIENT = Object.freeze({ KCAL: 'kcal', PROTEIN: 'protein', FAT: 'fat', CARBS: 'carbs' });
