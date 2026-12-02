@@ -207,12 +207,12 @@ export const RULES = [
 ];
 
 /**
- * Liquids outside the drinks category (broths, kumys, ayran): their amounts are shown in ml
+ * Liquids outside the drinks category (broths, kumys, ayran): measured in ml like drinks
  */
 export const LIQUID = /бульон|кумыс|шубат|айран/;
 
 /**
- * Liquids measured in ml by default but also weighable in g: [name pattern, density g/ml]
+ * Liquids heavier or lighter than water: [name pattern, density g/ml]. They are measured in ml like drinks
  */
 export const DENSITY = [
   [/^молоко/, 1.03],

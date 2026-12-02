@@ -26,7 +26,7 @@ const emit = defineEmits(['change', 'delete']);
 
 const pieceGrams = computed(() => (props.product?.pieceGrams > 0 ? props.product.pieceGrams : null));
 const density = computed(() => mlDensity(props.product));
-// Units the product supports: grams always, pieces with a piece weight, ml for milk
+// Units the product supports: ml for liquids, grams always, pieces with a piece weight
 const units = computed(() => [
   ...(density.value ? [UNIT.ML] : []),
   UNIT.G,
@@ -36,8 +36,8 @@ if (!units.value.includes(props.item.unit) && !props.readonly) {
   props.item.unit = UNIT.G;
 }
 
-// "g" or "ml"
-const gramsUnit = computed(() => t(amountUnit(props.product)));
+// Unit of the piece weight: "g", or "ml" for liquids
+const pieceUnit = computed(() => t(amountUnit(props.product)));
 
 /**
  * Short name of a unit for the stepper and the toggle
@@ -46,7 +46,7 @@ function unitLabel(unit) {
   if (unit === UNIT.PCS) {
     return t('unit.pcs');
   }
-  return unit === UNIT.ML ? t('unit.ml') : gramsUnit.value;
+  return unit === UNIT.ML ? t('unit.ml') : t('unit.g');
 }
 
 // Input label for screen readers by unit
@@ -60,16 +60,19 @@ const subParts = computed(() => {
     `${t('macro.f')} ${fmt1.format(p.fat)}`,
     `${t('macro.c')} ${fmt1.format(p.carbs)}`,
   ];
-  const grams = `${fmt0.format(props.item.grams)} ${gramsUnit.value}`;
+  const { unit } = props.item;
+  const grams = `${fmt0.format(props.item.grams)} ${t('unit.g')}`;
+  const ml = density.value ? `${fmt0.format(props.item.grams / density.value)} ${t('unit.ml')}` : grams;
   if (props.readonly) {
-    if (props.item.unit === UNIT.PCS && pieceGrams.value) {
-      parts.unshift(`${fmt1.format(props.item.grams / pieceGrams.value)} ${t('unit.pcs')} · ${grams}`);
-    } else if (props.item.unit === UNIT.ML && density.value) {
-      parts.unshift(`${fmt0.format(props.item.grams / density.value)} ${t('unit.ml')}`);
+    if (unit === UNIT.PCS && pieceGrams.value) {
+      parts.unshift(`${fmt1.format(props.item.grams / pieceGrams.value)} ${t('unit.pcs')} · ${ml}`);
     } else {
-      parts.unshift(grams);
+      parts.unshift(unit === UNIT.ML ? ml : grams);
     }
-  } else if (props.item.unit !== UNIT.G) {
+  } else if (unit === UNIT.PCS) {
+    // A piece of a drink is shown in ml (a 330 ml can), of food in g
+    parts.unshift(ml);
+  } else if (unit === UNIT.ML) {
     parts.unshift(grams);
   }
   return parts;
@@ -101,7 +104,7 @@ function step(direction) {
 }
 
 /**
- * Unit toggle — only for products with more than one unit (a piece weight set, or milk)
+ * Unit toggle — only for products with more than one unit (a piece weight set, or a liquid)
  */
 function setUnit(unit) {
   if (props.item.unit === unit) {
@@ -151,7 +154,7 @@ function onFocus() {
         </div>
         <div v-if="units.length > 1" class="units" role="group" :aria-label="t('item.units')">
           <button v-for="u in units" :key="u" type="button" :data-unit="u" :aria-pressed="String(item.unit === u)" @click="setUnit(u)">
-            {{ u === UNIT.PCS ? `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${gramsUnit}` : unitLabel(u) }}
+            {{ u === UNIT.PCS ? `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${pieceUnit}` : unitLabel(u) }}
           </button>
         </div>
       </div>

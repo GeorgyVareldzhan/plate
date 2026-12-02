@@ -16,7 +16,7 @@ export const STEP_PIECES = 1;
 export const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 /**
- * New item for a product: piece-based — 1 piece, milk — 100 ml, others — 100 g
+ * New item for a product: piece-based — 1 piece, liquids — 100 ml, others — 100 g
  */
 export function newItem(product) {
   if (product.pieceGrams > 0) {

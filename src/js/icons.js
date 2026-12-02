@@ -170,14 +170,19 @@ function typeCategory(product) {
 /**
  * Liquid product: amounts in ml instead of g (stored the same, 1 ml = 1 g)
  */
-export const isLiquid = (product) => typeCategory(product) === DRINKS_CATEGORY || LIQUID.test((product?.name ?? '').toLowerCase());
+export const isLiquid = (product) => mlDensity(product) !== null;
 
 /**
- * Density (g/ml) of a liquid that can be measured both in ml and g (milk), otherwise null
+ * Density (g/ml) of a liquid — drinks, broths, milk: measured in ml by default, also weighable in g.
+ * null for solid products. Liquids without their own density count as water (1 g/ml).
  */
 export function mlDensity(product) {
   const name = (product?.name ?? '').toLowerCase();
-  return DENSITY.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+  const density = DENSITY.find(([pattern]) => pattern.test(name))?.[1];
+  if (density) {
+    return density;
+  }
+  return typeCategory(product) === DRINKS_CATEGORY || LIQUID.test(name) ? 1 : null;
 }
 
 /**
