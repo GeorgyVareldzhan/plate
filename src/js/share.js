@@ -10,6 +10,7 @@ import { t, macrosLine } from './i18n.js';
 import { productIcon, renderIcon, mlDensity } from './icons.js';
 import { pieceGramsOf } from './items.js';
 import { wholeNote } from './refuse.js';
+import { fullName } from './variants.js';
 import { MACRO_KEYS, NUTRIENT, STATUS, UNIT } from './constants.js';
 
 // Preload the logo so it is ready by the time of the tap
@@ -130,7 +131,7 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
       const aw = measure.measureText(amount).width;
       measure.font = font(38, 500);
       const textW = CARD_W - 128 - 36 - aw - 24;
-      const lines = wrap2(measure, product?.name ?? t('product.deleted'), textW);
+      const lines = wrap2(measure, product ? fullName(product, t) : t('product.deleted'), textW);
       return { item, product, amount, aw, textW, lines, h: ROW_H + (lines.length - 1) * LINE2_H };
     });
     meal.h = meal.rows.reduce((sum, r) => sum + r.h, 0);

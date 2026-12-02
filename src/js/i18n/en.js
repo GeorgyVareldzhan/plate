@@ -135,6 +135,8 @@ export default {
   'item.variants': 'Product state',
   'item.wholeToggle': 'How it is weighed',
   'item.skin': 'Skin',
+  'item.skin.with': 'with skin',
+  'item.skin.without': 'skinless',
   'item.whole': 'Whole',
   'item.edible': 'Edible part',
   'item.wholeNote': 'whole',

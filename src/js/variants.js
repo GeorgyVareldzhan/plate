@@ -186,6 +186,26 @@ export function variantTitle(product, variants, skins) {
 }
 
 /**
+ * Translation key of the skin a product has without naming it ("Куриная голень" — with skin, "Куриная грудка" —
+ * skinless next to "… с кожей"), or null when the name says it or the product has no skin variants
+ */
+export function impliedSkin(product) {
+  if (!product || variantKey(product.name).skin) {
+    return null;
+  }
+  const { skin } = keyOf(product.name);
+  return skin ? `item.skin.${skin}` : null;
+}
+
+/**
+ * Full name for places without toggles (a friend's day, a share image): the implied skin is said
+ */
+export function fullName(product, t) {
+  const skin = impliedSkin(product);
+  return skin ? `${product.name} ${t(skin)}` : product.name;
+}
+
+/**
  * Translation key of a state label in the group's gender: grains and pasta are "dry / cooked", the rest "raw / boiled"
  */
 function variantLabel(state, gender, dry) {

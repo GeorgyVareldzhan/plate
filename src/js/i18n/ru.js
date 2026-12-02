@@ -123,6 +123,8 @@ export default {
   'item.variants': 'Вид продукта',
   'item.wholeToggle': 'Как взвешено',
   'item.skin': 'Кожа',
+  'item.skin.with': 'с кожей',
+  'item.skin.without': 'без кожи',
   'item.whole': 'Целиком',
   'item.edible': 'Съедобная часть',
   'item.wholeNote': 'целиком',

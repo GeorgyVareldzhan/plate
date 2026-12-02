@@ -13,7 +13,7 @@ import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf, roun
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
-import { variantsOf, skinsOf, variantTitle } from '../js/variants.js';
+import { variantsOf, skinsOf, variantTitle, fullName } from '../js/variants.js';
 import { refuseOf, isWhole, wholeNote } from '../js/refuse.js';
 import { REFUSE } from '../js/constants.js';
 import SwipeRow from './SwipeRow.vue';
@@ -47,6 +47,9 @@ const skins = computed(() => (props.readonly ? [] : skinsOf(props.product)));
 const title = computed(() => {
   if (!props.product) {
     return t('product.unknown');
+  }
+  if (props.readonly) {
+    return fullName(props.product, t);
   }
   return variants.value.length || skins.value.length ? variantTitle(props.product, variants.value, skins.value) : props.product.name;
 });

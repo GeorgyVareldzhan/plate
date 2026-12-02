@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { mlDensity } from './icons.js';
 import { pieceGramsOf } from './items.js';
 import { wholeNote } from './refuse.js';
+import { fullName } from './variants.js';
 import { UNIT } from './constants.js';
 
 /**
@@ -34,6 +35,6 @@ export function compositionLine(dish, byId) {
     } else if (i.unit !== UNIT.G && mlDensity(p)) {
       amount = `${fmt0.format(i.grams / mlDensity(p))} ${t('unit.ml')}`;
     }
-    return `${p.name} ${amount}${wholeNote(i, p) ? ` ${t(wholeNote(i, p))}` : ''}`;
+    return `${fullName(p, t)} ${amount}${wholeNote(i, p) ? ` ${t(wholeNote(i, p))}` : ''}`;
   }).filter(Boolean).join(' · ');
 }
