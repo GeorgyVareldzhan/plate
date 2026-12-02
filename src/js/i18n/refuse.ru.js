@@ -24,7 +24,7 @@ export const REFUSE_SHARE = [
   [/бараньи р[её]брышки/, 0.7, REFUSE.BONE],
   [/каре ягн[её]нка/, 0.75, REFUSE.BONE],
   [/t-bone/, 0.85, REFUSE.BONE],
-  // Fruits with the peel / stone
+  // Fruits with the peel / stone; melons with the rind
   [START('банан'), 0.64, REFUSE.PEEL],
   [START('апельсин'), 0.73, REFUSE.PEEL],
   [START('мандарин'), 0.74, REFUSE.PEEL],
@@ -40,4 +40,6 @@ export const REFUSE_SHARE = [
   [START('слива'), 0.94, REFUSE.PEEL],
   [START('вишня'), 0.9, REFUSE.PEEL],
   [START('черешня'), 0.9, REFUSE.PEEL],
+  [START('арбуз'), 0.52, REFUSE.PEEL],
+  [START('дыня'), 0.51, REFUSE.PEEL],
 ];
