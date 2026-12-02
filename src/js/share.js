@@ -4,7 +4,7 @@
  * Drawn on a canvas and handed straight to the system share sheet. Everything runs synchronously in the
  * tap handler: Safari allows navigator.share() only right after a user gesture.
  */
-import { portion, sumNutrition, targetStatus, targetProgress } from './calc.js';
+import { itemPortion, sumNutrition, targetStatus, targetProgress } from './calc.js';
 import { fmt0, fmt1 } from './dom.js';
 import { t, macrosLine } from './i18n.js';
 import { productIcon, renderIcon, mlDensity } from './icons.js';
@@ -85,9 +85,10 @@ function amountText(item, product) {
   const density = mlDensity(product);
   const ml = density ? `${fmt0.format(item.grams / density)} ${t('unit.ml')}` : grams;
   if (item.unit === UNIT.PCS && pieceGramsOf(product)) {
-    return `${fmt1.format(item.grams / pieceGramsOf(product))} ${t('unit.pcs')} · ${grams}`;
+    return `${fmt1.format(item.grams / pieceGramsOf(product))} ${t('unit.pcs')} · ${grams}${item.bone ? ` ${t('item.withBone')}` : ''}`;
   }
-  return item.unit !== UNIT.G && density ? ml : grams;
+  const amount = item.unit !== UNIT.G && density ? ml : grams;
+  return item.bone ? `${amount} ${t('item.withBone')}` : amount;
 }
 
 /**
@@ -252,7 +253,7 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
       if (product) {
         ctx.fillStyle = C.muted;
         ctx.font = font(28, 400);
-        const p = portion(product, item.grams);
+        const p = itemPortion(item, product);
         ctx.fillText(fit(ctx, `${fmt0.format(p.kcal)} ${t('unit.kcal')} · ${macrosLine(p)}`, textW), textX, ry + 94 + extra);
       }
       ry += h;

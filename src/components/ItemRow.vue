@@ -6,7 +6,7 @@
  * quantity or unit, delete — "Delete" swipe.
  */
 import { computed, onMounted, ref } from 'vue';
-import { portion } from '../js/calc.js';
+import { itemPortion } from '../js/calc.js';
 import { fmt0, fmt1, num } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf } from '../js/items.js';
@@ -14,6 +14,7 @@ import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
 import { variantsOf, variantTitle } from '../js/variants.js';
+import { meatShare } from '../js/bones.js';
 import SwipeRow from './SwipeRow.vue';
 import { UNIT } from '../js/constants.js';
 
@@ -47,6 +48,24 @@ const title = computed(() => {
   return variants.value.length ? variantTitle(props.product, variants.value) : props.product.name;
 });
 
+// Bone-in cuts: "Boneless | With bone" — the weight is the same, nutrition counts the meat only
+const boneIn = computed(() => !props.readonly && meatShare(props.product) !== null);
+
+/**
+ * Mark the item as weighed with or without the bone
+ */
+function setBone(bone) {
+  if (Boolean(props.item.bone) === bone) {
+    return;
+  }
+  if (bone) {
+    props.item.bone = true;
+  } else {
+    delete props.item.bone;
+  }
+  emit('change');
+}
+
 /**
  * Replace the product with its other cooking variant; a unit the new product lacks falls back to ml or grams
  */
@@ -55,6 +74,9 @@ function setVariant(product) {
     return;
   }
   props.item.productId = product.id;
+  if (props.item.bone && meatShare(product) === null) {
+    delete props.item.bone;
+  }
   if ((props.item.unit === UNIT.PCS && !pieceGramsOf(product)) || (props.item.unit === UNIT.ML && !mlDensity(product))) {
     props.item.unit = mlDensity(product) ? UNIT.ML : UNIT.G;
   }
@@ -75,7 +97,7 @@ function unitLabel(unit) {
 // Input label for screen readers by unit
 const AMOUNT_LABEL = Object.freeze({ [UNIT.G]: 'item.amountG', [UNIT.PCS]: 'item.amountPcs', [UNIT.ML]: 'item.amountMl' });
 
-const nutrition = computed(() => (props.product ? portion(props.product, props.item.grams) : null));
+const nutrition = computed(() => (props.product ? itemPortion(props.item, props.product) : null));
 const subParts = computed(() => {
   const p = nutrition.value;
   const parts = [
@@ -92,6 +114,10 @@ const subParts = computed(() => {
     } else {
       // Liquids saved in pieces before pieces were dropped for them read as ml
       parts.unshift(unit !== UNIT.G && density.value ? ml : grams);
+    }
+    // No bone toggle in a friend's day: say it in text
+    if (props.item.bone && meatShare(props.product) !== null) {
+      parts[0] += ` ${t('item.withBone')}`;
     }
   } else if (unit === UNIT.PCS) {
     // A piece of a drink is shown in ml (a 330 ml can), of food in g
@@ -193,6 +219,10 @@ function onFocus() {
       >
         {{ t(v.label) }}
       </button>
+    </div>
+    <div v-if="boneIn" class="units item__variants" role="group" :aria-label="t('item.bone')">
+      <button type="button" :aria-pressed="String(!item.bone)" @click="setBone(false)">{{ t('item.boneless') }}</button>
+      <button type="button" :aria-pressed="String(Boolean(item.bone))" @click="setBone(true)">{{ t('item.withBoneLabel') }}</button>
     </div>
   </SwipeRow>
 </template>

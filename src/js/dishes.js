@@ -33,6 +33,6 @@ export function compositionLine(dish, byId) {
     } else if (i.unit !== UNIT.G && mlDensity(p)) {
       amount = `${fmt0.format(i.grams / mlDensity(p))} ${t('unit.ml')}`;
     }
-    return `${p.name} ${amount}`;
+    return `${p.name} ${amount}${i.bone ? ` ${t('item.withBone')}` : ''}`;
   }).filter(Boolean).join(' · ');
 }

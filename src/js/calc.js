@@ -2,6 +2,7 @@
  * Nutrition calculations and target checks
  */
 import { NUTRIENT, STATUS } from './constants.js';
+import { edibleGrams } from './bones.js';
 
 // Allowed deviation from the target for highlighting
 export const TOLERANCE = 0.03;
@@ -50,6 +51,11 @@ export function portion(product, grams) {
 }
 
 /**
+ * Nutrition of a meal item: its weight, without the bone when it is weighed with one
+ */
+export const itemPortion = (item, product) => portion(product, edibleGrams(item, product));
+
+/**
  * Sum over items; productsById — Map id → product
  */
 export function sumNutrition(items, productsById) {
@@ -59,7 +65,7 @@ export function sumNutrition(items, productsById) {
     if (!product) {
       continue;
     }
-    const p = portion(product, item.grams);
+    const p = itemPortion(item, product);
     for (const key of Object.keys(total)) {
       total[key] += p[key];
     }
