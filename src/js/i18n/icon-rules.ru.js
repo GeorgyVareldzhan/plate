@@ -13,12 +13,13 @@ const W = (re) => new RegExp(`(^|[^а-яё])(${re})(?![а-яё])`);
  */
 export const RULES = [
   // --- First, things that more general rules would otherwise catch
+  ['cheese', 'cheese', /маскарпон/],      // before fish: "маскарпоне" contains "карп"
+  ['sweets', 'cookie', /oreo|choco pie|cookie/],      // before generic cookies: "Oreo (cookies)" is a sweet
   ['bakery', 'cookie', /^(?!.*(батончик|сывороточн|изолят|казеин)).*печенье/],      // before "liver"; "bar, Cookies & cream flavour" is a bar
   ['sweets', 'jar', /^(?!.*батончик).*(nutella|нутелл|топпинг|орехов\S* паст|паст\S* .*орехов)/],   // before "paste/pasta"
-  ['sweets', 'cookie', /oreo|choco pie|cookie/],
   ['sweets', 'candy', /raffaello|ferrero|toffifee|m&m|skittles|мишка косолап|белочк|птичье молоко|коровк|рот фронт|красная шапочк|грильяж|ласточк/],
   // Protein powders (before brands: Bombbar has both bars and powders)
-  ['sweets', 'shake', /^(?!.*(батончик|протеинов\S* печенье|панкейк|шоколад без)).*(протеин|изолят|казеин|whey)/],
+  ['sports', 'shake', /^(?!.*(батончик|протеинов\S* печенье|панкейк|шоколад без)).*(протеин|изолят|казеин|whey)/],
   ['sweets', 'chocolate', /^(?!.*(панкейк|вафл)).*(snickers|twix|mars(?![a-z])|bounty|milky way|kitkat|kinder|alpen gold|bombbar|snaq fabriq)/],
   ['snacks', 'bacon', /мясн\S* чипс|джерки/],
   ['snacks', 'chips', /чипс|начос/],
@@ -26,10 +27,10 @@ export const RULES = [
   ['snacks', 'pretzel', /сухари|крекер|гренк|сушк/],
   ['snacks', 'squid', /кальмар\S* суш|сушен\S* кальмар/],
   ['snacks', 'fish', /вобл|вялен|сушен\S* рыб|рыб\S* суш/],
-  ['snacks', 'cheese', /косичк/],
+  ['cheese', 'cheese', /косичк/],
   ['snacks', 'peanut', /арахис\S* жарен|солен\S* арахис/],
   ['snacks', 'seeds', /семечки жарен/],
-  ['oilsSauces', 'salt', /соль|специ|приправ|паприк|куркум|корица|молот\S* перец|перец молот/],
+  ['oilsSauces', 'salt', /(^|[^а-яё])соль|специ|приправ|паприк|куркум|корица|молот\S* перец|перец молот/],
   ['oilsSauces', 'butter', /масло сливоч|масло топл|спред|маргарин/],
   ['vegetables', 'olive', /маслин|оливк(?!ов)/],                        // before "oil/butter"
   ['oilsSauces', 'oil', /масло/],
@@ -39,7 +40,7 @@ export const RULES = [
   // --- Ready meals (before meat and fish: "pork dumplings" are dumplings)
   ['readyMeals', 'dumpling', /пельмен|вареник|манты|хинкал|равиол|гедза|дамплинг/],
   ['readyMeals', 'pizza', /пицц/],
-  ['grains', 'bread', /^хлеб|булочк\S* для/],     // before "burger/toast": toast bread, burger buns
+  ['bread', 'bread', /^хлеб|булочк\S* для/],     // before "burger/toast": toast bread, burger buns
   ['readyMeals', 'burger', /бургер/],
   ['readyMeals', 'shawarma', /шаурм|шаверм|донер|гирос/],      // "kebab" alone is grilled meat (lula, adana)
   ['readyMeals', 'sandwich', /бутерброд|сэндвич|сендвич|тост/],
@@ -55,19 +56,19 @@ export const RULES = [
   ['readyMeals', 'canned', /тушёнк|тушенк|паштет/],
 
   // --- Baked goods
-  ['bakery', 'cake', /торт|пирожное|эклер|чизкейк|тирамису|наполеон|медовик/],
+  ['bakery', 'cake', /торт(?!иль)|пирожное|эклер|чизкейк|тирамису|наполеон|медовик/],
   ['bakery', 'pie', /пирог|пирожк|пирожок|чебурек|беляш|самса|хачапури|ватрушк|кулебяк|штрудел/],
   ['bakery', 'pancakes', /блин|оладь|оладуш|сырник|панкейк/],
   ['bakery', 'waffle', /вафл/],
   ['bakery', 'croissant', /круассан|слойк/],
-  ['grains', 'baguette', /багет|чиабат/],          // bread, listed with the other breads
+  ['bread', 'baguette', /багет|чиабат/],          // bread, listed with the other breads
   ['bakery', 'bagel', /бублик|бейгл|баранк/],
   ['bakery', 'cupcake', /кекс|маффин|капкейк/],
   ['bakery', 'doughnut', /пончик|донат/],
 
   // --- Eggs, seafood, fish, poultry, meat
   ['eggs', 'friedEgg', /яичниц|омлет|глазун/],
-  ['eggs', 'egg', /яйц|яичн/],
+  ['eggs', 'egg', /^(?!.*(лапш|тальятел|макарон)).*(яйц|яичн)/],      // egg noodles are pasta
   ['seafood', 'shrimp', /кревет/],
   ['seafood', 'lobster', /лобстер|омар|лангуст|рак(?![а-яё])|раки/],
   ['seafood', 'octopus', /осьминог/],
@@ -76,25 +77,36 @@ export const RULES = [
   ['seafood', 'oyster', /мидии|гребеш|устриц/],
   ['seafood', 'caviar', /икра/],
   ['fish', 'fish', /минтай|треск|хек|судак|камбал|тилапи|сибас|дорадо|тунец|горбуш|кет[аы](?![а-яё])|форел|лосос|с[её]мг|щук|сельд(?!ер)|сел[её]дк|скумбри|карп|окун|кильк|шпрот|сардин|анчоус|навага|пикш|палтус|нерк|чавыч|кижуч|сом(?![а-яё])|рыб/],
-  ['poultry', 'poultry', /кур[иы]|куриц|бройлер|цыпл|перепел|перепёл|утк|утин|гус|индей/],
-  ['meat', 'sausage', /сосис|сардельк|колбас|купат|шпикачк|сервелат|кабанос|пепперони|чоризо|шужук|қазы|(^|[^а-яё])казы(?![а-яё])|носи(?![а-яё])|(^|\s)[пс]\/к(?![а-яё])|вареная$/],
-  ['meat', 'meatBone', /ветчин|буженин|салями|карбонад|рёбр|ребр|хамон|бастурм|окорок копч/],
-  ['meat', 'bacon', /грудинка|бекон|сало(?![а-яё])/],
+  ['chicken', 'poultry', /кур[иы]|куриц|бройлер|цыпл/],
+  ['turkey', 'poultry', /индей/],
+  ['duck', 'poultry', /утк|утин|гус/],
+  ['poultry', 'poultry', /перепел|перепёл/],
+  ['sausages', 'sausage', /сосис|сардельк|колбас|купат|шпикачк|сервелат|кабанос|пепперони|чоризо|шужук|қазы|(^|[^а-яё])казы(?![а-яё])|носи(?![а-яё])|(^|\s)[пс]\/к(?![а-яё])|вареная$/],
+  ['sausages', 'meatBone', /ветчин|буженин|салями|карбонад|хамон|бастурм|окорок копч/],
+  // Meat by animal; a mixed mince ("pork and beef") goes to the first animal named here
+  ['pork', 'bacon', /бекон|сало(?![а-яё])|свинин\S*, грудинк/],
+  ['pork', 'meatBone', /свин\S* р[её]бр/],
+  ['pork', 'steak', /свин/],
+  ['lamb', 'meatBone', /(бара|ягн)\S* р[её]бр|каре ягн/],
+  ['lamb', 'steak', /баран|ягн|козлят|адана/],
+  ['beef', 'meatBone', /говяж\S* р[её]бр/],
+  ['beef', 'steak', /говяд|говяж|телят|телячь|стейк/],
+  ['meat', 'meatBone', /р[её]бр/],
   ['meat', 'steak', /говяд|говяж|свинин|телятин|конин|баранин|ягнят|ягн[её]н|козлятин|кролик|крольч|оленин|лосятин|кабан|дичь|фарш|печень|почки|язык|сердц|вырезк|стейк|кебаб|мяс/],
 
   // --- Dairy
   ['sweets', 'iceCream', /морожен|пломбир|эскимо|сорбет|джелато/],
-  ['dairy', 'cheese', /сыр(?!оеж|ник)|брынз|моцарел|пармезан|фет[аы](?![а-яё])/],
+  ['cheese', 'cheese', /сыр(?!оеж|ник)|брынз|моцарел|пармезан|рикотт|маскарпон|фет[аы](?![а-яё])/],
   ['dairy', 'milk', /молок|кефир|йогурт|сметан|творог|ряженк|сливк|простокваш|айран|кумыс|ацидофил|снежок|варенец|(^|[^а-яё])тан(?![а-яё])/],
 
-  // --- Grains and bread
+  // --- Grains, pasta, bread
   ['grains', 'rice', W('рис')],
   ['grains', 'porridge', /овсян|хлопь|каш|мюсли|гранол/],
-  ['grains', 'pasta', /макарон|спагет|лапш|вермишел|фунчоз|(^|[^а-яё])паст[аы](?![а-яё])/],
+  ['pasta', 'pasta', /макарон|спагет|феттучин|тальятел|пенне|фузилл|лазань|лапш|вермишел|фунчоз|(^|[^а-яё])паст[аы](?![а-яё])/],
   ['grains', 'beans', /чечевиц|фасоль(?! стручк)|(^|[^а-яё])нут(?![а-яё])|горох(?!.*консерв)|соя(?![а-яё])|маш(?![а-яё])/],
-  ['grains', 'flatbread', /лаваш|лепёшк|лепешк|пита(?![а-яё])/],
-  ['grains', 'taco', /тортиль/],                 // 🌯 looks like a pie on iPhone
-  ['grains', 'bread', /хлеб|батон(?!чик)|булк|хлебц/],
+  ['bread', 'flatbread', /лаваш|лепёшк|лепешк|пита(?![а-яё])/],
+  ['bread', 'taco', /тортиль/],                 // 🌯 looks like a pie on iPhone
+  ['bread', 'bread', /хлеб|батон(?!чик)|булк|хлебц/],
   ['grains', 'grain', /греч|булгур|киноа|перлов|пш[её]н|кус-кус|кускус|манк|ячн|мука|отруб/],
 
   // --- Vegetables, greens, mushrooms
@@ -122,7 +134,7 @@ export const RULES = [
   ['vegetables', 'salad', /овощ|св[её]кл|редис|редьк|(^|[^а-яё])реп[аы](?![а-яё])|хрен|пастернак|топинамбур|дайкон/],
 
   // --- Fruits, berries, dried fruits (juice first: "lemon juice" is juice)
-  ['drinks', 'juice', /сок(?![а-яё])|нектар|морс|компот|смузи/],
+  ['drinks', 'juice', /сок(?![а-яё])|нектар(?!ин)|морс|компот|смузи/],
   ['driedFruits', 'grapes', /изюм/],
   ['driedFruits', 'peach', /кураг/],
   ['driedFruits', 'berries', /черносл|финик|инжир сушен|сухофрукт/],
@@ -150,9 +162,10 @@ export const RULES = [
   ['nuts', 'nut', /орех|фундук|миндал|кешью|фисташ|пекан|макадам/],
 
   // --- Sweets and sports nutrition
-  ['sweets', 'pill', /витамин|омега|креатин|bcaa|аминокисл|рыбий жир|коллаген|л-карнитин/],
+  ['sports', 'pill', /витамин|омега|креатин|bcaa|аминокисл|рыбий жир|коллаген|л-карнитин/],
+  ['sports', 'chocolate', /протеинов\S* батончик/],
   ['sweets', 'chocolate', /батончик|шоколад/],
-  ['sweets', 'shake', /протеин|гейнер/],
+  ['sports', 'shake', /протеин|гейнер/],
   ['sweets', 'honey', W('м[её]д')],
   ['sweets', 'custard', /пудинг|десерт|желе|панакот|суфле|крем-брюле/],
   ['sweets', 'lollipop', /карамел|леденц|чупа/],

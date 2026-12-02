@@ -96,10 +96,12 @@ export const DEFAULT_ICON = 'plate';
  * Categories in display order in the product list; hue — icon tile hue
  */
 export const CATEGORIES = [
-  ['meat', 8], ['poultry', 28], ['fish', 205], ['seafood', 190], ['eggs', 45],
-  ['dairy', 210], ['grains', 38], ['bakery', 32], ['readyMeals', 18], ['vegetables', 110],
+  ['beef', 8], ['pork', 355], ['lamb', 14], ['meat', 8], ['sausages', 2],
+  ['chicken', 28], ['turkey', 34], ['duck', 22], ['poultry', 28],
+  ['fish', 205], ['seafood', 190], ['eggs', 45], ['dairy', 210], ['cheese', 42],
+  ['grains', 38], ['pasta', 40], ['bread', 32], ['bakery', 32], ['readyMeals', 18], ['vegetables', 110],
   ['greens', 95], ['fruits', 350], ['berries', 280], ['driedFruits', 30],
-  ['nuts', 32], ['oilsSauces', 55], ['snacks', 20], ['sweets', 300],
+  ['nuts', 32], ['oilsSauces', 55], ['snacks', 20], ['sweets', 300], ['sports', 250],
   ['Bombbar', 300], ['Snaq Fabriq', 300], ['От Розумовича', 8],
   ['drinks', 260], [OTHER_CATEGORY, 0],
 ];
