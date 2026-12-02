@@ -4,6 +4,7 @@
  */
 export default {
   'unit.g': 'г',
+  'unit.ml': 'мл',
   'unit.pcs': 'шт',
   'unit.kcal': 'ккал',
   'macro.kcal': 'Калории',
@@ -84,6 +85,7 @@ export default {
   'product.iconAutoTitle': 'Подбирать по названию',
   'product.name': 'Название',
   'product.per100': 'На 100 г в сухом / сыром виде',
+  'product.per100ml': 'На 100 мл',
   'product.fromLabel': 'С этикетки',
   'product.labelPhoto': 'Сфотографировать этикетку',
   'product.labelPaste': 'Вставить скопированный текст',
@@ -114,6 +116,7 @@ export default {
 
   'item.amountPcs': 'Количество, штук',
   'item.amountG': 'Вес, граммы',
+  'item.amountMl': 'Объём, миллилитры',
   'item.decrease': 'Уменьшить',
   'item.increase': 'Увеличить',
   'item.units': 'Единицы',
@@ -171,6 +174,7 @@ export default {
   'category.bakery': 'Выпечка',
   'category.readyMeals': 'Готовая еда',
   'category.vegetables': 'Овощи',
+  'category.fermented': 'Соленья и квашения',
   'category.greens': 'Зелень и грибы',
   'category.fruits': 'Фрукты',
   'category.berries': 'Ягоды',

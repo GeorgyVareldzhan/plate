@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Product row with quantity: icon, name, portion calories, macros, stepper "− 150 g +"
- * and "g | pcs" toggle. The same row is used in meals and in dish ingredients.
+ * and "g | pcs" / "ml | g" toggle. The same row is used in meals and in dish ingredients.
  * item — { productId, grams, unit }, a reactive object of the parent, changed in place; emits change after any change of
  * quantity or unit, delete — "Delete" swipe.
  */
@@ -9,9 +9,10 @@ import { computed, onMounted, ref } from 'vue';
 import { portion } from '../js/calc.js';
 import { fmt0, fmt1, num } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { MAX_GRAMS, amountForInput, steppedAmount } from '../js/items.js';
+import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams } from '../js/items.js';
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
+import { amountUnit, mlDensity } from '../js/icons.js';
 import SwipeRow from './SwipeRow.vue';
 import { UNIT } from '../js/constants.js';
 
@@ -24,9 +25,32 @@ const props = defineProps({
 const emit = defineEmits(['change', 'delete']);
 
 const pieceGrams = computed(() => (props.product?.pieceGrams > 0 ? props.product.pieceGrams : null));
-if (!pieceGrams.value && props.item.unit !== UNIT.G && !props.readonly) {
+const density = computed(() => mlDensity(props.product));
+// Units the product supports: grams always, pieces with a piece weight, ml for milk
+const units = computed(() => [
+  ...(density.value ? [UNIT.ML] : []),
+  UNIT.G,
+  ...(pieceGrams.value ? [UNIT.PCS] : []),
+]);
+if (!units.value.includes(props.item.unit) && !props.readonly) {
   props.item.unit = UNIT.G;
 }
+
+// "g" or "ml"
+const gramsUnit = computed(() => t(amountUnit(props.product)));
+
+/**
+ * Short name of a unit for the stepper and the toggle
+ */
+function unitLabel(unit) {
+  if (unit === UNIT.PCS) {
+    return t('unit.pcs');
+  }
+  return unit === UNIT.ML ? t('unit.ml') : gramsUnit.value;
+}
+
+// Input label for screen readers by unit
+const AMOUNT_LABEL = Object.freeze({ [UNIT.G]: 'item.amountG', [UNIT.PCS]: 'item.amountPcs', [UNIT.ML]: 'item.amountMl' });
 
 const nutrition = computed(() => (props.product ? portion(props.product, props.item.grams) : null));
 const subParts = computed(() => {
@@ -36,11 +60,16 @@ const subParts = computed(() => {
     `${t('macro.f')} ${fmt1.format(p.fat)}`,
     `${t('macro.c')} ${fmt1.format(p.carbs)}`,
   ];
-  const grams = `${fmt0.format(props.item.grams)} ${t('unit.g')}`;
+  const grams = `${fmt0.format(props.item.grams)} ${gramsUnit.value}`;
   if (props.readonly) {
-    parts.unshift(props.item.unit === UNIT.PCS && pieceGrams.value
-      ? `${fmt1.format(props.item.grams / pieceGrams.value)} ${t('unit.pcs')} · ${grams}` : grams);
-  } else if (props.item.unit === UNIT.PCS) {
+    if (props.item.unit === UNIT.PCS && pieceGrams.value) {
+      parts.unshift(`${fmt1.format(props.item.grams / pieceGrams.value)} ${t('unit.pcs')} · ${grams}`);
+    } else if (props.item.unit === UNIT.ML && density.value) {
+      parts.unshift(`${fmt0.format(props.item.grams / density.value)} ${t('unit.ml')}`);
+    } else {
+      parts.unshift(grams);
+    }
+  } else if (props.item.unit !== UNIT.G) {
     parts.unshift(grams);
   }
   return parts;
@@ -49,7 +78,7 @@ const subParts = computed(() => {
 // The input is not bound to the grams: typing "12," must not be rewritten to "12"
 const input = ref(null);
 const showAmount = () => {
-  input.value.value = amountForInput(props.item, pieceGrams.value);
+  input.value.value = amountForInput(props.item, props.product);
 };
 onMounted(() => {
   if (input.value) {
@@ -62,17 +91,17 @@ onMounted(() => {
  */
 function setAmount(amount) {
   const value = Number.isFinite(amount) && amount > 0 ? amount : 0;
-  props.item.grams = Math.min(MAX_GRAMS, props.item.unit === UNIT.PCS ? value * pieceGrams.value : value);
+  props.item.grams = Math.min(MAX_GRAMS, value * unitGrams(props.item.unit, props.product));
   emit('change');
 }
 
 function step(direction) {
-  setAmount(steppedAmount(props.item, pieceGrams.value, direction));
+  setAmount(steppedAmount(props.item, props.product, direction));
   showAmount();
 }
 
 /**
- * "g | pcs" toggle — only for products with a piece weight set
+ * Unit toggle — only for products with more than one unit (a piece weight set, or milk)
  */
 function setUnit(unit) {
   if (props.item.unit === unit) {
@@ -112,17 +141,18 @@ function onFocus() {
             inputmode="decimal"
             autocomplete="off"
             enterkeyhint="done"
-            :aria-label="item.unit === UNIT.PCS ? t('item.amountPcs') : t('item.amountG')"
+            :aria-label="t(AMOUNT_LABEL[item.unit] ?? AMOUNT_LABEL[UNIT.G])"
             @focus="onFocus"
             @input="setAmount(num($event.target.value))"
             @keydown.enter="$event.target.blur()"
           >
-          <span class="stepper__unit">{{ item.unit === UNIT.PCS ? t('unit.pcs') : t('unit.g') }}</span>
+          <span class="stepper__unit">{{ unitLabel(item.unit) }}</span>
           <button type="button" :aria-label="t('item.increase')" @click="step(1)"><AppIcon name="plus" :size="18" /></button>
         </div>
-        <div v-if="pieceGrams" class="units" role="group" :aria-label="t('item.units')">
-          <button type="button" :data-unit="UNIT.G" :aria-pressed="String(item.unit === UNIT.G)" @click="setUnit(UNIT.G)">{{ t('unit.g') }}</button>
-          <button type="button" :data-unit="UNIT.PCS" :aria-pressed="String(item.unit === UNIT.PCS)" @click="setUnit(UNIT.PCS)">{{ t('unit.pcs') }} · {{ fmt0.format(pieceGrams) }} {{ t('unit.g') }}</button>
+        <div v-if="units.length > 1" class="units" role="group" :aria-label="t('item.units')">
+          <button v-for="u in units" :key="u" type="button" :data-unit="u" :aria-pressed="String(item.unit === u)" @click="setUnit(u)">
+            {{ u === UNIT.PCS ? `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${gramsUnit}` : unitLabel(u) }}
+          </button>
         </div>
       </div>
     </div>

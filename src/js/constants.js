@@ -6,7 +6,7 @@
 /**
  * How an item's quantity is entered and shown; the weight is always stored in grams
  */
-export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs' });
+export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs', ML: 'ml' });
 
 /**
  * Nutrients: product values per 100 g, day totals and targets

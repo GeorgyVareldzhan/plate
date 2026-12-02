@@ -13,12 +13,17 @@
  * Emoji up to Unicode 15.1 (iOS 17.4+). Newer ones (e.g. 🫜 from iOS 18.4) are not used:
  * on older systems they show up as an empty box.
  */
-import { RULES } from './i18n/icon-rules.ru.js';
+import { RULES, LIQUID, DENSITY } from './i18n/icon-rules.ru.js';
 
 /**
  * Category of products that match no rule
  */
 export const OTHER_CATEGORY = 'other';
+
+/**
+ * Category whose products are liquids
+ */
+const DRINKS_CATEGORY = 'drinks';
 
 /**
  * Icon picker grid sections: [title, { key: emoji }]
@@ -100,7 +105,7 @@ export const CATEGORIES = [
   ['chicken', 28], ['turkey', 34], ['duck', 22], ['poultry', 28],
   ['fish', 205], ['seafood', 190], ['eggs', 45], ['dairy', 210], ['cheese', 42],
   ['grains', 38], ['pasta', 40], ['bread', 32], ['bakery', 32], ['readyMeals', 18], ['vegetables', 110],
-  ['greens', 95], ['fruits', 350], ['berries', 280], ['driedFruits', 30],
+  ['fermented', 75], ['greens', 95], ['fruits', 350], ['berries', 280], ['driedFruits', 30],
   ['nuts', 32], ['oilsSauces', 55], ['snacks', 20], ['sweets', 300], ['sports', 250],
   ['Bombbar', 300], ['Snaq Fabriq', 300], ['От Розумовича', 8],
   ['drinks', 260], [OTHER_CATEGORY, 0],
@@ -161,6 +166,24 @@ function typeCategory(product) {
   }
   return ICON_CATEGORY[product.icon] ?? category;
 }
+
+/**
+ * Liquid product: amounts in ml instead of g (stored the same, 1 ml = 1 g)
+ */
+export const isLiquid = (product) => typeCategory(product) === DRINKS_CATEGORY || LIQUID.test((product?.name ?? '').toLowerCase());
+
+/**
+ * Density (g/ml) of a liquid that can be measured both in ml and g (milk), otherwise null
+ */
+export function mlDensity(product) {
+  const name = (product?.name ?? '').toLowerCase();
+  return DENSITY.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+}
+
+/**
+ * Translation key of the amount unit: ml for liquids, g otherwise
+ */
+export const amountUnit = (product) => (isLiquid(product) ? 'unit.ml' : 'unit.g');
 
 /**
  * Length of the brand prefix in a product name ("Bombbar …"), 0 for products without a brand

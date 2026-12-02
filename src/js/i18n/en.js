@@ -8,6 +8,7 @@
 export default {
   // Units and macros
   'unit.g': 'g',
+  'unit.ml': 'ml',
   'unit.pcs': 'pcs',
   'unit.kcal': 'kcal',
   'macro.kcal': 'Calories',
@@ -95,6 +96,7 @@ export default {
   'product.iconAutoTitle': 'Pick by name',
   'product.name': 'Name',
   'product.per100': 'Per 100 g, dry / raw weight',
+  'product.per100ml': 'Per 100 ml',
   'product.fromLabel': 'From label',
   'product.labelPhoto': 'Photo of the label',
   'product.labelPaste': 'Paste copied text',
@@ -126,6 +128,7 @@ export default {
   // Item row
   'item.amountPcs': 'Quantity, pieces',
   'item.amountG': 'Weight, grams',
+  'item.amountMl': 'Volume, milliliters',
   'item.decrease': 'Decrease',
   'item.increase': 'Increase',
   'item.units': 'Units',
@@ -189,6 +192,7 @@ export default {
   'category.bakery': 'Bakery',
   'category.readyMeals': 'Ready meals',
   'category.vegetables': 'Vegetables',
+  'category.fermented': 'Pickles & fermented',
   'category.greens': 'Greens & mushrooms',
   'category.fruits': 'Fruits',
   'category.berries': 'Berries',

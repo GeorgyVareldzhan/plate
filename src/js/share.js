@@ -7,7 +7,7 @@
 import { portion, sumNutrition, targetStatus, targetProgress } from './calc.js';
 import { fmt0, fmt1 } from './dom.js';
 import { t, macrosLine } from './i18n.js';
-import { productIcon, renderIcon } from './icons.js';
+import { productIcon, renderIcon, amountUnit, mlDensity } from './icons.js';
 import { MACRO_KEYS, NUTRIENT, STATUS, UNIT } from './constants.js';
 
 // Preload the logo so it is ready by the time of the tap
@@ -77,12 +77,15 @@ function wrap2(ctx, text, maxWidth) {
 }
 
 /**
- * Quantity in the form convenient for measuring: "3 pcs · 165 g" or "250 g"
+ * Quantity in the form convenient for measuring: "3 pcs · 165 g", "250 g" or "330 ml"
  */
 function amountText(item, product) {
-  const grams = `${fmt0.format(item.grams)} ${t('unit.g')}`;
+  const grams = `${fmt0.format(item.grams)} ${t(amountUnit(product))}`;
   if (item.unit === UNIT.PCS && product?.pieceGrams > 0) {
     return `${fmt1.format(item.grams / product.pieceGrams)} ${t('unit.pcs')} · ${grams}`;
+  }
+  if (item.unit === UNIT.ML && mlDensity(product)) {
+    return `${fmt0.format(item.grams / mlDensity(product))} ${t('unit.ml')}`;
   }
   return grams;
 }

@@ -6,7 +6,7 @@ import { computed, nextTick, onMounted, reactive, ref, shallowRef } from 'vue';
 import { db } from '../js/db.js';
 import { toInput } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { ICONS, ICON_GROUPS } from '../js/icons.js';
+import { ICONS, ICON_GROUPS, isLiquid } from '../js/icons.js';
 import { actionSheet } from '../js/ui.js';
 import { PRODUCT_FIELDS, kcalFromMacros, readProduct, deleteProduct } from '../js/products.js';
 import { parseLabel, parseLabelCandidates } from '../js/label.js';
@@ -33,6 +33,8 @@ const pasted = ref(new Set()); // fields just filled from a label — highlighte
 
 // Catalog products are shared and edited only by the admin — the card is read-only
 const readOnly = computed(() => Boolean(editing.value?.catalog));
+// Drinks and broths: values per 100 ml, piece weight in ml
+const liquid = computed(() => isLiquid({ name: values.name, icon: chosenIcon.value }));
 const kcalHint = computed(() => String(kcalFromMacros(values)));
 
 let result = null;
@@ -253,7 +255,7 @@ async function fillFromLabel(found, nothingKey) {
         </ul>
 
         <div class="group-title group-title--action">
-          <span>{{ t('product.per100') }}</span>
+          <span>{{ t(liquid ? 'product.per100ml' : 'product.per100') }}</span>
           <button v-if="!readOnly" type="button" class="group-title__btn" :disabled="reading" @click="chooseLabelSource">{{ t('product.fromLabel') }}</button>
           <input id="product-photo" ref="photoInput" type="file" accept="image/*" hidden @change="onPhoto">
         </div>
@@ -275,7 +277,7 @@ async function fillFromLabel(found, nothingKey) {
         <ul class="group group--form">
           <li class="form-row">
             <span class="form-row__label">{{ t('product.pieceWeight') }}</span>
-            <span class="form-row__input"><input v-model="values.pieceGrams" name="pieceGrams" type="text" inputmode="decimal" autocomplete="off" :placeholder="t('product.pieceNone')" :disabled="readOnly"><em>{{ t('unit.g') }}</em></span>
+            <span class="form-row__input"><input v-model="values.pieceGrams" name="pieceGrams" type="text" inputmode="decimal" autocomplete="off" :placeholder="t('product.pieceNone')" :disabled="readOnly"><em>{{ t(liquid ? 'unit.ml' : 'unit.g') }}</em></span>
           </li>
         </ul>
         <p class="footnote">{{ t('product.pieceNote') }}</p>

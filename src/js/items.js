@@ -1,9 +1,11 @@
 /**
- * Meal and dish items: { productId, grams, unit: 'g' | 'pcs' } — creation, quantities, list keys
+ * Meal and dish items: { productId, grams, unit: 'g' | 'pcs' | 'ml' } — creation, quantities, list keys.
+ * grams is always the weight; pcs and ml are the unit the quantity is shown and typed in
  */
 import { toRaw } from 'vue';
 import { toInput } from './dom.js';
 import { UNIT } from './constants.js';
+import { mlDensity } from './icons.js';
 
 export const MAX_GRAMS = 5000;
 export const DEFAULT_GRAMS = 100;
@@ -14,29 +16,45 @@ export const STEP_PIECES = 1;
 export const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 /**
- * New item for a product: piece-based — 1 piece, others — 100 g
+ * New item for a product: piece-based — 1 piece, milk — 100 ml, others — 100 g
  */
 export function newItem(product) {
-  return product.pieceGrams > 0
-    ? { productId: product.id, grams: product.pieceGrams, unit: UNIT.PCS }
+  if (product.pieceGrams > 0) {
+    return { productId: product.id, grams: product.pieceGrams, unit: UNIT.PCS };
+  }
+  const density = mlDensity(product);
+  return density
+    ? { productId: product.id, grams: round(DEFAULT_GRAMS * density, 1), unit: UNIT.ML }
     : { productId: product.id, grams: DEFAULT_GRAMS, unit: UNIT.G };
 }
 
 /**
- * Value for the quantity input: pieces or grams
+ * Grams in one unit of the item: a piece weight, a milliliter by density, or 1 g.
+ * A unit the product no longer supports counts as grams.
  */
-export function amountForInput(item, pieceGrams) {
-  return item.unit === UNIT.PCS && pieceGrams
-    ? toInput(round(item.grams / pieceGrams, 2))
-    : toInput(round(item.grams, 1));
+export function unitGrams(unit, product) {
+  if (unit === UNIT.PCS && product?.pieceGrams > 0) {
+    return product.pieceGrams;
+  }
+  if (unit === UNIT.ML) {
+    return mlDensity(product) ?? 1;
+  }
+  return 1;
+}
+
+/**
+ * Value for the quantity input in the item's unit
+ */
+export function amountForInput(item, product) {
+  return toInput(round(item.grams / unitGrams(item.unit, product), item.unit === UNIT.PCS ? 2 : 1));
 }
 
 /**
  * "−" / "+" step: the value snaps to a multiple of the step (123 g → 130 or 120); in the item's unit
  */
-export function steppedAmount(item, pieceGrams, direction) {
+export function steppedAmount(item, product, direction) {
   const size = item.unit === UNIT.PCS ? STEP_PIECES : STEP_GRAMS;
-  const amountNow = item.unit === UNIT.PCS ? item.grams / pieceGrams : item.grams;
+  const amountNow = item.grams / unitGrams(item.unit, product);
   const units = amountNow / size;
   const next = direction > 0
     ? (Math.floor(units + 1e-9) + 1) * size
