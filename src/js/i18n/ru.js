@@ -141,6 +141,8 @@ export default {
   'variant.baked.n': 'Запечённое',
   'variant.baked.pl': 'Запечённые',
   'variant.grill': 'Гриль',
+  'variant.whole': 'Целиком',
+  'variant.edible': 'Съедобная часть',
   'item.decrease': 'Уменьшить',
   'item.increase': 'Увеличить',
   'item.units': 'Единицы',

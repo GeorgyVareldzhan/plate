@@ -7,6 +7,7 @@
   --bg: #f2f2f7;
   --card: #ffffff;
   --card-raised: #ffffff;
+  --segment-thumb: #ffffff; /* selected segment of a segmented control */
   --label: #000000;
   --label-2: rgba(60, 60, 67, .6);
   --label-3: rgba(60, 60, 67, .3);
@@ -58,6 +59,7 @@
     --bg: #000000;
     --card: #1c1c1e;
     --card-raised: #2c2c2e;
+    --segment-thumb: #636366;
     --label: #ffffff;
     --label-2: rgba(235, 235, 245, .6);
     --label-3: rgba(235, 235, 245, .3);
@@ -748,7 +750,7 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   transition: background-color .2s;
 }
 .units button[aria-pressed="true"] {
-  background: var(--card-raised);
+  background: var(--segment-thumb);
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04);
 }

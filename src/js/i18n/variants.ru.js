@@ -12,9 +12,10 @@ import { VARIANT, GENDER } from '../constants.js';
  * [state, pattern of the state words] — checked top to bottom; a name with none of them is raw (dry)
  */
 export const STATE_WORDS = [
+  [VARIANT.WHOLE, /\s+с (кожурой|косточк[а-яё]*)( и косточк[а-яё]*)?(?=\s|,|$)/],
   [VARIANT.GRILL, /^шашлык из |^стейк |\s+на гриле(?=\s|,|$)|-гриль(?=\s|,|$)/],
-  [VARIANT.BAKED, /\s+запеч[её]нн[а-яё]*/],
-  [VARIANT.BOILED, /\s+(отварн|вар[её]н)[а-яё]*|\s+на воде(?=\s|,|$)/],
+  [VARIANT.BAKED, /\s+запеч[её]нн?[а-яё]*/],      // also the common misspelling "запеченое"
+  [VARIANT.BOILED, /\s+(отвар|вар[её]н)[а-яё]*|\s+на воде(?=\s|,|$)/],
 ];
 
 /**
@@ -71,3 +72,4 @@ export const NOUN_GENDER = [
   [/[ыи]$/, GENDER.PL],
   [/[ое]$/, GENDER.N],
 ];
+

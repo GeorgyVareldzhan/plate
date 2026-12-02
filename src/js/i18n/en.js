@@ -153,6 +153,8 @@ export default {
   'variant.baked.n': 'Baked',
   'variant.baked.pl': 'Baked',
   'variant.grill': 'Grilled',
+  'variant.whole': 'Whole',
+  'variant.edible': 'Edible part',
   'item.decrease': 'Decrease',
   'item.increase': 'Increase',
   'item.units': 'Units',

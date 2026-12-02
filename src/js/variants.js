@@ -1,6 +1,7 @@
 /**
- * Cooking variants of products: raw, boiled, baked, grilled versions of the same product are linked
- * by name (rules in i18n/variants.ru.js), so a meal item can switch between them in one tap.
+ * Variants of products: raw, boiled, baked, grilled versions of the same product, and a fruit weighed
+ * with its peel or stone, are linked by name (rules in i18n/variants.ru.js), so a meal item can switch
+ * between them in one tap.
  * The product list stays flat: every variant is still a separate product.
  */
 import { computed } from 'vue';
@@ -12,7 +13,7 @@ import { VARIANT, GENDER } from './constants.js';
 /**
  * Product states in the order of the toggle
  */
-const ORDER = [VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
+const ORDER = [VARIANT.WHOLE, VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
 
 /**
  * Categories whose raw state is "dry" and boiled one is "cooked" (grains, pasta)
@@ -63,24 +64,30 @@ export function variantsOf(product) {
   if (!product) {
     return [];
   }
-  const states = groups.value.get(variantKey(product.name).base);
-  // A second product with the same state (a user's own copy) gets no toggle
-  if (!states || ![...states.values()].some((p) => p.id === product.id)) {
+  const { base, state } = variantKey(product.name);
+  const states = groups.value.get(base);
+  if (!states) {
     return [];
   }
-  return ordered(states);
+  // A second product with the same state (a user's own copy) takes that state's place in its own toggle
+  return ordered(states.get(state)?.id === product.id ? states : new Map(states).set(state, product));
 }
 
 function ordered(states) {
   const list = [...states.values()];
   const gender = genderOf(list);
   const dry = DRY_CATEGORIES.has(classify(list[0].name).category);
+  // Fruit weighed whole or only its edible part: "Whole | Edible part"
+  const fruit = states.has(VARIANT.WHOLE);
   return ORDER.filter((state) => states.has(state)).map((state) => ({
     state,
     product: states.get(state),
-    label: variantLabel(state, gender, dry),
+    label: fruit ? FRUIT_LABEL[state] : variantLabel(state, gender, dry),
   }));
 }
+
+// Labels of a fruit's variants
+const FRUIT_LABEL = Object.freeze({ [VARIANT.WHOLE]: 'variant.whole', [VARIANT.RAW]: 'variant.edible' });
 
 const matchGender = (word, table) => table.find(([pattern]) => pattern.test(word))?.[1];
 
@@ -101,6 +108,14 @@ function genderOf(products) {
   }
   const first = normalize(products[0].name).split(' ')[0].replace(/[^а-я-]/g, '');
   return matchGender(first, ADJECTIVE_GENDER) ?? matchGender(first, NOUN_GENDER) ?? GENDER.M;
+}
+
+/**
+ * Name of a product without its state, for a row that shows the state in the toggle:
+ * "Куриная грудка отварная" → "Куриная грудка" (the raw variant's name); the full name if there is no raw one
+ */
+export function variantTitle(product, variants) {
+  return variants.find((v) => v.state === VARIANT.RAW)?.product.name ?? product.name;
 }
 
 /**

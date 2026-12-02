@@ -13,7 +13,7 @@ import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf } fro
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
-import { variantsOf } from '../js/variants.js';
+import { variantsOf, variantTitle } from '../js/variants.js';
 import SwipeRow from './SwipeRow.vue';
 import { UNIT } from '../js/constants.js';
 
@@ -39,6 +39,13 @@ if (!units.value.includes(props.item.unit) && !props.readonly) {
 
 // Cooking variants: switching keeps the weight and replaces the product
 const variants = computed(() => (props.readonly ? [] : variantsOf(props.product)));
+// With the toggle shown the state is not repeated in the name: "Куриная грудка" + [Отварная]
+const title = computed(() => {
+  if (!props.product) {
+    return t('product.unknown');
+  }
+  return variants.value.length ? variantTitle(props.product, variants.value) : props.product.name;
+});
 
 /**
  * Replace the product with its other cooking variant; a unit the new product lacks falls back to ml or grams
@@ -141,7 +148,7 @@ function onFocus() {
   <SwipeRow class="item" :highlight="highlight" :locked="readonly" @delete="emit('delete')">
     <IconTile :product="product ?? { name: '' }" />
     <div class="item__head">
-      <span class="item__title">{{ product?.name ?? t('product.unknown') }}</span>
+      <span class="item__title">{{ title }}</span>
       <span class="item__kcal"><template v-if="nutrition">{{ fmt0.format(nutrition.kcal) }}<small>{{ ` ${t('unit.kcal')}` }}</small></template></span>
     </div>
     <div class="item__line">
