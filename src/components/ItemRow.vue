@@ -232,27 +232,30 @@ function onFocus() {
         </div>
       </div>
     </div>
-    <div v-if="skins.length" class="units item__variants" role="group" :aria-label="t('item.skin')">
-      <button
-        v-for="o in skins"
-        :key="o.skin"
-        type="button"
-        :aria-pressed="String(o.product.id === item.productId)"
-        @click="setVariant(o.product)"
-      >
-        {{ t(o.label) }}
-      </button>
-    </div>
-    <div v-if="wholeOptions.length" class="units item__variants" role="group" :aria-label="t('item.wholeToggle')">
-      <button
-        v-for="o in wholeOptions"
-        :key="o.label"
-        type="button"
-        :aria-pressed="String(isWhole(item) === o.whole)"
-        @click="setWhole(o.whole)"
-      >
-        {{ t(o.label) }}
-      </button>
+    <!-- Skin and bone: side by side when they fit, the second wraps on a narrow screen -->
+    <div v-if="skins.length || wholeOptions.length" class="item__variants item__toggles">
+      <div v-if="skins.length" class="units" role="group" :aria-label="t('item.skin')">
+        <button
+          v-for="o in skins"
+          :key="o.skin"
+          type="button"
+          :aria-pressed="String(o.product.id === item.productId)"
+          @click="setVariant(o.product)"
+        >
+          {{ t(o.label) }}
+        </button>
+      </div>
+      <div v-if="wholeOptions.length" class="units" role="group" :aria-label="t('item.wholeToggle')">
+        <button
+          v-for="o in wholeOptions"
+          :key="o.label"
+          type="button"
+          :aria-pressed="String(isWhole(item) === o.whole)"
+          @click="setWhole(o.whole)"
+        >
+          {{ t(o.label) }}
+        </button>
+      </div>
     </div>
     <div v-if="variants.length" class="units item__variants" role="group" :aria-label="t('item.variants')">
       <button
