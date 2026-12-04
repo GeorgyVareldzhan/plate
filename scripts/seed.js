@@ -14,7 +14,7 @@
  * pieceGrams — weight of one piece for piece-based products, otherwise null.
  */
 /**
- * Dietary fiber, g per 100 g (USDA SR Legacy, see scripts/usda-map.js; Bombbar — their labels), apart from the carbs:
+ * Dietary fiber, g per 100 g (USDA SR Legacy, see scripts/usda-map.js; Bombbar, Snaq Fabriq — their labels), apart from the carbs:
  * carbs are always digestible (USDA carbohydrate by difference minus fiber). Products not listed have no fiber or an unknown amount (branded labels).
  */
 const FIBER = {
@@ -216,6 +216,24 @@ const FIBER = {
   'Bombbar протеиновый панкейк, Шоколадный крем': 25,
   'Bombbar топпинг, Шоколадный пудинг': 15,
   'Bombbar топпинг, Клубничный': 15,
+  // Snaq Fabriq labels (bombbar.ru shop): digestible carbs and fiber apart
+  'Snaq Fabriq батончик в шоколаде, Кокос': 40,
+  'Snaq Fabriq Qwikler, Нуга с арахисом': 32,
+  'Snaq Fabriq Qwikler, Ореховое пралине': 34,
+  'Snaq Fabriq Qwikler, Трюфель': 31,
+  'Snaq Fabriq Snaqer, Арахис с фисташкой': 28,
+  'Snaq Fabriq Snaqer Stick, Арахис-карамель': 30,
+  'Snaq Fabriq Snaqfer вафли, Фундучный крем': 22,
+  'Snaq Fabriq вафельный батончик, Молочно-ореховая паста': 28.5,
+  'Snaq Fabriq Milky шоколад без сахара': 32,
+  'Snaq Fabriq Milky шоколад с фундуком': 27,
+  'Snaq Fabriq Snaqy, Сливочная начинка': 29,
+  'Snaq Fabriq паста молочно-ореховая': 40.9,
+  'Snaq Fabriq паста шоколадно-ореховая': 42.4,
+  'Snaq Fabriq панкейк, Нежный шоколад': 6,
+  'Snaq Fabriq печенье в шоколаде, Арахис-изюм-карамель': 27,
+  'Snaq Fabriq Cookie Nuts, Шоколад с фундуком': 23,
+  'Snaq Fabriq батончик-мюсли, Клюква': 30,
 };
 
 // icon — a fixed icon key when the name alone doesn't tell the product type (brand names)
