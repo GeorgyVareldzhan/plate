@@ -83,7 +83,11 @@ function load() {
   if (!d.meals.length) {
     d.meals.push({ items: [] });
   }
+  // The same day reloaded (changed on another device): its open dishes stay open, found by their place
+  const positions = (meals, test) => meals.flatMap((m, mi) => m.items.map((item, ii) => [`${mi}/${ii}`, item]).filter(([, item]) => test(item)));
+  const open = day.value?.id === d.id ? new Set(positions(day.value.meals, (i) => openDishes.value.has(keyOf(i))).map(([at]) => at)) : new Set();
   day.value = d;
+  openDishes.value = new Set(positions(d.meals, isDish).filter(([at]) => open.has(at)).map(([, item]) => keyOf(item)));
   movingMeal.value = null;
   selecting.value = null;
   weightText.value = d.weight != null ? toInput(d.weight) : '';
