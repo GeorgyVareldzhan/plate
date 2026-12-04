@@ -8,10 +8,10 @@ export PATH := $(NVM_NODE_BIN):$(PATH)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev lan preview icons catalog
+.PHONY: help install dev lan preview icons catalog usda usda-check
 
 help: ## List commands
-	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  make %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  make %-11s %s\n", $$1, $$2}'
 
 install: ## Install dependencies (needs Node 20.19+ or 22.12+)
 	npm ci
@@ -30,3 +30,15 @@ icons: ## Regenerate icons (requires Pillow)
 
 catalog: ## Upload new products from scripts/seed.js to Firestore (needs "firebase login"; never overwrites existing ones)
 	firebase projects:list >/dev/null && node scripts/upload-catalog.mjs
+
+USDA_ZIP := https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+USDA_DIR := data/usda
+
+usda: ## Download USDA SR Legacy and build the local reference data/usda/sr-legacy.json (not kept in git)
+	mkdir -p $(USDA_DIR)
+	curl -sSL -o $(USDA_DIR)/sr_legacy.zip $(USDA_ZIP)
+	unzip -o -q $(USDA_DIR)/sr_legacy.zip -d $(USDA_DIR)/raw
+	node scripts/usda-build.mjs $(USDA_DIR)/raw/FoodData_Central_sr_legacy_food_csv_2018-04
+
+usda-check: ## Compare catalog values with USDA (read-only; --all via ARGS=--all)
+	node scripts/usda-check.mjs $(ARGS)

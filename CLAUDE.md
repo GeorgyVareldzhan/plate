@@ -9,6 +9,8 @@ Firestore with the offline cache, built by Vite and deployed to GitHub Pages by 
 - `make dev` — dev server at http://localhost:8080 (no service worker)
 - `make preview` — production build with the service worker
 - `make catalog` — upload new products from `scripts/seed.js` to Firestore (the user runs it)
+- `make usda` — download USDA SR Legacy and build the local reference `data/usda/sr-legacy.json`
+- `make usda-check` — compare catalog values with USDA (read-only)
 - `npm run lint` / `npm run lint:fix` — code style check / autofix
 - `npm run build` — build into `dist/`
 
@@ -34,6 +36,16 @@ Firestore with the offline cache, built by Vite and deployed to GitHub Pages by 
   - Not constants: translation keys (`t('day.title')`), CSS classes and selectors, values defined by browser/Intl/Firestore/Vue
     APIs (`'click'`, `'smooth'`, `'numeric'`, `'removed'`), and data tables (icon groups, icon rules, seed catalog).
 - Indent 2 spaces, LF, UTF-8, final newline (`.editorconfig`).
+
+## Catalog values
+
+- Generic products follow USDA SR Legacy. Check them against the local copy, not from memory: `data/usda/sr-legacy.json`
+  (`[{ id, ndb, name, kcal, protein, fat, carbs }]` per 100 g; run `make usda` if it is missing).
+- `scripts/usda-map.js` maps catalog names to USDA ids (`USDA_MAP`) or says why there is no equivalent (`NO_USDA`:
+  CIS dishes, regional and branded products, Russian-table values). A new product in `seed.js` goes into one of them;
+  `make usda-check` lists the ones that are not.
+- Changing an existing product means changing `seed.js` and the Firestore `catalog` document (`make catalog` only adds new ones).
+- `data/` is local and not in git: the USDA download and the value tables for cross-checking (`data/tables/*-table.md`).
 
 ## Rules
 

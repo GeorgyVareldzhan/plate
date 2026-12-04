@@ -13,5 +13,5 @@ firebase-debug.log
 node_modules/
 dist/
 
-# Catalog value exports for cross-checking (generated locally)
-/*-table.md
+# Local data, not kept in git: catalog value tables for cross-checking, the USDA reference (make usda)
+/data/
