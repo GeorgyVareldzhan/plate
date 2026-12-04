@@ -24,6 +24,7 @@ import {
   friends, friendsLoaded, friendRevision, friendDays, friendProductsById, displayName, incomingDishes, dropDishShare,
 } from '../js/friends.js';
 import { copyItems } from '../js/items.js';
+import { saveDish } from '../js/dishes.js';
 import IconTile from '../components/IconTile.vue';
 import TabHeader from '../components/TabHeader.vue';
 import ProgressRing from '../components/ProgressRing.vue';
@@ -248,7 +249,7 @@ function acceptDish() {
   }
   const id = db.put(COLLECTION.DAYS, { ...day, updatedAt: now });
   if (acceptSave.value) {
-    db.put(COLLECTION.DISHES, { name, items: copyItems(dish.items), createdAt: now, updatedAt: now });
+    saveDish(name, dish.items);
   }
   dropDishShare(share.id);
   acceptDialog.value.close();

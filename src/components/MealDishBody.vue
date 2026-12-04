@@ -6,14 +6,12 @@
  * It can also be saved to the dishes list (as a recipe) and sent to a friend.
  */
 import { ref } from 'vue';
-import { db } from '../js/db.js';
 import { fmt0, num, toInput } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { keyOf, rawGrams, copyItems, MAX_GRAMS } from '../js/items.js';
-import { dishes } from '../js/store.js';
+import { keyOf, rawGrams, MAX_GRAMS } from '../js/items.js';
+import { saveDish } from '../js/dishes.js';
 import { friends, displayName, shareDish } from '../js/friends.js';
 import { actionSheet } from '../js/ui.js';
-import { COLLECTION } from '../js/constants.js';
 import AddRow from './AddRow.vue';
 import ItemRow from './ItemRow.vue';
 
@@ -51,22 +49,10 @@ const saved = ref(false);
 const sentTo = ref('');
 
 /**
- * Save the dish to the dishes list as a recipe; a dish of the same name there gets these products instead
+ * Save the dish to the dishes list as a recipe
  */
 function saveToDishes() {
-  const name = props.dish.name.trim() || t('mealDish.untitled');
-  const now = Date.now();
-  const same = dishes.value.find((d) => d.name.trim() === name);
-  if (same && !confirm(t('mealDish.replaceConfirm', { name }))) {
-    return;
-  }
-  const items = copyItems(props.dish.items);
-  if (same) {
-    db.put(COLLECTION.DISHES, { ...same, items, updatedAt: now });
-  } else {
-    db.put(COLLECTION.DISHES, { name, items, createdAt: now, updatedAt: now });
-  }
-  saved.value = true;
+  saved.value = saveDish(props.dish.name.trim() || t('mealDish.untitled'), props.dish.items);
 }
 
 /**
