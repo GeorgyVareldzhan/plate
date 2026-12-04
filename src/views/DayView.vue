@@ -632,10 +632,25 @@ async function pickFor(meal, index) {
   await saveSoon.flush();
   openPicker({
     title: t('meal.title', { n: index + 1 }),
-    dishes: dishes.value,
     onProduct: (product) => addItems(meal, [newItem(product)]),
-    // A saved dish comes in as a cooked dish of the meal: its name and a copy of its products
+  });
+}
+
+/**
+ * "Add a dish": a saved dish (its name and a copy of its products) or an empty one built from products;
+ * with no saved dishes an empty one is added right away
+ */
+async function pickDishFor(meal) {
+  if (!dishes.value.length) {
+    addDish(meal);
+    return;
+  }
+  await saveSoon.flush();
+  openPicker({
+    title: t('meal.addDish'),
+    dishes: dishes.value,
     onDish: (dish) => addDish(meal, { name: dish.name, items: dish.items.filter((i) => productsById.value.has(i.productId)).map((i) => ({ ...i })) }),
+    onEmpty: () => addDish(meal),
   });
 }
 
@@ -792,7 +807,7 @@ async function addItems(meal, items) {
           </template>
           <template v-if="!readonly && selecting !== meal">
             <AddRow :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
-            <AddRow :label="t('meal.addDish')" @add="addDish(meal)" />
+            <AddRow :label="t('meal.addDish')" @add="pickDishFor(meal)" />
           </template>
         </ul>
         <div v-if="selecting === meal" class="meal-select">

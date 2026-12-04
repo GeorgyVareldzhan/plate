@@ -52,7 +52,7 @@ export default {
   'meal.addProduct': 'Добавить продукт',
   'meal.select': 'Выбрать продукты для блюда',
   'meal.makeDish': 'Сделать блюдо',
-  'meal.addDish': 'Новое блюдо',
+  'meal.addDish': 'Добавить блюдо',
   'mealDish.untitled': 'Блюдо',
   'mealDish.name': 'Название блюда',
   'mealDish.cooked': 'Всё готовое',
@@ -189,6 +189,8 @@ export default {
   'item.units': 'Единицы',
 
   'picker.search': 'Поиск продукта',
+  'picker.searchDish': 'Поиск блюда',
+  'picker.buildDish': 'Собрать из продуктов',
   'picker.dishes': 'Блюда',
   'picker.frequent': 'Частые',
   'picker.timesUsed': { one: '{count} раз', few: '{count} раза', many: '{count} раз', other: '{count} раза' },

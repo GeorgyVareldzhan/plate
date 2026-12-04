@@ -59,7 +59,7 @@ export default {
   'meal.addProduct': 'Add product',
   'meal.select': 'Select products for a dish',
   'meal.makeDish': 'Make a dish',
-  'meal.addDish': 'New dish',
+  'meal.addDish': 'Add a dish',
   'mealDish.untitled': 'Dish',
   'mealDish.name': 'Dish name',
   'mealDish.cooked': 'Whole cooked dish',
@@ -202,6 +202,8 @@ export default {
 
   // Picker
   'picker.search': 'Search products',
+  'picker.searchDish': 'Search dishes',
+  'picker.buildDish': 'Build from products',
   'picker.dishes': 'Dishes',
   'picker.frequent': 'Frequent',
   'picker.timesUsed': { one: 'used once', other: 'used {count} times' },

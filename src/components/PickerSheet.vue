@@ -1,7 +1,8 @@
 <script setup>
 /**
- * Product picker (and dish picker — when adding to a meal).
- * "Dishes" and "Frequent" on top, then products by section; when searching — one ranked list.
+ * Product picker (with saved dishes when adding into a dish): "Dishes" and "Frequent" on top, then products
+ * by section; when searching — one ranked list. With onEmpty it picks a dish only: "Build from products"
+ * (onEmpty) on top, then the saved dishes.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { t } from '../js/i18n.js';
@@ -27,7 +28,7 @@ const dialog = ref(null);
 const list = ref(null);
 const bar = ref(null);
 
-const options = shallowRef(null); // { title, onProduct, dishes?, onDish? }
+const options = shallowRef(null); // { title, onProduct?, dishes?, onDish?, onEmpty? }
 const query = ref('');
 const q = computed(() => query.value.trim());
 const activeChip = ref(CHIP_ALL); // section filter while searching
@@ -37,6 +38,10 @@ watch(query, () => {
 });
 
 const dishes = computed(() => options.value?.dishes ?? []);
+/**
+ * Picking a dish for a meal, not a product
+ */
+const dishMode = computed(() => Boolean(options.value?.onEmpty));
 
 /**
  * Most frequently added products, most used first; ties go to the one used more recently
@@ -60,6 +65,9 @@ const shown = computed(() => (activeChip.value === CHIP_ALL ? results.value
   : results.value.filter(({ item }) => productCategory(item) === activeChip.value)));
 
 const chips = computed(() => {
+  if (dishMode.value) {
+    return [];
+  }
   if (!q.value) {
     return sectionChips(products.value, [
       ...(dishes.value.length ? [{ id: DISHES, label: t('picker.dishes') }] : []),
@@ -126,6 +134,13 @@ function pickDish(dish) {
   options.value.onDish(dish);
 }
 
+function pickEmpty() {
+  if (dialog.value.open) {
+    dialog.value.close();
+  }
+  options.value.onEmpty();
+}
+
 async function createProduct(name) {
   const product = await openProductDialog(null, { name });
   if (product?.id) {
@@ -139,7 +154,7 @@ async function createProduct(name) {
     <div class="sheet__head">
       <button type="button" class="link" @click="dialog.close()">{{ t('action.cancel') }}</button>
       <strong>{{ options?.title ?? t('meal.addProduct') }}</strong>
-      <button v-if="CAN_ADD_PRODUCTS" type="button" class="link" @click="createProduct(q)">{{ t('action.new') }}</button>
+      <button v-if="CAN_ADD_PRODUCTS && !dishMode" type="button" class="link" @click="createProduct(q)">{{ t('action.new') }}</button>
       <span v-else />
     </div>
     <div class="sheet__body">
@@ -147,14 +162,28 @@ async function createProduct(name) {
         id="picker-searchbar"
         ref="bar"
         v-model="query"
-        :placeholder="t('picker.search')"
+        :placeholder="dishMode ? t('picker.searchDish') : t('picker.search')"
         :chips="chips"
         :active="q ? activeChip : spyActive"
         :scroll-area="() => dialog"
         @pick="pickChip"
       />
       <div id="picker-list" ref="list">
-        <template v-if="options && !q">
+        <template v-if="options && dishMode">
+          <ul v-if="!q" class="group group--icons">
+            <AddRow :label="t('picker.buildDish')" @add="pickEmpty" />
+          </ul>
+          <template v-if="q ? foundDishes.length : dishes.length">
+            <p class="group-title">{{ t('picker.dishes') }}</p>
+            <ul class="group group--icons">
+              <li v-for="{ item, ranges } in (q ? foundDishes : dishes.map((d) => ({ item: d, ranges: null })))" :key="item.id">
+                <button type="button" class="row" @click="pickDish(item)"><DishRowBody :dish="item" :ranges="ranges" /></button>
+              </li>
+            </ul>
+          </template>
+          <p v-else-if="q" class="empty-note">{{ t('products.notFound', { query: q }) }}</p>
+        </template>
+        <template v-else-if="options && !q">
           <template v-if="dishes.length">
             <p class="group-title" :data-section="DISHES">{{ t('picker.dishes') }}</p>
             <ul class="group group--icons">
