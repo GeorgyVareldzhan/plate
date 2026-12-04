@@ -1,6 +1,6 @@
 /**
- * Dishes. A dish is a template of products with portions. When added to a meal, its ingredients are
- * copied into the meal individually and can then be changed without touching the dish itself.
+ * Dishes. A dish is a template of products with portions. When added to a meal, it becomes a cooked dish
+ * of the meal with a copy of its products, which can then be changed without touching the dish itself.
  */
 import { fmt0, fmt1 } from './dom.js';
 import { t } from './i18n.js';

@@ -59,6 +59,7 @@ export default {
   'meal.addProduct': 'Add product',
   'meal.select': 'Select products for a dish',
   'meal.makeDish': 'Make a dish',
+  'meal.addDish': 'New dish',
   'mealDish.untitled': 'Dish',
   'mealDish.name': 'Dish name',
   'mealDish.cooked': 'Whole cooked dish',

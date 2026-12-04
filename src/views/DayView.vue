@@ -490,13 +490,31 @@ function toggleDish(dish) {
 }
 
 /**
- * After a change inside a dish: a dish left without products goes away
+ * A dish whose last product was deleted goes away (a new one stays empty until products are added)
  */
-function dishChanged(meal, dish) {
-  if (!dish.items.length) {
-    meal.items.splice(meal.items.indexOf(dish), 1);
-  }
+function removeDish(meal, dish) {
+  meal.items.splice(meal.items.indexOf(dish), 1);
   changed();
+}
+
+/**
+ * Add a dish to the end of the meal and open it: a new empty one, or a saved dish with its name and products
+ */
+async function addDish(meal, dish = { name: '', items: [] }) {
+  meal.items.push(dish);
+  const added = meal.items.at(-1);
+  openDishes.value = new Set(openDishes.value).add(keyOf(added));
+  changed();
+  updated.value = new Set();
+  await nextTick();
+  const body = mealsEl.value.children[day.value.meals.indexOf(meal)]?.querySelectorAll('.dish-body')[openIndex(meal, added)];
+  body?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!added.name) {
+    body?.querySelector('.dish-body__name')?.focus();
+  }
+  requestAnimationFrame(() => {
+    updated.value = new Set([keyOf(added)]);
+  });
 }
 
 /**
@@ -612,30 +630,22 @@ async function pickFor(meal, index) {
     title: t('meal.title', { n: index + 1 }),
     dishes: dishes.value,
     onProduct: (product) => addItems(meal, [newItem(product)]),
-    // A dish is expanded into ingredients: their grams can then be edited as usual.
-    // Ingredients already in the meal get the grams added, so a dish added twice doubles its portions.
-    onDish: (dish) => addItems(meal, dish.items.filter((i) => productsById.value.has(i.productId)).map((i) => ({ ...i })), { merge: true }),
+    // A saved dish comes in as a cooked dish of the meal: its name and a copy of its products
+    onDish: (dish) => addDish(meal, { name: dish.name, items: dish.items.filter((i) => productsById.value.has(i.productId)).map((i) => ({ ...i })) }),
   });
 }
 
 /**
- * Add items to a meal. merge — an item whose product is already in the meal adds its grams to
- * that row (keeping the row's unit) instead of becoming a second row.
+ * Add items to the end of a meal
  */
-async function addItems(meal, items, { merge = false } = {}) {
+async function addItems(meal, items) {
   const touched = [];
   for (const item of items) {
-    const existing = merge ? meal.items.find((i) => i.productId === item.productId) : null;
-    if (existing) {
-      existing.grams = Math.round((existing.grams + item.grams) * 10) / 10;
-      touched.push(existing);
-    } else {
-      meal.items.push(item);
-      touched.push(meal.items.at(-1));
-    }
+    meal.items.push(item);
+    touched.push(meal.items.at(-1));
   }
   changed();
-  // Highlight the rows that were added or got more grams, and scroll to the last of them
+  // Highlight the rows that were added, and scroll to the last of them
   updated.value = new Set();
   await nextTick();
   const mealIndex = day.value.meals.indexOf(meal);
@@ -756,7 +766,8 @@ async function addItems(meal, items, { merge = false } = {}) {
                 :by-id="byId"
                 :readonly="readonly"
                 :updated="updated"
-                @change="dishChanged(meal, item)"
+                @change="changed"
+                @empty="removeDish(meal, item)"
                 @add="pickForDish(item)"
                 @ungroup="ungroupDish(meal, item)"
               />
@@ -775,7 +786,10 @@ async function addItems(meal, items, { merge = false } = {}) {
               @toggle="toggleSelected(item)"
             />
           </template>
-          <AddRow v-if="!readonly && selecting !== meal" :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
+          <template v-if="!readonly && selecting !== meal">
+            <AddRow :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
+            <AddRow :label="t('meal.addDish')" @add="addDish(meal)" />
+          </template>
         </ul>
         <div v-if="selecting === meal" class="meal-select">
           <button type="button" class="btn btn--tinted" @click="selecting = null">{{ t('action.cancel') }}</button>

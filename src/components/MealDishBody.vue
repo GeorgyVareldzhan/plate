@@ -2,7 +2,7 @@
 /**
  * Open cooked dish under its head row (MealDishRow.vue): name, weight of the whole cooked dish, eaten weight,
  * and its products as they went in. Changes the dish in place and emits change; add — "Add to the dish",
- * ungroup — back to separate products of the meal.
+ * ungroup — back to separate products of the meal, empty — its last product was deleted.
  */
 import { ref } from 'vue';
 import { fmt0, num, toInput } from '../js/dom.js';
@@ -17,7 +17,7 @@ const props = defineProps({
   readonly: { type: Boolean, default: false },
   updated: { type: Set, default: () => new Set() }, // keys of products just added — highlighted
 });
-const emit = defineEmits(['change', 'add', 'ungroup']);
+const emit = defineEmits(['change', 'add', 'ungroup', 'empty']);
 
 // Inputs keep what is typed ("12,"); the dish gets the number
 const cookedText = ref(props.dish.cooked != null ? toInput(props.dish.cooked) : '');
@@ -43,7 +43,7 @@ function setName(e) {
 
 function removeItem(index) {
   props.dish.items.splice(index, 1);
-  emit('change');
+  emit(props.dish.items.length ? 'change' : 'empty');
 }
 </script>
 
@@ -83,7 +83,7 @@ function removeItem(index) {
     </ul>
     <template v-if="!readonly">
       <p class="dish-body__note">{{ t('mealDish.note') }}</p>
-      <button type="button" class="link dish-body__ungroup" @click="emit('ungroup')">{{ t('mealDish.ungroup') }}</button>
+      <button v-if="dish.items.length" type="button" class="link dish-body__ungroup" @click="emit('ungroup')">{{ t('mealDish.ungroup') }}</button>
     </template>
   </li>
 </template>

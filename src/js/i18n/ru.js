@@ -52,6 +52,7 @@ export default {
   'meal.addProduct': 'Добавить продукт',
   'meal.select': 'Выбрать продукты для блюда',
   'meal.makeDish': 'Сделать блюдо',
+  'meal.addDish': 'Новое блюдо',
   'mealDish.untitled': 'Блюдо',
   'mealDish.name': 'Название блюда',
   'mealDish.cooked': 'Всё готовое',
