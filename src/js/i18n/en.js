@@ -62,11 +62,7 @@ export default {
   'meal.addDish': 'Add a dish',
   'mealDish.untitled': 'Dish',
   'mealDish.name': 'Dish name',
-  'mealDish.cooked': 'Whole cooked dish',
   'mealDish.eaten': 'Eaten',
-  'mealDish.all': 'all',
-  'mealDish.whole': 'whole dish, {grams} g',
-  'mealDish.eatenOf': '{eaten} of {cooked} g',
   'mealDish.addProduct': 'Add to the dish',
   'mealDish.ungroup': 'Split into products',
   'mealDish.save': 'Save to Dishes',
@@ -80,9 +76,9 @@ export default {
   'dishShare.declineConfirm': 'Decline the dish “{name}”?',
   'dishShare.add': 'Add',
   'dishShare.day': 'Day',
-  'dishShare.note': 'The dish becomes the last meal of the chosen day. The cooked weight is filled in — enter how much you ate.',
+  'dishShare.note': 'The dish becomes the last meal of the chosen day. Enter how much you ate in the dish row.',
   'dishShare.missing': { one: '{count} product is not in your list and will be left out.', other: '{count} products are not in your list and will be left out.' },
-  'mealDish.note': 'Products as they went in. Weigh the whole cooked dish and your portion: calories follow the share.',
+  'mealDish.note': 'Products as they went in. How much you ate goes in the dish row: calories follow the share.',
 
   // Day summary
   'summary.left': '{value} kcal left',

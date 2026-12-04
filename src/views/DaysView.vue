@@ -230,10 +230,8 @@ function acceptDish() {
   const date = acceptDate.value || todayIso();
   const now = Date.now();
   const name = share.dish.name?.trim() || t('mealDish.untitled');
-  const dish = { name, items: copyItems(knownItems(share)) };
-  if (share.dish.cooked != null) {
-    dish.cooked = share.dish.cooked;
-  }
+  // A sent dish keeps its name and products: only the eaten weight is the user's
+  const dish = { name, items: copyItems(knownItems(share)), sharedBy: share.from };
   const all = db.all(COLLECTION.DAYS).sort(byDateDesc);
   const day = all.find((d) => d.date === date) ?? {
     date,

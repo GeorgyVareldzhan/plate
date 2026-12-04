@@ -5,7 +5,7 @@
  *   profiles/{uid}              — { name, email }: shown to the user's friends
  *   invites/{fromUid}_{email}   — { from, fromName, fromEmail, toEmail, createdAt }
  *   users/{uid}/friends/{fid}   — { since }: fid may read uid's days and products
- *   dishShares/{id}             — { from, fromName, to, dish: { name, items, cooked? }, createdAt }: a cooked dish
+ *   dishShares/{id}             — { from, fromName, to, dish: { name, items }, createdAt }: a cooked dish
  *                                 sent to a friend, until they accept or decline it
  *
  * Only accounts with the `friends` custom claim can use it (set in Firebase Auth by hand).
@@ -211,14 +211,10 @@ export function removeFriend(uid) {
 /* ---------- Dishes sent to friends ---------- */
 
 /**
- * Send a cooked dish to a friend: its name, products and the weight of the whole cooked dish — not how much
- * of it the sender ate
+ * Send a cooked dish to a friend: its name and products — not how much of it the sender ate
  */
 export function shareDish(uid, dish) {
   const sent = { name: dish.name.trim(), items: JSON.parse(JSON.stringify(dish.items)) };
-  if (dish.cooked != null) {
-    sent.cooked = dish.cooked;
-  }
   setDoc(doc(collection(firestore, COLLECTION.DISH_SHARES)), {
     from: me,
     fromName: displayName(profile.value),

@@ -777,6 +777,7 @@ async function addItems(meal, items) {
                 :readonly="readonly"
                 :highlight="updated.has(keyOf(item))"
                 @toggle="toggleDish(item)"
+                @change="changed"
                 @delete="removeItem(meal, i)"
               />
               <MealDishBody
