@@ -394,7 +394,13 @@ function openTargets() {
   targetsDialog.value.showModal();
 }
 
+/**
+ * A target field changed; only the form's own fields are taken (Firestore rejects an empty field name)
+ */
 function onTargetInput(e) {
+  if (!(e.target.name in EMPTY_TARGETS)) {
+    return;
+  }
   if (e.target.type === 'checkbox') {
     day.value.targets[e.target.name] = e.target.checked;
   } else {
