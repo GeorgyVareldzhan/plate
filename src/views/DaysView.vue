@@ -201,11 +201,11 @@ const acceptDate = ref('');
 const acceptSave = ref(false);
 
 /**
- * Who sent a dish: the friend's current name, or the name stored with it
+ * Who sent a dish: the friend's current name or email, or the name stored with it while the profile is loading
  */
 function senderName(share) {
   const friend = friends.value.find((f) => f.uid === share.from);
-  return friend ? displayName(friend) : share.fromName;
+  return friend?.name?.trim() || friend?.email || share.fromName || displayName(friend);
 }
 /**
  * Products of a sent dish this account has (the sender's own products are not shared yet)
