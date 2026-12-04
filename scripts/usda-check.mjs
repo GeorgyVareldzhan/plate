@@ -52,9 +52,11 @@ for (const product of SEED_PRODUCTS) {
   if (differs(product.kcal, food.kcal, KCAL_SHARE, KCAL_ABS)) {
     notes.push(`ккал ${product.kcal} → ${round(food.kcal)}`);
   }
+  // Our carbs are digestible: USDA carbohydrate by difference minus fiber
+  const usdaValue = (key) => (key === 'carbs' ? Math.max(0, food.carbs - (food.fiber ?? 0)) : food[key]);
   for (const key of MACROS) {
-    if (differs(product[key], food[key], MACRO_SHARE, MACRO_ABS)) {
-      notes.push(`${LABELS[key]} ${product[key]} → ${round(food[key])}`);
+    if (differs(product[key], usdaValue(key), MACRO_SHARE, MACRO_ABS)) {
+      notes.push(`${LABELS[key]} ${product[key]} → ${round(usdaValue(key))}`);
     }
   }
   // Fiber: none listed counts as 0; USDA sometimes has no value

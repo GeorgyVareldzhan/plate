@@ -39,7 +39,7 @@ export const CARRY_DAYS = 2;
 export const CARRY_LIMIT = 0.1;
 
 /**
- * Nutrition of a product portion (product values are per 100 g); fiber — part of the carbs, 0 when unknown
+ * Nutrition of a product portion (product values are per 100 g); carbs are digestible, fiber apart (0 when unknown)
  */
 export function portion(product, grams) {
   const k = grams / 100;

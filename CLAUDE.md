@@ -44,8 +44,9 @@ Firestore with the offline cache, built by Vite and deployed to GitHub Pages by 
 - `scripts/usda-map.js` maps catalog names to USDA ids (`USDA_MAP`) or says why there is no equivalent (`NO_USDA`:
   CIS dishes, regional and branded products, Russian-table values). A new product in `seed.js` goes into one of them;
   `make usda-check` lists the ones that are not.
-- Carbs are total carbs (with fiber, as USDA). Fiber, g per 100 g, is a separate product field taken from USDA
-  (the `FIBER` table in `seed.js`); the day summary shows it as the lighter end of the carbs bar.
+- Carbs are always digestible carbs (without fiber, as on Russian labels): for USDA products — carbohydrate by difference
+  minus fiber. Fiber, g per 100 g, is a separate product field (the `FIBER` table in `seed.js`: USDA, brand labels);
+  the day summary shows it as "+N г клетчатка" under the carbs bar.
 - Changing an existing product means changing `seed.js` and the Firestore `catalog` document (`make catalog` only adds new ones).
 - `data/` is local and not in git: the USDA download and the value tables for cross-checking (`data/tables/*-table.md`).
 

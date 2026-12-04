@@ -89,6 +89,7 @@ export default {
   'mealDish.note': 'Products as they went in. How much you ate goes in the dish row: calories follow the share.',
 
   // Day summary
+  'summary.fiber': '+{value} g fiber',
   'summary.left': '{value} kcal left',
   'summary.over': '{value} kcal over',
   'summary.noTargets': 'No targets set',

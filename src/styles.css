@@ -584,9 +584,6 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   background: var(--bar-color);
   transition: width .5s var(--ease), background-color .3s;
 }
-.bar i { display: flex; justify-content: flex-end; }
-/* The end of the fill: a lighter shade of the same color after a thin gap (fiber in the carbs bar) */
-.bar b { flex: none; height: 100%; box-sizing: border-box; border-left: 1.5px solid var(--card); background: color-mix(in srgb, var(--bar-color) 40%, var(--card)); transition: width .5s var(--ease); }
 .bar { --bar-color: var(--ok-fill); }
 .bar.is-bad { --bar-color: var(--bad); }
 /* On the way to a "not less than" target: red → orange → green, see progressStyle */
@@ -615,6 +612,7 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   gap: 6px;
 }
 .macro__name { color: var(--label-2); font-weight: 500; }
+.macro__fiber { font-size: 12px; line-height: 16px; color: var(--label-2); font-variant-numeric: tabular-nums; }
 .macro__val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .macro__val small { color: var(--label-2); font-weight: 400; }
 .summary__foot {

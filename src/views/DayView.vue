@@ -206,7 +206,7 @@ const macroRow = (totals, key, unitLabel) => {
   const target = targets.value[key];
   const status = targetStatus(key, totals[key], target);
   const progress = targetProgress(key, totals[key], target);
-  return { key, value: totals[key], part: key === NUTRIENT.CARBS ? totals[FIBER] : 0, target, status, progress, cls: progressClass(status, progress), style: progressStyle(progress), label: t(unitLabel) };
+  return { key, value: totals[key], fiber: key === NUTRIENT.CARBS ? totals[FIBER] : 0, target, status, progress, cls: progressClass(status, progress), style: progressStyle(progress), label: t(unitLabel) };
 };
 const summaryMacros = computed(() => MACROS.map(([key]) => macroRow(sum.value, key, MACRO_NAMES[key])));
 const barMacros = computed(() => MACROS.map(([key, label]) => macroRow(real.value, key, label)));
@@ -757,7 +757,9 @@ async function addItems(meal, items) {
             <span class="macro__name">{{ m.label }}</span>
             <span :class="['macro__val', m.cls]" :style="m.style">{{ fmt0.format(m.value) }}<small>{{ m.target ? ` / ${fmt0.format(m.target)} ${t('unit.g')}` : ` ${t('unit.g')}` }}</small></span>
           </div>
-          <ProgressBar :value="m.value" :target="m.target" :status="m.status" :progress="m.progress" :part="m.part" />
+          <ProgressBar :value="m.value" :target="m.target" :status="m.status" :progress="m.progress" />
+          <!-- Carbs are digestible ones; fiber is apart from them -->
+          <span v-if="Math.round(m.fiber)" class="macro__fiber">{{ t('summary.fiber', { value: fmt0.format(m.fiber) }) }}</span>
         </div>
       </div>
       <div v-if="carry.minus" class="carry carry--minus">
