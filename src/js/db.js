@@ -6,7 +6,7 @@
  *   starterDishes/{id}       — dishes copied to a new account
  *   users/{uid}/products     — the user's own products
  *   users/{uid}/days         — { date: 'YYYY-MM-DD', targets: { kcal, protein, fat, carbs }, weight?,
- *                                meals: [{ items: [{ productId, grams, unit: 'g' | 'pcs' }] }], createdAt, updatedAt }
+ *                                meals: [{ items: [{ productId, grams, unit, whole? } | { name, items, cooked?, eaten? }] }], createdAt, updatedAt }
  *                              weight — morning weight that day, kg (the result of the previous day)
  *   users/{uid}/dishes       — { name, icon?, items: [{ productId, grams, unit }], createdAt, updatedAt }
  *   users/{uid}/meta/{key}   — { value }; 'account' — { createdAt } once the account is set up

@@ -5,6 +5,7 @@
 import { computed, shallowRef } from 'vue';
 import { db, revision } from './db.js';
 import { COLLECTION, NAME_COLLATION } from './constants.js';
+import { productItems } from './items.js';
 
 const byName = (a, b) => (a.name || '').localeCompare(b.name || '', NAME_COLLATION);
 
@@ -37,7 +38,7 @@ export const days = computed(() => {
 export const usage = computed(() => {
   const stats = new Map();
   for (const day of days.value) {
-    for (const item of day.meals.flatMap((m) => m.items)) {
+    for (const item of productItems(day.meals.flatMap((m) => m.items))) {
       const s = stats.get(item.productId) ?? { count: 0, lastUsed: 0 };
       s.count += 1;
       s.lastUsed = Math.max(s.lastUsed, day.updatedAt ?? 0);

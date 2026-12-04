@@ -697,6 +697,36 @@ button.row:active, .row--tap:active { background: var(--row-active); }
 .item__toggles { display: flex; flex-wrap: wrap; gap: 6px 8px; overflow: visible; }
 .nowrap { white-space: nowrap; }
 
+/* Picking products for a dish: a check circle before the icon */
+.item--selecting { grid-template-columns: 24px 40px 1fr; cursor: pointer; }
+.check {
+  grid-row: span 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--label-3);
+  color: #fff;
+}
+.check.is-on { background: var(--tint-fill); box-shadow: none; }
+.check .icon { stroke-width: 2.6; }
+.meal-select { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 10px; }
+.meal-select .btn { margin: 0; }
+.meal-select .btn:disabled { opacity: .4; }
+
+/* Cooked dish in a meal: head row and, when open, its weights and products */
+.item--dish { cursor: pointer; }
+.item__chevron { flex: none; color: var(--label-3); transition: transform .2s var(--ease); }
+.item__chevron.is-open { transform: rotate(180deg); }
+.dish-body { background: var(--fill); padding: 0 0 12px 28px; }
+.dish-body__fields, .dish-body__items { list-style: none; margin: 0; padding: 0; background: var(--card); }
+.dish-body__fields { margin-bottom: 8px; }
+.dish-body__fields > li + li, .dish-body__items > li + li { border-top: var(--hair) solid var(--sep); }
+.dish-body__note { margin: 8px 16px 0 0; font-size: 13px; line-height: 18px; color: var(--label-2); }
+.dish-body__ungroup { margin-top: 8px; padding: 4px 0; font-size: 15px; }
+
 /* Stepper "− 150 g +" */
 .stepper {
   display: flex;

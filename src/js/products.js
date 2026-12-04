@@ -7,6 +7,7 @@ import { num } from './dom.js';
 import { t, categoryLabel } from './i18n.js';
 import { CATEGORIES, productCategory, classify, brandPrefixLength } from './icons.js';
 import { search } from './search.js';
+import { isDish, productItems } from './items.js';
 import { CHIP_ALL, COLLECTION, MACRO_KEYS, NUTRIENT_KEYS } from './constants.js';
 
 /**
@@ -151,7 +152,7 @@ export function readProduct(values, chosenIcon) {
 export function deleteProduct(product) {
   const days = db.all(COLLECTION.DAYS);
   const dishes = db.all(COLLECTION.DISHES);
-  const has = (items) => items.some((i) => i.productId === product.id);
+  const has = (items) => productItems(items).some((i) => i.productId === product.id);
   const usedDays = days.filter((day) => day.meals.some((m) => has(m.items)));
   const usedDishes = dishes.filter((dish) => has(dish.items));
 
@@ -166,7 +167,10 @@ export function deleteProduct(product) {
     return false;
   }
 
-  const keep = (items) => items.filter((i) => i.productId !== product.id);
+  // Cooked dishes in days lose the product too, and go away when it was their only one
+  const keep = (items) => items
+    .map((i) => (isDish(i) ? { ...i, items: keep(i.items) } : i))
+    .filter((i) => (isDish(i) ? i.items.length : i.productId !== product.id));
   const now = Date.now();
   db.batch([
     { delete: COLLECTION.PRODUCTS, id: product.id },

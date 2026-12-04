@@ -8,7 +8,7 @@ import { itemPortion, sumNutrition, targetStatus, targetProgress } from './calc.
 import { fmt0, fmt1 } from './dom.js';
 import { t, macrosLine } from './i18n.js';
 import { productIcon, renderIcon, mlDensity } from './icons.js';
-import { pieceGramsOf } from './items.js';
+import { pieceGramsOf, isDish, eatenGrams } from './items.js';
 import { wholeNote } from './refuse.js';
 import { fullName } from './variants.js';
 import { MACRO_KEYS, NUTRIENT, STATUS, UNIT } from './constants.js';
@@ -22,6 +22,7 @@ const PAD = 56;
 const CARD_X = PAD;
 const CARD_W = W - PAD * 2;
 const ROW_H = 118;
+const NEST = 44; // indent of a cooked dish's products under the dish
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif';
 const EMOJI_FONT = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
 
@@ -112,7 +113,7 @@ const statusColor = (status) => (status === STATUS.OK ? C.ok : status === STATUS
  */
 export function renderDayImage({ day, productsById, date, kcalTarget }) {
   const meals = day.meals
-    .map((meal, index) => ({ index, items: meal.items.filter((i) => i.grams > 0) }))
+    .map((meal, index) => ({ index, items: meal.items.filter((i) => isDish(i) || i.grams > 0) }))
     .filter((m) => m.items.length);
 
   const HEADER_H = 200;
@@ -123,17 +124,38 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
 
   // Lay out rows up front: long names wrap and the row gets taller
   const measure = document.createElement('canvas').getContext('2d');
-  for (const meal of meals) {
-    meal.rows = meal.items.map((item) => {
-      const product = productsById.get(item.productId);
-      const amount = amountText(item, product);
-      measure.font = font(44, 700);
-      const aw = measure.measureText(amount).width;
-      measure.font = font(38, 500);
-      const textW = CARD_W - 128 - 36 - aw - 24;
-      const lines = wrap2(measure, product ? fullName(product, t) : t('product.deleted'), textW);
-      return { item, product, amount, aw, textW, lines, h: ROW_H + (lines.length - 1) * LINE2_H };
+  // A row: icon, name, quantity and its nutrition line (none for a cooked dish's products — the dish has it)
+  const layout = ({ icon, name, amount, nutrition, nested = false }) => {
+    measure.font = font(44, 700);
+    const aw = measure.measureText(amount).width;
+    measure.font = font(38, 500);
+    const x = 128 + (nested ? NEST : 0);
+    const textW = CARD_W - x - 36 - aw - 24;
+    const lines = wrap2(measure, name, textW);
+    return { icon, amount, nutrition, nested, x, aw, textW, lines, h: ROW_H + (lines.length - 1) * LINE2_H };
+  };
+  const productRow = (item, nested) => {
+    const product = productsById.get(item.productId);
+    return layout({
+      icon: productIcon(product ?? { name: '' }),
+      name: product ? fullName(product, t) : t('product.deleted'),
+      amount: amountText(item, product),
+      nutrition: product && !nested ? itemPortion(item, product) : null,
+      nested,
     });
+  };
+  for (const meal of meals) {
+    meal.rows = meal.items.flatMap((item) => (isDish(item)
+      ? [
+        layout({
+          icon: productIcon({ name: item.name }),
+          name: item.name.trim() || t('mealDish.untitled'),
+          amount: `${fmt0.format(eatenGrams(item))} ${t('unit.g')}`,
+          nutrition: sumNutrition([item], productsById),
+        }),
+        ...item.items.map((i) => productRow(i, true)),
+      ]
+      : [productRow(item, false)]));
     meal.h = meal.rows.reduce((sum, r) => sum + r.h, 0);
   }
   const mealsH = meals.reduce((sum, m) => sum + MEAL_HEAD_H + m.h + 40, 0);
@@ -228,19 +250,19 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
 
     let ry = y;
     meal.rows.forEach((row, i) => {
-      const { item, product, amount, aw, textW, lines, h } = row;
+      const { icon, amount, nutrition, x, aw, textW, lines, h } = row;
       const extra = h - ROW_H; // offset for the second line of the name
       if (i) {
         ctx.fillStyle = C.sep;
-        ctx.fillRect(CARD_X + 128, ry, CARD_W - 128, 2);
+        ctx.fillRect(CARD_X + x, ry, CARD_W - x, 2);
       }
       // icon
-      roundRect(ctx, CARD_X + 32, ry + 23 + extra / 2, 72, 72, 18);
+      roundRect(ctx, CARD_X + x - 96, ry + 23 + extra / 2, 72, 72, 18);
       ctx.fillStyle = C.tileBg;
       ctx.fill();
       ctx.font = `44px ${EMOJI_FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText(renderIcon(productIcon(product ?? { name: '' })), CARD_X + 68, ry + 75 + extra / 2);
+      ctx.fillText(renderIcon(icon), CARD_X + x - 60, ry + 75 + extra / 2);
       ctx.textAlign = 'left';
 
       // quantity — large, on the right
@@ -249,15 +271,14 @@ export function renderDayImage({ day, productsById, date, kcalTarget }) {
       ctx.fillText(amount, CARD_X + CARD_W - 36 - aw, ry + 74 + extra / 2);
 
       // name (1–2 lines) and calories
-      const textX = CARD_X + 128;
+      const textX = CARD_X + x;
       ctx.fillStyle = C.text;
       ctx.font = font(38, 500);
       lines.forEach((line, li) => ctx.fillText(line, textX, ry + 56 + li * LINE2_H));
-      if (product) {
+      if (nutrition) {
         ctx.fillStyle = C.muted;
         ctx.font = font(28, 400);
-        const p = itemPortion(item, product);
-        ctx.fillText(fit(ctx, `${fmt0.format(p.kcal)} ${t('unit.kcal')} · ${macrosLine(p)}`, textW), textX, ry + 94 + extra);
+        ctx.fillText(fit(ctx, `${fmt0.format(nutrition.kcal)} ${t('unit.kcal')} · ${macrosLine(nutrition)}`, textW), textX, ry + 94 + extra);
       }
       ry += h;
     });

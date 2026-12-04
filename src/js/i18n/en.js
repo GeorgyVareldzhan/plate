@@ -57,6 +57,18 @@ export default {
   'meal.moveUp': 'Move meal up',
   'meal.moveDown': 'Move meal down',
   'meal.addProduct': 'Add product',
+  'meal.select': 'Select products for a dish',
+  'meal.makeDish': 'Make a dish',
+  'mealDish.untitled': 'Dish',
+  'mealDish.name': 'Dish name',
+  'mealDish.cooked': 'Whole cooked dish',
+  'mealDish.eaten': 'Eaten',
+  'mealDish.all': 'all',
+  'mealDish.whole': 'whole dish, {grams} g',
+  'mealDish.eatenOf': '{eaten} of {cooked} g',
+  'mealDish.addProduct': 'Add to the dish',
+  'mealDish.ungroup': 'Split into products',
+  'mealDish.note': 'Products as they went in. Weigh the whole cooked dish and your portion: calories follow the share.',
 
   // Day summary
   'summary.left': '{value} kcal left',

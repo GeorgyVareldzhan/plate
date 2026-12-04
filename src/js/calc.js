@@ -3,6 +3,7 @@
  */
 import { NUTRIENT, STATUS } from './constants.js';
 import { edibleGrams } from './refuse.js';
+import { isDish, dishShare } from './items.js';
 
 // Allowed deviation from the target for highlighting
 export const TOLERANCE = 0.03;
@@ -56,16 +57,22 @@ export function portion(product, grams) {
 export const itemPortion = (item, product) => portion(product, edibleGrams(item, product));
 
 /**
- * Sum over items; productsById — Map id → product
+ * Sum over items; productsById — Map id → product. A cooked dish adds the eaten share of its products.
  */
 export function sumNutrition(items, productsById) {
   const total = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   for (const item of items) {
-    const product = productsById.get(item.productId);
-    if (!product) {
+    let p = null;
+    if (isDish(item)) {
+      const share = dishShare(item);
+      p = Object.fromEntries(Object.entries(sumNutrition(item.items, productsById)).map(([k, v]) => [k, v * share]));
+    } else {
+      const product = productsById.get(item.productId);
+      p = product ? itemPortion(item, product) : null;
+    }
+    if (!p) {
       continue;
     }
-    const p = itemPortion(item, product);
     for (const key of Object.keys(total)) {
       total[key] += p[key];
     }

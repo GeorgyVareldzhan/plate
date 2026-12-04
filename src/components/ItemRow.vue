@@ -3,9 +3,9 @@
  * Product row with quantity: icon, name, portion calories, macros, stepper "− 150 g +"
  * and "g | pcs" / "ml | g" toggle, and a "raw | boiled | stewed | baked | grill" toggle for products with cooking variants. The same row is used in meals and in dish ingredients.
  * item — { productId, grams, unit }, a reactive object of the parent, changed in place; emits change after any change of
- * quantity or unit, delete — "Delete" swipe.
+ * quantity or unit, delete — "Delete" swipe, toggle — a tap while picking products for a dish.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { itemPortion } from '../js/calc.js';
 import { fmt0, fmt1, num } from '../js/dom.js';
 import { t } from '../js/i18n.js';
@@ -24,8 +24,10 @@ const props = defineProps({
   product: { type: Object, default: null },
   highlight: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false }, // a friend's day: quantity as text, no controls
+  selecting: { type: Boolean, default: false }, // picking products for a dish: a check circle, a tap toggles it
+  selected: { type: Boolean, default: false },
 });
-const emit = defineEmits(['change', 'delete']);
+const emit = defineEmits(['change', 'delete', 'toggle']);
 
 const pieceGrams = computed(() => pieceGramsOf(props.product));
 const density = computed(() => mlDensity(props.product));
@@ -161,6 +163,13 @@ onMounted(() => {
     showAmount();
   }
 });
+// The stepper comes back after picking products for a dish: fill it again
+watch(() => props.selecting, async (selecting) => {
+  await nextTick();
+  if (!selecting && input.value) {
+    showAmount();
+  }
+});
 
 /**
  * Set the quantity in the current unit
@@ -194,7 +203,16 @@ function onFocus() {
 </script>
 
 <template>
-  <SwipeRow class="item" :highlight="highlight" :locked="readonly" @delete="emit('delete')">
+  <SwipeRow
+    :class="['item', { 'item--selecting': selecting }]"
+    :highlight="highlight"
+    :locked="readonly || selecting"
+    :role="selecting ? 'checkbox' : null"
+    :aria-checked="selecting ? String(selected) : null"
+    @delete="emit('delete')"
+    @click="selecting && emit('toggle')"
+  >
+    <span v-if="selecting" :class="['check', { 'is-on': selected }]"><AppIcon v-if="selected" name="check" :size="16" /></span>
     <IconTile :product="product ?? { name: '' }" />
     <div class="item__head">
       <span class="item__title">{{ title }}</span>
@@ -208,7 +226,7 @@ function onFocus() {
         </template>
         <template v-else>{{ t('product.deleted') }}</template>
       </span>
-      <div v-if="!readonly" class="item__controls">
+      <div v-if="!readonly && !selecting" class="item__controls">
         <div class="stepper">
           <button type="button" :aria-label="t('item.decrease')" @click="step(-1)"><AppIcon name="minus" :size="18" /></button>
           <input
@@ -233,7 +251,7 @@ function onFocus() {
       </div>
     </div>
     <!-- Skin and bone: side by side when they fit, the second wraps on a narrow screen -->
-    <div v-if="skins.length || wholeOptions.length" class="item__variants item__toggles">
+    <div v-if="!selecting && (skins.length || wholeOptions.length)" class="item__variants item__toggles">
       <div v-if="skins.length" class="units" role="group" :aria-label="t('item.skin')">
         <button
           v-for="o in skins"
@@ -257,7 +275,7 @@ function onFocus() {
         </button>
       </div>
     </div>
-    <div v-if="variants.length" class="units item__variants" role="group" :aria-label="t('item.variants')">
+    <div v-if="!selecting && variants.length" class="units item__variants" role="group" :aria-label="t('item.variants')">
       <button
         v-for="v in variants"
         :key="v.state"

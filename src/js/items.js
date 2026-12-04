@@ -1,6 +1,10 @@
 /**
  * Meal and dish items: { productId, grams, unit: 'g' | 'pcs' | 'ml' } — creation, quantities, list keys.
- * grams is always the weight; pcs and ml are the unit the quantity is shown and typed in
+ * grams is always the weight; pcs and ml are the unit the quantity is shown and typed in.
+ *
+ * A meal can also hold a cooked dish made of its products: { name, items, cooked?, eaten? } — items are the
+ * products as they went into the pan (raw), cooked — the weight of the whole cooked dish (default: the sum of
+ * the items), eaten — how much of it was eaten (default: all of it). Its nutrition is the items' times eaten / cooked.
  */
 import { toRaw } from 'vue';
 import { toInput } from './dom.js';
@@ -71,6 +75,47 @@ export function steppedAmount(item, product, direction) {
     : (Math.ceil(units - 1e-9) - 1) * size;
   return Math.max(0, round(next, 2));
 }
+
+/**
+ * The item is a cooked dish, not a product
+ */
+export const isDish = (item) => Array.isArray(item.items);
+
+/**
+ * Weight of a dish's products as they went in
+ */
+export const rawGrams = (dish) => dish.items.reduce((total, i) => total + i.grams, 0);
+
+/**
+ * Weight of the whole cooked dish: as weighed, or the products' weight
+ */
+export const cookedGrams = (dish) => dish.cooked ?? rawGrams(dish);
+
+/**
+ * Eaten weight of a dish: as entered, or all of it
+ */
+export const eatenGrams = (dish) => dish.eaten ?? cookedGrams(dish);
+
+/**
+ * Share of the dish eaten: 1 — all of it
+ */
+export function dishShare(dish) {
+  if (dish.eaten == null) {
+    return 1;
+  }
+  const cooked = cookedGrams(dish);
+  return cooked > 0 ? dish.eaten / cooked : 0;
+}
+
+/**
+ * Product items of a list with the products of its dishes (for usage counts and product checks)
+ */
+export const productItems = (items) => items.flatMap((i) => (isDish(i) ? i.items : [i]));
+
+/**
+ * Deep copy of meal items (dishes hold their own item lists)
+ */
+export const copyItems = (items) => items.map((i) => (isDish(i) ? { ...i, items: copyItems(i.items) } : { ...i }));
 
 // Items and meals have no ids of their own: v-for keys are handed out per object
 const keys = new WeakMap();

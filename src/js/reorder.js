@@ -82,7 +82,7 @@ function flip(elements, mutate) {
 
 /**
  * Makes `row` (an <li> in one of `lists()`) draggable by a long press.
- * Sortable rows are list children with the `.swipe` class; other children (the "Add" row) stay last.
+ * Sortable rows are list children with the `.swipe` class; other children stay in place (the "Add" row last).
  * onDrop({ fromList, fromIndex, toList, toIndex }) — list indexes in `lists()`, row indexes among
  * sortable rows; called only when the place changed. It should update the data: the row itself is
  * left in its old place in the DOM, and Vue moves it when it re-renders the lists.
@@ -135,7 +135,7 @@ function startDrag(row, down, lists, onDrop) {
     const next = rows.find((r) => {
       const b = r.getBoundingClientRect();
       return y < b.top + b.height / 2;
-    }) ?? [...target.children].find((c) => !c.classList.contains('swipe') && c !== placeholder) ?? null;
+    }) ?? [...target.children].filter((c) => !c.classList.contains('swipe') && c !== placeholder).at(-1) ?? null;
     if (placeholder.parentElement === target && placeholder.nextElementSibling === next) {
       return;
     }

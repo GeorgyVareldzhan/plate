@@ -12,7 +12,7 @@ import { fmt0, fmt1, num, toInput, debounce, signed } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import { todayIso, dateTitle, fullDate, shortDate } from '../js/dates.js';
 import { actionSheet, progressClass, progressStyle, reducedMotion } from '../js/ui.js';
-import { newItem, keyOf } from '../js/items.js';
+import { newItem, keyOf, isDish, dishShare, copyItems, round } from '../js/items.js';
 import { days, dishes, productsById, remoteTick, registerFlush } from '../js/store.js';
 import { goBack, daysOf } from '../js/router.js';
 import {
@@ -24,6 +24,8 @@ import { openPicker } from '../js/sheets.js';
 import AppIcon from '../components/AppIcon.vue';
 import AddRow from '../components/AddRow.vue';
 import ItemRow from '../components/ItemRow.vue';
+import MealDishRow from '../components/MealDishRow.vue';
+import MealDishBody from '../components/MealDishBody.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import ProgressRing from '../components/ProgressRing.vue';
 import { COLLECTION, NUTRIENT, ROUTE } from '../js/constants.js';
@@ -57,6 +59,9 @@ const day = ref(null); // working copy of the open day, saved with a delay
 const movingMeal = ref(null); // index of the meal shown with up / down arrows
 const weightText = ref('');
 const updated = ref(new Set()); // keys of items just added or given more grams — highlighted
+const selecting = ref(null); // the meal whose products are being picked for a dish
+const selected = ref(new Set()); // keys of the picked products
+const openDishes = ref(new Set()); // keys of cooked dishes shown open
 
 const mealsEl = ref(null);
 const summaryEl = ref(null);
@@ -80,6 +85,7 @@ function load() {
   }
   day.value = d;
   movingMeal.value = null;
+  selecting.value = null;
   weightText.value = d.weight != null ? toInput(d.weight) : '';
 }
 
@@ -350,7 +356,7 @@ async function copyDay() {
   const id = db.put(COLLECTION.DAYS, {
     date: todayIso(),
     targets: { ...day.value.targets },
-    meals: day.value.meals.map((m) => ({ items: m.items.map((i) => ({ ...i })) })),
+    meals: day.value.meals.map((m) => ({ items: copyItems(m.items) })),
     createdAt: now,
     updatedAt: now,
   });
@@ -426,6 +432,100 @@ function removeMeal(index) {
 function removeItem(meal, index) {
   meal.items.splice(index, 1);
   changed();
+}
+
+/* ---------- Cooked dishes: products of a meal put together ---------- */
+
+const hasProducts = (meal) => meal.items.some((i) => !isDish(i));
+
+function startSelecting(meal) {
+  selecting.value = meal;
+  selected.value = new Set();
+}
+
+function toggleSelected(item) {
+  const next = new Set(selected.value);
+  const key = keyOf(item);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  selected.value = next;
+}
+
+/**
+ * The picked products become one dish in place of the first of them; it opens to give it a name and weights
+ */
+async function makeDish(meal) {
+  const items = meal.items.filter((i) => !isDish(i) && selected.value.has(keyOf(i)));
+  selecting.value = null;
+  if (!items.length) {
+    return;
+  }
+  const at = meal.items.indexOf(items[0]);
+  meal.items = meal.items.filter((i) => !items.includes(i));
+  meal.items.splice(at, 0, { name: '', items });
+  const dish = meal.items[at];
+  openDishes.value = new Set(openDishes.value).add(keyOf(dish));
+  changed();
+  await nextTick();
+  mealsEl.value.children[day.value.meals.indexOf(meal)]?.querySelectorAll('.dish-body__name')[openIndex(meal, dish)]?.focus();
+}
+
+/**
+ * Index of an open dish among the open dishes of its meal (to find its body in the DOM)
+ */
+const openIndex = (meal, dish) => meal.items.filter((i) => isDish(i) && openDishes.value.has(keyOf(i))).indexOf(dish);
+
+function toggleDish(dish) {
+  const next = new Set(openDishes.value);
+  const key = keyOf(dish);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  openDishes.value = next;
+}
+
+/**
+ * After a change inside a dish: a dish left without products goes away
+ */
+function dishChanged(meal, dish) {
+  if (!dish.items.length) {
+    meal.items.splice(meal.items.indexOf(dish), 1);
+  }
+  changed();
+}
+
+/**
+ * Back to separate products: each gets the eaten share of its weight
+ */
+function ungroupDish(meal, dish) {
+  const share = dishShare(dish);
+  const items = dish.items.map((i) => ({ ...i, grams: round(i.grams * share, 1) }));
+  meal.items.splice(meal.items.indexOf(dish), 1, ...items);
+  changed();
+}
+
+async function pickForDish(dish) {
+  await saveSoon.flush();
+  const add = async (items) => {
+    dish.items.push(...items);
+    changed();
+    updated.value = new Set();
+    await nextTick();
+    requestAnimationFrame(() => {
+      updated.value = new Set(dish.items.slice(-items.length).map(keyOf));
+    });
+  };
+  openPicker({
+    title: dish.name.trim() || t('mealDish.untitled'),
+    dishes: dishes.value,
+    onProduct: (product) => add([newItem(product)]),
+    onDish: (template) => add(template.items.filter((i) => productsById.value.has(i.productId)).map((i) => ({ ...i }))),
+  });
 }
 
 /**
@@ -539,7 +639,7 @@ async function addItems(meal, items, { merge = false } = {}) {
   updated.value = new Set();
   await nextTick();
   const mealIndex = day.value.meals.indexOf(meal);
-  const rows = mealsEl.value.children[mealIndex]?.querySelectorAll('.swipe');
+  const rows = mealsEl.value.children[mealIndex]?.querySelectorAll('.meal > .group > .swipe');
   const last = Math.max(...touched.map((item) => meal.items.indexOf(item)));
   rows?.[last]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   requestAnimationFrame(() => {
@@ -628,24 +728,59 @@ async function addItems(meal, items, { merge = false } = {}) {
               <AppIcon name="arrowDown" :size="20" />
             </button>
           </template>
-          <button v-else-if="!readonly" type="button" class="section-head__btn" :aria-label="t('meal.delete', { n: index + 1 })" @click="removeMeal(index)">
-            <AppIcon name="trash" :size="18" />
-          </button>
+          <template v-else-if="!readonly && selecting !== meal">
+            <button v-if="hasProducts(meal)" type="button" class="section-head__btn" :aria-label="t('meal.select')" @click="startSelecting(meal)">
+              <AppIcon name="select" :size="20" />
+            </button>
+            <button type="button" class="section-head__btn" :aria-label="t('meal.delete', { n: index + 1 })" @click="removeMeal(index)">
+              <AppIcon name="trash" :size="18" />
+            </button>
+          </template>
         </div>
         <ul class="group group--icons">
-          <ItemRow
-            v-for="(item, i) in meal.items"
-            :key="keyOf(item)"
-            v-sortable="!readonly"
-            :item="item"
-            :product="byId.get(item.productId)"
-            :readonly="readonly"
-            :highlight="updated.has(keyOf(item))"
-            @change="changed"
-            @delete="removeItem(meal, i)"
-          />
-          <AddRow v-if="!readonly" :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
+          <template v-for="(item, i) in meal.items" :key="keyOf(item)">
+            <template v-if="isDish(item)">
+              <MealDishRow
+                v-sortable="!readonly"
+                :dish="item"
+                :by-id="byId"
+                :open="openDishes.has(keyOf(item))"
+                :readonly="readonly"
+                :highlight="updated.has(keyOf(item))"
+                @toggle="toggleDish(item)"
+                @delete="removeItem(meal, i)"
+              />
+              <MealDishBody
+                v-if="openDishes.has(keyOf(item))"
+                :dish="item"
+                :by-id="byId"
+                :readonly="readonly"
+                :updated="updated"
+                @change="dishChanged(meal, item)"
+                @add="pickForDish(item)"
+                @ungroup="ungroupDish(meal, item)"
+              />
+            </template>
+            <ItemRow
+              v-else
+              v-sortable="!readonly"
+              :item="item"
+              :product="byId.get(item.productId)"
+              :readonly="readonly"
+              :selecting="selecting === meal"
+              :selected="selected.has(keyOf(item))"
+              :highlight="updated.has(keyOf(item))"
+              @change="changed"
+              @delete="removeItem(meal, i)"
+              @toggle="toggleSelected(item)"
+            />
+          </template>
+          <AddRow v-if="!readonly && selecting !== meal" :label="t('meal.addProduct')" @add="pickFor(meal, index)" />
         </ul>
+        <div v-if="selecting === meal" class="meal-select">
+          <button type="button" class="btn btn--tinted" @click="selecting = null">{{ t('action.cancel') }}</button>
+          <button type="button" class="btn btn--filled" :disabled="!selected.size" @click="makeDish(meal)">{{ t('meal.makeDish') }}</button>
+        </div>
       </section>
     </div>
 
