@@ -14,6 +14,7 @@ import { mlDensity } from './icons.js';
 import { refuseOf, isWhole } from './refuse.js';
 
 export const MAX_GRAMS = 5000;
+export const MAX_MEALS = 10;
 export const DEFAULT_GRAMS = 100;
 // Step for the "−" / "+" buttons
 export const STEP_GRAMS = 10;

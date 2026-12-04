@@ -12,6 +12,7 @@ import ActionSheet from './components/ActionSheet.vue';
 import AccountSheet from './components/AccountSheet.vue';
 import PickerSheet from './components/PickerSheet.vue';
 import ProductSheet from './components/ProductSheet.vue';
+import PlaceSheet from './components/PlaceSheet.vue';
 import { ROUTE } from './js/constants.js';
 
 const route = useRoute();
@@ -52,5 +53,6 @@ onMounted(() => {
     <AccountSheet />
     <PickerSheet />
     <ProductSheet />
+    <PlaceSheet />
   </template>
 </template>

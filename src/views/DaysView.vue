@@ -24,7 +24,8 @@ import {
   friends, friendsLoaded, friendRevision, friendDays, friendProductsById, displayName, incomingDishes, dropDishShare,
 } from '../js/friends.js';
 import { copyItems } from '../js/items.js';
-import { saveDish } from '../js/dishes.js';
+import { saveDish, placeDish } from '../js/dishes.js';
+import { openPlace } from '../js/sheets.js';
 import IconTile from '../components/IconTile.vue';
 import TabHeader from '../components/TabHeader.vue';
 import ProgressRing from '../components/ProgressRing.vue';
@@ -195,12 +196,6 @@ function createDay() {
 
 /* ---------- Dishes sent by friends ---------- */
 
-const MAX_MEALS = 10;
-const acceptDialog = ref(null);
-const accepting = ref(null); // the dish share being accepted
-const acceptDate = ref('');
-const acceptSave = ref(false);
-
 /**
  * Who sent a dish: the friend's current name or email, or the name stored with it while the profile is loading
  */
@@ -208,49 +203,30 @@ function senderName(share) {
   const friend = friends.value.find((f) => f.uid === share.from);
   return friend?.name?.trim() || friend?.email || share.fromName || displayName(friend);
 }
-/**
- * Products of a sent dish this account has (the sender's own products are not shared yet)
- */
-const knownItems = (share) => (share.dish.items ?? []).filter((i) => productsById.value.has(i.productId));
-const missingCount = computed(() => (accepting.value ? (accepting.value.dish.items ?? []).length - knownItems(accepting.value).length : 0));
-
-function openAccept(share) {
-  accepting.value = share;
-  acceptDate.value = todayIso();
-  acceptSave.value = false;
-  acceptDialog.value.showModal();
-}
 
 /**
- * Add the sent dish as the last meal of the chosen day (made if there is none; an empty last meal is used),
- * optionally save it to the dishes list, then open that day
+ * Accept a sent dish: the place sheet picks the day and meal (and "Save to Dishes"); the sender's own products
+ * are left out (not shared yet). It keeps its name and products — only the eaten weight is the user's.
  */
-function acceptDish() {
-  const share = accepting.value;
-  const date = acceptDate.value || todayIso();
-  const now = Date.now();
+async function acceptDish(share) {
+  const items = (share.dish.items ?? []).filter((i) => productsById.value.has(i.productId));
+  const missing = (share.dish.items ?? []).length - items.length;
   const name = share.dish.name?.trim() || t('mealDish.untitled');
-  // A sent dish keeps its name and products: only the eaten weight is the user's
-  const dish = { name, items: copyItems(knownItems(share)), sharedBy: share.from };
-  const all = db.all(COLLECTION.DAYS).sort(byDateDesc);
-  const day = all.find((d) => d.date === date) ?? {
-    date,
-    targets: { ...EMPTY_TARGETS, ...all[0]?.targets },
-    meals: [],
-    createdAt: now,
-  };
-  const last = day.meals.at(-1);
-  if (last && (!last.items.length || day.meals.length >= MAX_MEALS)) {
-    last.items.push(dish);
-  } else {
-    day.meals.push({ items: [dish] });
+  const place = await openPlace({
+    title: name,
+    date: todayIso(),
+    save: true,
+    note: [t('dishShare.note'), missing ? t('dishShare.missing', { count: missing }) : ''].filter(Boolean).join(' '),
+  });
+  if (!place) {
+    return;
   }
-  const id = db.put(COLLECTION.DAYS, { ...day, updatedAt: now });
-  if (acceptSave.value) {
+  const dish = { name, items: copyItems(items), sharedBy: share.from };
+  const id = placeDish(place, dish);
+  if (place.save) {
     saveDish(name, dish.items);
   }
   dropDishShare(share.id);
-  acceptDialog.value.close();
   router.push({ name: ROUTE.DAY, params: { id } });
 }
 
@@ -287,7 +263,7 @@ function deleteDay(day) {
             <span class="row__sub">{{ t('dishShare.from', { name: senderName(share) }) }}</span>
           </span>
           <button type="button" class="link" @click="declineDish(share)">{{ t('friends.decline') }}</button>
-          <button type="button" class="link link--bold" @click="openAccept(share)">{{ t('friends.accept') }}</button>
+          <button type="button" class="link link--bold" @click="acceptDish(share)">{{ t('friends.accept') }}</button>
         </li>
       </ul>
     </template>
@@ -352,30 +328,5 @@ function deleteDay(day) {
         <button id="days-empty-add" type="button" class="btn btn--filled" @click="createDay">{{ t('days.welcome.button') }}</button>
       </template>
     </div>
-
-    <!-- Accepting a sent dish: which day it goes to, and whether to keep it in the dishes list -->
-    <dialog id="accept-dish-dialog" ref="acceptDialog" autofocus tabindex="-1" class="sheet">
-      <form v-if="accepting" novalidate @submit.prevent="acceptDish">
-        <div class="sheet__head">
-          <button type="button" class="link" @click="acceptDialog.close()">{{ t('action.cancel') }}</button>
-          <strong>{{ accepting.dish.name || t('mealDish.untitled') }}</strong>
-          <button type="submit" class="link link--bold">{{ t('dishShare.add') }}</button>
-        </div>
-        <div class="sheet__body">
-          <ul class="group group--form">
-            <li class="form-row">
-              <label class="form-row__label" for="accept-dish-date">{{ t('dishShare.day') }}</label>
-              <input id="accept-dish-date" v-model="acceptDate" type="date" class="form-row__date">
-            </li>
-            <li class="form-row">
-              <label class="form-row__label" for="accept-dish-save">{{ t('mealDish.save') }}</label>
-              <input id="accept-dish-save" v-model="acceptSave" type="checkbox" class="switch">
-            </li>
-          </ul>
-          <p class="footnote">{{ t('dishShare.note') }}</p>
-          <p v-if="missingCount" class="footnote">{{ t('dishShare.missing', { count: missingCount }) }}</p>
-        </div>
-      </form>
-    </dialog>
   </section>
 </template>

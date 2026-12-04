@@ -9,6 +9,7 @@ import { mlDensity } from './icons.js';
 import { pieceGramsOf, copyItems } from './items.js';
 import { wholeNote } from './refuse.js';
 import { fullName } from './variants.js';
+import { EMPTY_TARGETS } from './calc.js';
 import { COLLECTION, UNIT } from './constants.js';
 
 /**
@@ -56,4 +57,25 @@ export function saveDish(name, items) {
     db.put(COLLECTION.DISHES, { name, items: copyItems(items), createdAt: now, updatedAt: now });
   }
   return true;
+}
+
+/**
+ * Put a cooked dish into a day that is not open: place — { dayId, date, meal } from the place sheet
+ * (dayId null — a new day on that date, meal null — a new last meal). Returns the day's id.
+ */
+export function placeDish(place, dish) {
+  const now = Date.now();
+  const days = db.all(COLLECTION.DAYS).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  const day = (place.dayId && days.find((d) => d.id === place.dayId)) ?? {
+    date: place.date,
+    targets: { ...EMPTY_TARGETS, ...days[0]?.targets },
+    meals: [],
+    createdAt: now,
+  };
+  if (place.meal != null && day.meals[place.meal]) {
+    day.meals[place.meal].items.push(dish);
+  } else {
+    day.meals.push({ items: [dish] });
+  }
+  return db.put(COLLECTION.DAYS, { ...day, updatedAt: now });
 }

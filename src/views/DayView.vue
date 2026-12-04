@@ -12,7 +12,8 @@ import { fmt0, fmt1, num, toInput, debounce, signed } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import { todayIso, dateTitle, fullDate, shortDate } from '../js/dates.js';
 import { actionSheet, progressClass, progressStyle, reducedMotion } from '../js/ui.js';
-import { newItem, keyOf, isDish, dishShare, copyItems, round } from '../js/items.js';
+import { newItem, keyOf, isDish, dishShare, copyItems, round, MAX_MEALS } from '../js/items.js';
+import { placeDish } from '../js/dishes.js';
 import { days, dishes, productsById, remoteTick, registerFlush } from '../js/store.js';
 import { goBack, daysOf } from '../js/router.js';
 import {
@@ -20,7 +21,7 @@ import {
 } from '../js/friends.js';
 import { sortableRow, onLongPress } from '../js/reorder.js';
 import { renderDayImage, canvasToFile, shareFile } from '../js/share.js';
-import { openPicker } from '../js/sheets.js';
+import { openPicker, openPlace } from '../js/sheets.js';
 import AppIcon from '../components/AppIcon.vue';
 import AddRow from '../components/AddRow.vue';
 import ItemRow from '../components/ItemRow.vue';
@@ -42,7 +43,6 @@ const readonly = computed(() => Boolean(props.user));
  */
 const byId = computed(() => (props.user ? friendProductsById(props.user) : productsById.value));
 
-const MAX_MEALS = 10;
 const MEAL_HOLD_MS = 450;
 const COUNT_UP_MS = 800;
 const MIN_WEIGHT = 20;
@@ -522,6 +522,50 @@ async function addDish(meal, dish = { name: '', items: [] }) {
 }
 
 /**
+ * Another portion of a dish: the same dish into a meal and day picked in the place sheet (by default the next
+ * meal of this day); done(text) gets where it went
+ */
+async function dishAgain(meal, dish, done) {
+  await saveSoon.flush();
+  const place = await openPlace({
+    title: t('mealDish.again'),
+    date: day.value.date,
+    current: { dayId: day.value.id, meal: day.value.meals.indexOf(meal) },
+  });
+  if (!place) {
+    return;
+  }
+  const copy = { name: dish.name, items: copyItems(dish.items) };
+  for (const key of ['eaten', 'sharedBy']) {
+    if (dish[key] != null) {
+      copy[key] = dish[key];
+    }
+  }
+  if (place.dayId !== day.value.id) {
+    placeDish(place, copy);
+    const target = place.dayId ? days.value.find((d) => d.id === place.dayId) : null;
+    done(t('mealDish.againAdded', { day: dateTitle(place.date), n: place.meal != null ? place.meal + 1 : (target?.meals.length ?? 1) }));
+    return;
+  }
+  const target = place.meal != null ? day.value.meals[place.meal] : null;
+  if (target) {
+    target.items.push(copy);
+  } else {
+    day.value.meals.push({ items: [copy] });
+  }
+  const at = place.meal ?? day.value.meals.length - 1;
+  done(t('mealDish.againAdded', { day: dateTitle(day.value.date), n: at + 1 }));
+  changed();
+  const added = day.value.meals[at].items.at(-1);
+  updated.value = new Set();
+  await nextTick();
+  mealsEl.value.children[at]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  requestAnimationFrame(() => {
+    updated.value = new Set([keyOf(added)]);
+  });
+}
+
+/**
  * Back to separate products: each gets the eaten share of its weight
  */
 function ungroupDish(meal, dish) {
@@ -790,6 +834,7 @@ async function addItems(meal, items) {
                 @empty="removeDish(meal, item)"
                 @add="pickForDish(item)"
                 @ungroup="ungroupDish(meal, item)"
+                @again="(done) => dishAgain(meal, item, done)"
               />
             </template>
             <ItemRow

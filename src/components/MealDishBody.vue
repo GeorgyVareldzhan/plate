@@ -2,7 +2,8 @@
 /**
  * Open cooked dish under its head row (MealDishRow.vue): its name and its products as they went in (the eaten
  * weight is in the head row). Changes the dish in place and emits change; add — "Add to the dish",
- * ungroup — back to separate products of the meal, empty — its last product was deleted.
+ * ungroup — back to separate products of the meal, empty — its last product was deleted, again(done) — another
+ * portion of it elsewhere (done(text) reports where it went).
  * It can also be saved to the dishes list (as a recipe) and sent to a friend. A dish sent by a friend is shown,
  * not edited: only its eaten weight (in the head row) is the user's.
  */
@@ -21,7 +22,7 @@ const props = defineProps({
   readonly: { type: Boolean, default: false },
   updated: { type: Set, default: () => new Set() }, // keys of products just added — highlighted
 });
-const emit = defineEmits(['change', 'add', 'ungroup', 'empty']);
+const emit = defineEmits(['change', 'add', 'ungroup', 'empty', 'again']);
 
 const fixed = computed(() => props.readonly || Boolean(props.dish.sharedBy));
 
@@ -32,6 +33,7 @@ function setName(e) {
 
 const saved = ref(false);
 const sentTo = ref('');
+const againAt = ref('');
 
 /**
  * Save the dish to the dishes list as a recipe
@@ -82,6 +84,7 @@ function removeItem(index) {
     <template v-if="!readonly">
       <p v-if="!fixed" class="dish-body__note">{{ t('mealDish.note') }}</p>
       <div v-if="dish.items.length" class="dish-body__actions">
+        <button type="button" class="link" @click="emit('again', (text) => { againAt = text; })">{{ againAt || t('mealDish.again') }}</button>
         <button type="button" class="link" :disabled="saved" @click="saveToDishes">{{ saved ? t('mealDish.saved') : t('mealDish.save') }}</button>
         <template v-if="!fixed">
           <button v-if="friends.length" type="button" class="link" @click="share">{{ sentTo ? t('mealDish.sent', { name: sentTo }) : t('mealDish.share') }}</button>
