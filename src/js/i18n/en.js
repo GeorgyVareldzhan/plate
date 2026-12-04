@@ -84,7 +84,7 @@ export default {
   'dishShare.declineConfirm': 'Decline the dish “{name}”?',
   'dishShare.add': 'Add',
   'dishShare.day': 'Day',
-  'dishShare.note': 'The dish becomes the last meal of the chosen day. Enter how much you ate in the dish row.',
+  'dishShare.note': 'The name and products stay as sent. Enter how much you ate in the dish row.',
   'dishShare.missing': { one: '{count} product is not in your list and will be left out.', other: '{count} products are not in your list and will be left out.' },
   'mealDish.note': 'Products as they went in. How much you ate goes in the dish row: calories follow the share.',
 
