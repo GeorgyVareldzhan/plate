@@ -612,7 +612,7 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   gap: 6px;
 }
 .macro__name { color: var(--label-2); font-weight: 500; }
-.macro__fiber { display: block; text-align: right; font-size: 12px; line-height: 16px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.macro__fiber { display: block; margin-top: 5px; text-align: right; font-size: 12px; line-height: 16px; color: var(--label-2); font-variant-numeric: tabular-nums; }
 .macro__val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .macro__val small { color: var(--label-2); font-weight: 400; }
 .summary__foot {
