@@ -584,6 +584,9 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   background: var(--bar-color);
   transition: width .5s var(--ease), background-color .3s;
 }
+.bar i { display: flex; justify-content: flex-end; }
+/* The end of the fill: a lighter shade of the same color (fiber in the carbs bar) */
+.bar b { height: 100%; background: color-mix(in srgb, var(--bar-color) 45%, var(--fill-2)); transition: width .5s var(--ease); }
 .bar { --bar-color: var(--ok-fill); }
 .bar.is-bad { --bar-color: var(--bad); }
 /* On the way to a "not less than" target: red → orange → green, see progressStyle */

@@ -1,6 +1,6 @@
 /**
  * Builds the local USDA reference for checking the catalog: data/usda/sr-legacy.json —
- * [{ id, ndb, name, kcal, protein, fat, carbs }] per 100 g, from the SR Legacy CSV download.
+ * [{ id, ndb, name, kcal, protein, fat, carbs, fiber }] per 100 g, from the SR Legacy CSV download (fiber may be null).
  *
  * The dataset is public domain and is not kept in git (data/ is ignored): run "make usda" to download and build it.
  *
@@ -9,9 +9,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 /**
- * USDA nutrient ids: energy (kcal), protein, total fat, carbohydrate by difference
+ * USDA nutrient ids: energy (kcal), protein, total fat, carbohydrate by difference (with fiber), total dietary fiber
  */
-const NUTRIENTS = Object.freeze({ 1008: 'kcal', 1003: 'protein', 1004: 'fat', 1005: 'carbs' });
+const NUTRIENTS = Object.freeze({ 1008: 'kcal', 1003: 'protein', 1004: 'fat', 1005: 'carbs', 1079: 'fiber' });
 
 const dir = process.argv[2];
 if (!dir) {
@@ -46,7 +46,7 @@ function rows(file) {
 
 const foods = new Map();
 for (const [id, , name] of rows('food.csv')) {
-  foods.set(id, { id: Number(id), name, kcal: null, protein: null, fat: null, carbs: null });
+  foods.set(id, { id: Number(id), name, kcal: null, protein: null, fat: null, carbs: null, fiber: null });
 }
 for (const [id, ndb] of rows('sr_legacy_food.csv')) {
   if (foods.has(id)) {

@@ -29,7 +29,7 @@ import MealDishRow from '../components/MealDishRow.vue';
 import MealDishBody from '../components/MealDishBody.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import ProgressRing from '../components/ProgressRing.vue';
-import { COLLECTION, NUTRIENT, ROUTE } from '../js/constants.js';
+import { COLLECTION, FIBER, NUTRIENT, ROUTE } from '../js/constants.js';
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -206,7 +206,7 @@ const macroRow = (totals, key, unitLabel) => {
   const target = targets.value[key];
   const status = targetStatus(key, totals[key], target);
   const progress = targetProgress(key, totals[key], target);
-  return { key, value: totals[key], target, status, progress, cls: progressClass(status, progress), style: progressStyle(progress), label: t(unitLabel) };
+  return { key, value: totals[key], part: key === NUTRIENT.CARBS ? totals[FIBER] : 0, target, status, progress, cls: progressClass(status, progress), style: progressStyle(progress), label: t(unitLabel) };
 };
 const summaryMacros = computed(() => MACROS.map(([key]) => macroRow(sum.value, key, MACRO_NAMES[key])));
 const barMacros = computed(() => MACROS.map(([key, label]) => macroRow(real.value, key, label)));
@@ -757,7 +757,7 @@ async function addItems(meal, items) {
             <span class="macro__name">{{ m.label }}</span>
             <span :class="['macro__val', m.cls]" :style="m.style">{{ fmt0.format(m.value) }}<small>{{ m.target ? ` / ${fmt0.format(m.target)} ${t('unit.g')}` : ` ${t('unit.g')}` }}</small></span>
           </div>
-          <ProgressBar :value="m.value" :target="m.target" :status="m.status" :progress="m.progress" />
+          <ProgressBar :value="m.value" :target="m.target" :status="m.status" :progress="m.progress" :part="m.part" />
         </div>
       </div>
       <div v-if="carry.minus" class="carry carry--minus">

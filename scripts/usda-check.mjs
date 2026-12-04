@@ -57,6 +57,10 @@ for (const product of SEED_PRODUCTS) {
       notes.push(`${LABELS[key]} ${product[key]} → ${round(food[key])}`);
     }
   }
+  // Fiber: none listed counts as 0; USDA sometimes has no value
+  if (food.fiber !== null && differs(product.fiber ?? 0, food.fiber, MACRO_SHARE, MACRO_ABS)) {
+    notes.push(`клетчатка ${product.fiber ?? 0} → ${round(food.fiber)}`);
+  }
   if (notes.length || showAll) {
     rows.push({ product, food, note: notes.join(', ') || 'совпадает', gap: Math.abs(product.kcal - food.kcal) });
   }

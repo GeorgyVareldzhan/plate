@@ -39,6 +39,11 @@ export const NUTRIENT = Object.freeze({ KCAL: 'kcal', PROTEIN: 'protein', FAT: '
 export const NUTRIENT_KEYS = Object.freeze(Object.values(NUTRIENT));
 
 /**
+ * Dietary fiber: part of the carbs (catalog products from USDA count it in), stored apart from the nutrients above
+ */
+export const FIBER = 'fiber';
+
+/**
  * Macronutrients in display order
  */
 export const MACRO_KEYS = Object.freeze([NUTRIENT.PROTEIN, NUTRIENT.FAT, NUTRIENT.CARBS]);

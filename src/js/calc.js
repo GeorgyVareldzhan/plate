@@ -1,7 +1,7 @@
 /**
  * Nutrition calculations and target checks
  */
-import { NUTRIENT, STATUS } from './constants.js';
+import { FIBER, NUTRIENT, STATUS } from './constants.js';
 import { edibleGrams } from './refuse.js';
 import { isDish, dishShare } from './items.js';
 
@@ -39,7 +39,7 @@ export const CARRY_DAYS = 2;
 export const CARRY_LIMIT = 0.1;
 
 /**
- * Nutrition of a product portion (product values are per 100 g)
+ * Nutrition of a product portion (product values are per 100 g); fiber — part of the carbs, 0 when unknown
  */
 export function portion(product, grams) {
   const k = grams / 100;
@@ -48,6 +48,7 @@ export function portion(product, grams) {
     protein: product.protein * k,
     fat: product.fat * k,
     carbs: product.carbs * k,
+    [FIBER]: (product[FIBER] ?? 0) * k,
   };
 }
 
@@ -60,7 +61,7 @@ export const itemPortion = (item, product) => portion(product, edibleGrams(item,
  * Sum over items; productsById — Map id → product. A cooked dish adds the eaten share of its products.
  */
 export function sumNutrition(items, productsById) {
-  const total = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  const total = { kcal: 0, protein: 0, fat: 0, carbs: 0, [FIBER]: 0 };
   for (const item of items) {
     let p = null;
     if (isDish(item)) {
