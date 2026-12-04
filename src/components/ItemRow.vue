@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Product row with quantity: icon, name, portion calories, macros, stepper "− 150 g +"
- * and "g | pcs" / "ml | g" toggle, and a "raw | boiled | baked | grill" toggle for products with cooking variants. The same row is used in meals and in dish ingredients.
+ * and "g | pcs" / "ml | g" toggle, and a "raw | boiled | stewed | baked | grill" toggle for products with cooking variants. The same row is used in meals and in dish ingredients.
  * item — { productId, grams, unit }, a reactive object of the parent, changed in place; emits change after any change of
  * quantity or unit, delete — "Delete" swipe.
  */

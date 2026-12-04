@@ -15,6 +15,7 @@ export const STATE_WORDS = [
   [VARIANT.GRILL, /^шашлык из |^стейк |\s+на гриле(?=\s|,|$)|-гриль(?=\s|,|$)/],
   [VARIANT.BAKED, /\s+запеч[её]нн?[а-яё]*/],      // also the common misspelling "запеченое"
   [VARIANT.BOILED, /\s+(отвар|вар[её]н)[а-яё]*|\s+на воде(?=\s|,|$)/],
+  [VARIANT.STEWED, /\s+туш[её]н(ый|ая|ое|ые)(?=\s|,|$)/], // not "тушёнка" (canned meat)
 ];
 
 /**

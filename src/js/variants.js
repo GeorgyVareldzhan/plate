@@ -1,5 +1,5 @@
 /**
- * Variants of products: raw, boiled, baked, grilled versions of the same product, with and without skin,
+ * Variants of products: raw, boiled, stewed, baked, grilled versions of the same product, with and without skin,
  * are linked by name (rules in i18n/variants.ru.js), so a meal item can switch between them in one tap.
  * The product list stays flat: every variant is still a separate product.
  */
@@ -12,7 +12,7 @@ import { VARIANT, GENDER, SKIN } from './constants.js';
 /**
  * Product states in the order of the toggle
  */
-const ORDER = [VARIANT.RAW, VARIANT.BOILED, VARIANT.BAKED, VARIANT.GRILL];
+const ORDER = [VARIANT.RAW, VARIANT.BOILED, VARIANT.STEWED, VARIANT.BAKED, VARIANT.GRILL];
 const SKIN_ORDER = [SKIN.WITH, SKIN.WITHOUT];
 
 /**
@@ -212,6 +212,6 @@ function variantLabel(state, gender, dry) {
   if (state === VARIANT.GRILL) {
     return 'variant.grill';
   }
-  const kinds = { [VARIANT.RAW]: dry ? 'dry' : 'raw', [VARIANT.BOILED]: dry ? 'cooked' : 'boiled', [VARIANT.BAKED]: 'baked' };
+  const kinds = { [VARIANT.RAW]: dry ? 'dry' : 'raw', [VARIANT.BOILED]: dry ? 'cooked' : 'boiled', [VARIANT.STEWED]: 'stewed', [VARIANT.BAKED]: 'baked' };
   return `variant.${kinds[state]}.${gender}`;
 }

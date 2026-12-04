@@ -9,9 +9,9 @@
 export const UNIT = Object.freeze({ G: 'g', PCS: 'pcs', ML: 'ml' });
 
 /**
- * Cooking state of a product: raw (dry), boiled (cooked), baked, grilled — the variant toggle of an item
+ * Cooking state of a product: raw (dry), boiled (cooked), stewed, baked, grilled — the variant toggle of an item
  */
-export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', BAKED: 'baked', GRILL: 'grill' });
+export const VARIANT = Object.freeze({ RAW: 'raw', BOILED: 'boiled', STEWED: 'stewed', BAKED: 'baked', GRILL: 'grill' });
 
 /**
  * Skin of a product that comes with or without it (chicken thigh, duck fillet) — the skin toggle of an item
