@@ -725,7 +725,20 @@ button.row:active, .row--tap:active { background: var(--row-active); }
 .dish-body__fields { margin-bottom: 8px; }
 .dish-body__fields > li + li, .dish-body__items > li + li { border-top: var(--hair) solid var(--sep); }
 .dish-body__note { margin: 8px 16px 0 0; font-size: 13px; line-height: 18px; color: var(--label-2); }
-.dish-body__ungroup { margin-top: 8px; padding: 4px 0; font-size: 15px; }
+.dish-body__actions { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
+.dish-body__actions .link { padding: 4px 0; font-size: 15px; text-align: left; }
+.dish-body__actions .link:disabled { color: var(--label-2); opacity: 1; }
+/* Dishes sent by friends, above the days */
+.dish-inbox { margin-bottom: 8px; }
+.form-row__date {
+  border: 0;
+  background: none;
+  color: var(--tint);
+  font: inherit;
+  font-size: 17px;
+  text-align: right;
+  padding: 12px 0;
+}
 
 /* Stepper "− 150 g +" */
 .stepper {

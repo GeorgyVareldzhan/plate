@@ -21,8 +21,10 @@ import { productsById } from '../js/store.js';
 import { previousRoute } from '../js/router.js';
 import { screenEls } from '../js/backswipe.js';
 import {
-  friends, friendsLoaded, friendRevision, friendDays, friendProductsById, displayName,
+  friends, friendsLoaded, friendRevision, friendDays, friendProductsById, displayName, incomingDishes, dropDishShare,
 } from '../js/friends.js';
+import { copyItems } from '../js/items.js';
+import IconTile from '../components/IconTile.vue';
 import TabHeader from '../components/TabHeader.vue';
 import ProgressRing from '../components/ProgressRing.vue';
 import SwipeRow from '../components/SwipeRow.vue';
@@ -190,6 +192,75 @@ function createDay() {
   router.push({ name: ROUTE.DAY, params: { id } });
 }
 
+/* ---------- Dishes sent by friends ---------- */
+
+const MAX_MEALS = 10;
+const acceptDialog = ref(null);
+const accepting = ref(null); // the dish share being accepted
+const acceptDate = ref('');
+const acceptSave = ref(false);
+
+/**
+ * Who sent a dish: the friend's current name, or the name stored with it
+ */
+function senderName(share) {
+  const friend = friends.value.find((f) => f.uid === share.from);
+  return friend ? displayName(friend) : share.fromName;
+}
+/**
+ * Products of a sent dish this account has (the sender's own products are not shared yet)
+ */
+const knownItems = (share) => (share.dish.items ?? []).filter((i) => productsById.value.has(i.productId));
+const missingCount = computed(() => (accepting.value ? (accepting.value.dish.items ?? []).length - knownItems(accepting.value).length : 0));
+
+function openAccept(share) {
+  accepting.value = share;
+  acceptDate.value = todayIso();
+  acceptSave.value = false;
+  acceptDialog.value.showModal();
+}
+
+/**
+ * Add the sent dish as the last meal of the chosen day (made if there is none; an empty last meal is used),
+ * optionally save it to the dishes list, then open that day
+ */
+function acceptDish() {
+  const share = accepting.value;
+  const date = acceptDate.value || todayIso();
+  const now = Date.now();
+  const name = share.dish.name?.trim() || t('mealDish.untitled');
+  const dish = { name, items: copyItems(knownItems(share)) };
+  if (share.dish.cooked != null) {
+    dish.cooked = share.dish.cooked;
+  }
+  const all = db.all(COLLECTION.DAYS).sort(byDateDesc);
+  const day = all.find((d) => d.date === date) ?? {
+    date,
+    targets: { ...EMPTY_TARGETS, ...all[0]?.targets },
+    meals: [],
+    createdAt: now,
+  };
+  const last = day.meals.at(-1);
+  if (last && (!last.items.length || day.meals.length >= MAX_MEALS)) {
+    last.items.push(dish);
+  } else {
+    day.meals.push({ items: [dish] });
+  }
+  const id = db.put(COLLECTION.DAYS, { ...day, updatedAt: now });
+  if (acceptSave.value) {
+    db.put(COLLECTION.DISHES, { name, items: copyItems(dish.items), createdAt: now, updatedAt: now });
+  }
+  dropDishShare(share.id);
+  acceptDialog.value.close();
+  router.push({ name: ROUTE.DAY, params: { id } });
+}
+
+function declineDish(share) {
+  if (confirm(t('dishShare.declineConfirm', { name: share.dish.name }))) {
+    dropDishShare(share.id);
+  }
+}
+
 function deleteDay(day) {
   if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.date) }))) {
     return;
@@ -206,6 +277,21 @@ function deleteDay(day) {
       <button type="button" class="chip" :aria-pressed="String(!user)" @click="showUser(null)">{{ t('friends.me') }}</button>
       <button v-for="f in friends" :key="f.uid" type="button" class="chip" :aria-pressed="String(user === f.uid)" @click="showUser(f.uid)">{{ displayName(f) }}</button>
     </div>
+
+    <template v-if="!user && incomingDishes.length">
+      <p class="group-title">{{ t('dishShare.title') }}</p>
+      <ul class="group group--icons dish-inbox">
+        <li v-for="share in incomingDishes" :key="share.id" class="row">
+          <IconTile :product="{ name: share.dish.name ?? '' }" />
+          <span class="row__body">
+            <span class="row__title">{{ share.dish.name || t('mealDish.untitled') }}</span>
+            <span class="row__sub">{{ t('dishShare.from', { name: senderName(share) }) }}</span>
+          </span>
+          <button type="button" class="link" @click="declineDish(share)">{{ t('friends.decline') }}</button>
+          <button type="button" class="link link--bold" @click="openAccept(share)">{{ t('friends.accept') }}</button>
+        </li>
+      </ul>
+    </template>
 
     <div id="days-list" :hidden="empty">
       <section v-for="week in weeks" :key="week.start" class="week">
@@ -267,5 +353,30 @@ function deleteDay(day) {
         <button id="days-empty-add" type="button" class="btn btn--filled" @click="createDay">{{ t('days.welcome.button') }}</button>
       </template>
     </div>
+
+    <!-- Accepting a sent dish: which day it goes to, and whether to keep it in the dishes list -->
+    <dialog id="accept-dish-dialog" ref="acceptDialog" autofocus tabindex="-1" class="sheet">
+      <form v-if="accepting" novalidate @submit.prevent="acceptDish">
+        <div class="sheet__head">
+          <button type="button" class="link" @click="acceptDialog.close()">{{ t('action.cancel') }}</button>
+          <strong>{{ accepting.dish.name || t('mealDish.untitled') }}</strong>
+          <button type="submit" class="link link--bold">{{ t('dishShare.add') }}</button>
+        </div>
+        <div class="sheet__body">
+          <ul class="group group--form">
+            <li class="form-row">
+              <label class="form-row__label" for="accept-dish-date">{{ t('dishShare.day') }}</label>
+              <input id="accept-dish-date" v-model="acceptDate" type="date" class="form-row__date">
+            </li>
+            <li class="form-row">
+              <label class="form-row__label" for="accept-dish-save">{{ t('mealDish.save') }}</label>
+              <input id="accept-dish-save" v-model="acceptSave" type="checkbox" class="switch">
+            </li>
+          </ul>
+          <p class="footnote">{{ t('dishShare.note') }}</p>
+          <p v-if="missingCount" class="footnote">{{ t('dishShare.missing', { count: missingCount }) }}</p>
+        </div>
+      </form>
+    </dialog>
   </section>
 </template>

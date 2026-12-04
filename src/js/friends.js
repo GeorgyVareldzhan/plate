@@ -5,6 +5,8 @@
  *   profiles/{uid}              — { name, email }: shown to the user's friends
  *   invites/{fromUid}_{email}   — { from, fromName, fromEmail, toEmail, createdAt }
  *   users/{uid}/friends/{fid}   — { since }: fid may read uid's days and products
+ *   dishShares/{id}             — { from, fromName, to, dish: { name, items, cooked? }, createdAt }: a cooked dish
+ *                                 sent to a friend, until they accept or decline it
  *
  * Only accounts with the `friends` custom claim can use it (set in Firebase Auth by hand).
  * A friend's days are kept in an in-memory mirror like the user's own, and in the Firestore
@@ -42,6 +44,10 @@ export const incoming = shallowRef([]);
  * Invites from the user not answered yet: [{ id, toEmail }]
  */
 export const outgoing = shallowRef([]);
+/**
+ * Dishes sent to the user: [{ id, from, fromName, dish }], oldest first
+ */
+export const incomingDishes = shallowRef([]);
 /**
  * Bumped when a friend's days or products change
  */
@@ -117,6 +123,12 @@ export async function startFriends(user) {
 
   onSnapshot(query(collection(firestore, COLLECTION.INVITES), where('from', '==', me)), (snap) => {
     outgoing.value = snap.docs.map((d) => ({ id: d.id, toEmail: d.data().toEmail }));
+  }, console.error);
+
+  onSnapshot(query(collection(firestore, COLLECTION.DISH_SHARES), where('to', '==', me)), (snap) => {
+    incomingDishes.value = snap.docs
+      .map((d) => ({ id: d.id, from: d.data().from, fromName: d.data().fromName, dish: d.data().dish, createdAt: d.data().createdAt }))
+      .sort((a, b) => a.createdAt - b.createdAt);
   }, console.error);
 }
 
@@ -195,6 +207,31 @@ export function removeFriend(uid) {
   batch.delete(doc(firestore, COLLECTION.USERS, uid, COLLECTION.FRIENDS, me));
   batch.commit().catch(console.error);
 }
+
+/* ---------- Dishes sent to friends ---------- */
+
+/**
+ * Send a cooked dish to a friend: its name, products and the weight of the whole cooked dish — not how much
+ * of it the sender ate
+ */
+export function shareDish(uid, dish) {
+  const sent = { name: dish.name.trim(), items: JSON.parse(JSON.stringify(dish.items)) };
+  if (dish.cooked != null) {
+    sent.cooked = dish.cooked;
+  }
+  setDoc(doc(collection(firestore, COLLECTION.DISH_SHARES)), {
+    from: me,
+    fromName: displayName(profile.value),
+    to: uid,
+    dish: sent,
+    createdAt: Date.now(),
+  }).catch(console.error);
+}
+
+/**
+ * Remove a dish sent to the user (accepted or declined)
+ */
+export const dropDishShare = (id) => deleteDoc(doc(firestore, COLLECTION.DISH_SHARES, id)).catch(console.error);
 
 /* ---------- Friends' days ---------- */
 

@@ -3,11 +3,17 @@
  * Open cooked dish under its head row (MealDishRow.vue): name, weight of the whole cooked dish, eaten weight,
  * and its products as they went in. Changes the dish in place and emits change; add — "Add to the dish",
  * ungroup — back to separate products of the meal, empty — its last product was deleted.
+ * It can also be saved to the dishes list (as a recipe) and sent to a friend.
  */
 import { ref } from 'vue';
+import { db } from '../js/db.js';
 import { fmt0, num, toInput } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { keyOf, rawGrams, MAX_GRAMS } from '../js/items.js';
+import { keyOf, rawGrams, copyItems, MAX_GRAMS } from '../js/items.js';
+import { dishes } from '../js/store.js';
+import { friends, displayName, shareDish } from '../js/friends.js';
+import { actionSheet } from '../js/ui.js';
+import { COLLECTION } from '../js/constants.js';
 import AddRow from './AddRow.vue';
 import ItemRow from './ItemRow.vue';
 
@@ -39,6 +45,41 @@ function setWeight(key, text) {
 function setName(e) {
   props.dish.name = e.target.value;
   emit('change');
+}
+
+const saved = ref(false);
+const sentTo = ref('');
+
+/**
+ * Save the dish to the dishes list as a recipe; a dish of the same name there gets these products instead
+ */
+function saveToDishes() {
+  const name = props.dish.name.trim() || t('mealDish.untitled');
+  const now = Date.now();
+  const same = dishes.value.find((d) => d.name.trim() === name);
+  if (same && !confirm(t('mealDish.replaceConfirm', { name }))) {
+    return;
+  }
+  const items = copyItems(props.dish.items);
+  if (same) {
+    db.put(COLLECTION.DISHES, { ...same, items, updatedAt: now });
+  } else {
+    db.put(COLLECTION.DISHES, { name, items, createdAt: now, updatedAt: now });
+  }
+  saved.value = true;
+}
+
+/**
+ * Send the dish to a friend picked in an action sheet
+ */
+function share() {
+  actionSheet(t('mealDish.shareTo'), friends.value.map((f) => ({
+    label: displayName(f),
+    onClick: () => {
+      shareDish(f.uid, props.dish);
+      sentTo.value = displayName(f);
+    },
+  })));
 }
 
 function removeItem(index) {
@@ -83,7 +124,11 @@ function removeItem(index) {
     </ul>
     <template v-if="!readonly">
       <p class="dish-body__note">{{ t('mealDish.note') }}</p>
-      <button v-if="dish.items.length" type="button" class="link dish-body__ungroup" @click="emit('ungroup')">{{ t('mealDish.ungroup') }}</button>
+      <div v-if="dish.items.length" class="dish-body__actions">
+        <button type="button" class="link" :disabled="saved" @click="saveToDishes">{{ saved ? t('mealDish.saved') : t('mealDish.save') }}</button>
+        <button v-if="friends.length" type="button" class="link" @click="share">{{ sentTo ? t('mealDish.sent', { name: sentTo }) : t('mealDish.share') }}</button>
+        <button type="button" class="link" @click="emit('ungroup')">{{ t('mealDish.ungroup') }}</button>
+      </div>
     </template>
   </li>
 </template>

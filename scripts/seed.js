@@ -6,7 +6,7 @@
  * reach every user, including past days. To add products here, append them and run the upload
  * script: it creates only missing documents and never overwrites edits made in the console.
  *
- * Starter dishes (SEED_DISHES) are copied to every new account.
+ * Starter dishes (SEED_DISHES, empty for now) are copied to every new account.
  * Ingredient — [product name from the list, quantity, unit label (pieces or grams)].
  *
  * Values per 100 g dry / raw. Generic products follow USDA FoodData Central (SR Legacy): where Russian
@@ -994,18 +994,5 @@ export const SEED_PRODUCTS = [
   p('От Розумовича Қазы', 167, 19.5, 9.9, 0),
 ];
 
-export const SEED_DISHES = [
-  { name: 'Яичница', items: [['Яйцо куриное', 3, 'шт'], ['Масло сливочное 82,5%', 5, 'г']] },
-  {
-    name: 'Хрустящий салат',
-    items: [['Помидор', 150, 'г'], ['Огурец', 150, 'г'], ['Салат айсберг', 100, 'г'], ['Масло растительное', 5, 'г'], ['Соус соевый', 15, 'г']],
-  },
-  {
-    name: 'Донер с курицей',
-    items: [['Лаваш тонкий', 100, 'г'], ['Куриная грудка запечённая', 100, 'г'], ['Помидор', 50, 'г'], ['Огурец', 50, 'г'], ['Салат айсберг', 50, 'г'], ['Йогурт греческий 2%', 50, 'г']],
-  },
-  {
-    name: 'Донер с яйцом',
-    items: [['Лаваш тонкий', 100, 'г'], ['Яйцо куриное', 3, 'шт'], ['Масло растительное', 5, 'г'], ['Лук репчатый', 50, 'г']],
-  },
-];
+// No starter dishes for now: a new account starts with an empty list
+export const SEED_DISHES = [];

@@ -43,6 +43,17 @@ service cloud.firestore {
       allow delete: if canUseFriends() && request.auth.uid == friendId;
     }
 
+    // A cooked dish sent to a friend: the sender must be in the recipient's friends; either side removes it
+    match /dishShares/{shareId} {
+      allow read, delete: if canUseFriends()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if canUseFriends()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'dish', 'createdAt'])
+        && request.resource.data.dish is map
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to)/friends/$(request.auth.uid));
+    }
+
     // Name and email shown to friends
     match /profiles/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isFriendOf(uid));

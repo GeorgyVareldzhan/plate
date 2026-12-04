@@ -57,6 +57,7 @@ export const COLLECTION = Object.freeze({
   USERS: 'users',
   PROFILES: 'profiles',
   INVITES: 'invites',
+  DISH_SHARES: 'dishShares',
   // Inside users/{uid}
   PRODUCTS: 'products',
   DAYS: 'days',
