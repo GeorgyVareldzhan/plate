@@ -56,7 +56,7 @@ export default {
   'mealDish.untitled': 'Блюдо',
   'mealDish.name': 'Название блюда',
   'mealDish.eaten': 'Съел',
-  'mealDish.addProduct': 'Добавить в блюдо',
+  'mealDish.addProduct': 'Добавить продукт в блюдо',
   'mealDish.ungroup': 'Разобрать на продукты',
   'mealDish.save': 'Сохранить в Блюда',
   'mealDish.saved': 'Сохранено в Блюда',

@@ -63,7 +63,7 @@ export default {
   'mealDish.untitled': 'Dish',
   'mealDish.name': 'Dish name',
   'mealDish.eaten': 'Eaten',
-  'mealDish.addProduct': 'Add to the dish',
+  'mealDish.addProduct': 'Add a product to the dish',
   'mealDish.ungroup': 'Split into products',
   'mealDish.save': 'Save to Dishes',
   'mealDish.saved': 'Saved to Dishes',
