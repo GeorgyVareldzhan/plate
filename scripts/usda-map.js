@@ -268,6 +268,9 @@ export const USDA_MAP = {
   'Булочка для хот-дога': 172796, // Rolls, hamburger or hotdog, plain
   'Пита': 174915, // Bread, pita, white, enriched
   'Тортилья пшеничная': 167535, // Tortillas, ready-to-bake or -fry, flour, shelf stable
+  'Тесто слоёное бездрожжевое': 172790, // Puff pastry, frozen, ready-to-bake
+  'Тесто фило': 172791, // Phyllo dough
+  'Тесто для спринг-роллов и вонтонов': 172802, // Wonton wrappers (includes egg roll wrappers)
   'Картофель': 170026, // Potatoes, flesh and skin, raw
   'Картофель варёный': 170440, // Potatoes, boiled, cooked without skin, flesh, without salt
   'Картофель тушёный': 170440, // Potatoes, boiled, cooked without skin, flesh, without salt
@@ -542,6 +545,16 @@ export const NO_USDA = {
   'Хлеб Бородинский': 'CIS-specific rye bread (pumpernickel differs)',
   'Хлеб отрубной': 'no wheat-bran bread in SR Legacy (only oat/rice bran)',
   'Лаваш тонкий': 'no lavash in SR Legacy; pita is a different leavened bread',
+  'Тесто пресное (для пельменей, вареников)': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто дрожжевое постное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто для пиццы': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто дрожжевое сдобное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто слоёное дрожжевое': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто песочное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто заварное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто бисквитное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто блинное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто чебуречное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
   'Редька': 'black radish not in SR Legacy (only red/oriental radishes)',
   'Помидоры солёные': 'no salted tomatoes in SR Legacy',
   'Помидоры маринованные': 'no pickled tomatoes in SR Legacy',
