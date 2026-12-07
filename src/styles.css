@@ -38,7 +38,7 @@
   --bg-art:
     radial-gradient(120% 55% at 50% -5%, var(--glow-top), transparent 70%) 0 0 / 100% 100vh no-repeat,
     radial-gradient(80% 45% at 105% 105%, var(--glow-bottom), transparent 70%) 0 0 / 100% 100vh no-repeat,
-    url("./images/food-pattern-light.svg") 0 0 / 200px 200px;
+    url("./images/food-pattern-light.svg") 0 0 / 340px 340px;
 
   /* Hairlines: --hair for borders, --dpr for list separators (see .group) */
   --hair: 1px;
@@ -85,7 +85,7 @@
     --bg-art:
       radial-gradient(120% 55% at 50% -5%, var(--glow-top), transparent 70%) 0 0 / 100% 100vh no-repeat,
       radial-gradient(80% 45% at 105% 105%, var(--glow-bottom), transparent 70%) 0 0 / 100% 100vh no-repeat,
-      url("./images/food-pattern-dark.svg") 0 0 / 200px 200px;
+      url("./images/food-pattern-dark.svg") 0 0 / 340px 340px;
   }
 }
 
