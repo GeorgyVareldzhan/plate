@@ -1,12 +1,13 @@
 /**
  * Dishes. A dish is a template of products with portions. When added to a meal, it becomes a cooked dish
  * of the meal with a copy of its products, which can then be changed without touching the dish itself.
+ * servings — how many servings the products make (a batch of 9 burgers); a meal gets one of them.
  */
 import { db } from './db.js';
 import { fmt0, fmt1 } from './dom.js';
 import { t } from './i18n.js';
 import { mlDensity } from './icons.js';
-import { pieceGramsOf, copyItems } from './items.js';
+import { pieceGramsOf, copyItems, rawGrams, round } from './items.js';
 import { wholeNote } from './refuse.js';
 import { fullName } from './variants.js';
 import { EMPTY_TARGETS } from './calc.js';
@@ -18,6 +19,35 @@ import { COLLECTION, UNIT } from './constants.js';
 export const CAN_ADD_DISHES = false;
 
 export const dishName = (dish) => dish.name.trim() || t('dish.untitled');
+
+export const MAX_SERVINGS = 100;
+
+/**
+ * How many servings (pieces) the dish's products make: the products are the whole batch
+ */
+export const servingsOf = (dish) => (dish.servings > 1 ? Math.min(MAX_SERVINGS, Math.round(dish.servings)) : 1);
+
+/**
+ * Products of one serving of a saved dish (only those still in the catalog)
+ */
+export function servingItems(dish, byId) {
+  const servings = servingsOf(dish);
+  return dish.items
+    .filter((i) => byId.has(i.productId))
+    .map((i) => ({ ...i, grams: round(i.grams / servings, 1) }));
+}
+
+/**
+ * A saved dish as a cooked dish of a meal: the whole batch of products, one serving of it eaten
+ */
+export function mealDishOf(dish, byId) {
+  const items = dish.items.filter((i) => byId.has(i.productId)).map((i) => ({ ...i }));
+  const servings = servingsOf(dish);
+  if (servings === 1) {
+    return { name: dish.name, items };
+  }
+  return { name: dish.name, items, servings, unit: UNIT.PCS, eaten: round(rawGrams({ items }) / servings, 1) };
+}
 
 /**
  * Ingredients on one line: "Chicken egg 3 pcs · Butter 5 g"

@@ -221,6 +221,11 @@ export default {
   'dish.untitled': 'Без названия',
   'dish.empty': 'Пусто',
   'dish.macroUnit': '{name}, г',
+  'dish.servings': 'Выход',
+  'dish.servingsHint': 'Сколько штук или порций получается из этих продуктов. В приём добавляется одна, её вес можно поправить.',
+  'dish.ingredientsBatch': 'Ингредиенты на {n} шт',
+  'dish.oneOf': '1 шт из {n}',
+  'dish.yieldLine': 'Выход {n} шт',
 
   'share.empty': 'В этом дне пока нет продуктов',
   'share.footer': 'Тарелка — граммовки под калораж',

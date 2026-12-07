@@ -1,6 +1,6 @@
 <script setup>
 /**
- * Dish editor: name, ingredients with portions, totals
+ * Dish editor: name, yield (servings), ingredients with portions for the whole batch, totals per serving
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
@@ -8,7 +8,7 @@ import { db } from '../js/db.js';
 import { sumNutrition } from '../js/calc.js';
 import { fmt0, fmt1, debounce } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { dishName } from '../js/dishes.js';
+import { dishName, servingsOf, MAX_SERVINGS } from '../js/dishes.js';
 import { actionSheet } from '../js/ui.js';
 import { newItem, keyOf } from '../js/items.js';
 import { productsById, remoteTick, registerFlush } from '../js/store.js';
@@ -72,8 +72,34 @@ onMounted(async () => {
   }
 });
 
-const sum = computed(() => sumNutrition(dish.value.items, productsById.value));
-const grams = computed(() => dish.value.items.reduce((total, i) => total + i.grams, 0));
+const servings = computed(() => servingsOf(dish.value));
+// Totals of one serving: the products are the whole batch
+const sum = computed(() => {
+  const total = sumNutrition(dish.value.items, productsById.value);
+  return Object.fromEntries(Object.entries(total).map(([key, value]) => [key, value / servings.value]));
+});
+const grams = computed(() => dish.value.items.reduce((total, i) => total + i.grams, 0) / servings.value);
+
+// The yield input is not bound to the dish: typing "1" on the way to "10" must not clear it
+const servingsInput = ref(null);
+watch(servingsInput, (el) => {
+  if (el) {
+    el.value = servings.value > 1 ? String(servings.value) : '';
+  }
+});
+
+/**
+ * Yield typed in: a whole number of servings; empty, zero or one — the products are one serving
+ */
+function onServingsInput(event) {
+  const value = Math.round(Number(event.target.value));
+  if (Number.isFinite(value) && value > 1) {
+    dish.value.servings = Math.min(MAX_SERVINGS, value);
+  } else {
+    delete dish.value.servings;
+  }
+  saveSoon();
+}
 
 async function back() {
   await saveSoon.flush();
@@ -155,7 +181,7 @@ const vSortable = {
     <section id="dish-summary" class="card dish-summary" aria-live="polite">
       <div class="dish-summary__main">
         <span class="dish-summary__kcal">{{ fmt0.format(sum.kcal) }}</span>
-        <span class="muted">{{ ` ${t('unit.kcal')} · ${fmt0.format(grams)} ${t('unit.g')}` }}</span>
+        <span class="muted">{{ ` ${t('unit.kcal')} · ${servings > 1 ? `${t('dish.oneOf', { n: servings })} · ` : ''}${fmt0.format(grams)} ${t('unit.g')}` }}</span>
       </div>
       <div class="dish-summary__macros">
         <div v-for="key in MACRO_KEYS" :key="key" :class="['dish-macro', `dish-macro--${key}`]">
@@ -165,7 +191,18 @@ const vSortable = {
       </div>
     </section>
 
-    <p class="group-title">{{ t('dish.ingredients') }}</p>
+    <ul class="group group--form dish-yield">
+      <li class="form-row">
+        <label class="form-row__label" for="dish-servings">{{ t('dish.servings') }}</label>
+        <span class="form-row__input">
+          <input id="dish-servings" ref="servingsInput" type="text" inputmode="numeric" autocomplete="off" placeholder="1" @input="onServingsInput">
+          <em>{{ t('unit.pcs') }}</em>
+        </span>
+      </li>
+    </ul>
+    <p class="footnote">{{ t('dish.servingsHint') }}</p>
+
+    <p class="group-title">{{ t(servings > 1 ? 'dish.ingredientsBatch' : 'dish.ingredients', { n: servings }) }}</p>
     <ul id="dish-items" ref="itemsEl" class="group group--icons">
       <ItemRow
         v-for="(item, index) in dish.items"

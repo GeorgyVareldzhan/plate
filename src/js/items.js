@@ -2,10 +2,11 @@
  * Meal and dish items: { productId, grams, unit: 'g' | 'pcs' | 'ml' } — creation, quantities, list keys.
  * grams is always the weight; pcs and ml are the unit the quantity is shown and typed in.
  *
- * A meal can also hold a cooked dish made of its products: { name, items, eaten?, sharedBy? } — items are the
- * products as they went in, eaten — how much of it was eaten (default: all of it, the sum of the items),
- * sharedBy — the friend who sent it (such a dish keeps its name and products). Its nutrition is the items'
- * times eaten / their weight.
+ * A meal can also hold a cooked dish made of its products: { name, items, eaten?, sharedBy?, servings?, unit? } —
+ * items are the products as they went in, eaten — how much of it was eaten (default: all of it, the sum of the items),
+ * sharedBy — the friend who sent it (such a dish keeps its name and products), servings — how many servings the
+ * products make (a saved dish with a yield), unit — 'pcs' or 'g', how the eaten amount is shown and typed.
+ * Its nutrition is the items' times eaten / their weight.
  */
 import { toRaw } from 'vue';
 import { toInput } from './dom.js';
@@ -92,6 +93,11 @@ export const rawGrams = (dish) => dish.items.reduce((total, i) => total + i.gram
  * Eaten weight of a dish: as entered, or all of it
  */
 export const eatenGrams = (dish) => dish.eaten ?? rawGrams(dish);
+
+/**
+ * Weight of one serving of a cooked dish with a yield (a batch of 9 burgers); null — the dish has no yield
+ */
+export const servingGrams = (dish) => (dish.servings > 1 ? rawGrams(dish) / dish.servings : null);
 
 /**
  * Share of the dish eaten: 1 — all of it

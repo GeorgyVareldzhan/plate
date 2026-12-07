@@ -236,6 +236,11 @@ export default {
   'dish.untitled': 'Untitled',
   'dish.empty': 'Empty',
   'dish.macroUnit': '{name}, g',
+  'dish.servings': 'Yield',
+  'dish.servingsHint': 'How many pieces or servings these products make. A meal gets one; its weight can be changed.',
+  'dish.ingredientsBatch': 'Ingredients for {n} pcs',
+  'dish.oneOf': '1 of {n} pcs',
+  'dish.yieldLine': 'Makes {n} pcs',
 
   // Share image
   'share.empty': 'No products in this day yet',

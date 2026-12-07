@@ -13,7 +13,7 @@ import { t } from '../js/i18n.js';
 import { todayIso, dateTitle, fullDate, shortDate } from '../js/dates.js';
 import { actionSheet, progressClass, progressStyle, reducedMotion } from '../js/ui.js';
 import { newItem, keyOf, isDish, dishShare, copyItems, round, MAX_MEALS } from '../js/items.js';
-import { placeDish } from '../js/dishes.js';
+import { placeDish, mealDishOf, servingItems } from '../js/dishes.js';
 import { days, dishes, productsById, remoteTick, registerFlush } from '../js/store.js';
 import { goBack, daysOf } from '../js/router.js';
 import {
@@ -542,7 +542,7 @@ async function dishAgain(meal, dish, done) {
     return;
   }
   const copy = { name: dish.name, items: copyItems(dish.items) };
-  for (const key of ['eaten', 'sharedBy']) {
+  for (const key of ['eaten', 'sharedBy', 'servings', 'unit']) {
     if (dish[key] != null) {
       copy[key] = dish[key];
     }
@@ -596,7 +596,7 @@ async function pickForDish(dish) {
     title: dish.name.trim() || t('mealDish.untitled'),
     dishes: dishes.value,
     onProduct: (product) => add([newItem(product)]),
-    onDish: (template) => add(template.items.filter((i) => productsById.value.has(i.productId)).map((i) => ({ ...i }))),
+    onDish: (template) => add(servingItems(template, productsById.value)),
   });
 }
 
@@ -699,7 +699,7 @@ async function pickDishFor(meal) {
   openPicker({
     title: t('meal.addDish'),
     dishes: dishes.value,
-    onDish: (dish) => addDish(meal, { name: dish.name, items: dish.items.filter((i) => productsById.value.has(i.productId)).map((i) => ({ ...i })) }),
+    onDish: (dish) => addDish(meal, mealDishOf(dish, productsById.value)),
     onEmpty: () => addDish(meal),
   });
 }
