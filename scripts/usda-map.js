@@ -9,10 +9,10 @@
 
 export const USDA_MAP = {
   'Говядина, вырезка': 173988, // Beef, loin, tenderloin steak, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw
-  'Говядина, лопатка (гуляш)': 173349, // Beef, shoulder pot roast or steak, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw
+  'Говядина, лопатка': 173349, // Beef, shoulder pot roast or steak, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw
   'Говядина, огузок': 173371, // Beef, round, outside round, bottom round, steak, separable lean and fat, trimmed to 0" fat, all grades, raw
-  'Говядина, тонкий край (стриплойн)': 171750, // Beef, loin, top loin steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, raw
-  'Говядина, толстый край (рибай)': 173402, // Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, raw
+  'Говядина, стриплойн': 171750, // Beef, loin, top loin steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, raw
+  'Говядина, рибай': 173402, // Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, raw
   'Говядина, грудинка': 168664, // Beef, brisket, whole, separable lean and fat, trimmed to 1/8" fat, all grades, raw
   'Говядина постная': 174760, // Beef, composite of trimmed retail cuts, separable lean only, trimmed to 0" fat, all grades, raw
   'Говядина, фарш': 174036, // Beef, ground, 80% lean meat / 20% fat, raw
@@ -25,7 +25,7 @@ export const USDA_MAP = {
   'Говядина, пиканья': 174706, // Beef, loin, top sirloin cap steak, boneless, separable lean and fat, trimmed to 1/8" fat, all grades, raw
   'Говядина, денвер': 171213, // Beef, chuck, under blade center steak, boneless, Denver Cut, separable lean and fat, trimmed to 0" fat, all grades, raw
   'Говядина, топ-блейд': 168693, // Beef, shoulder top blade steak, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw
-  'Говядина, мачете (скерт)': 173400, // Beef, plate steak, boneless, outside skirt, separable lean and fat, trimmed to 0" fat, all grades, raw
+  'Говядина, скерт': 173400, // Beef, plate steak, boneless, outside skirt, separable lean and fat, trimmed to 0" fat, all grades, raw
   'Говядина, фланк': 169563, // Beef, flank, steak, separable lean and fat, trimmed to 0" fat, all grades, raw
   'Говядина, вырезка запечённая': 173991, // Beef, loin, tenderloin roast, boneless, separable lean and fat, trimmed to 0" fat, all grades, cooked, roasted
   'Говядина, лопатка запечённая': 174027, // Beef, chuck, clod roast, separable lean and fat, trimmed to 0" fat, all grades, cooked, roasted
@@ -142,7 +142,7 @@ export const USDA_MAP = {
   'Стейк пиканья': 173061, // Beef, loin, top sirloin cap steak, boneless, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, grilled
   'Стейк денвер': 170816, // Beef, chuck, under blade center steak, boneless, Denver Cut, separable lean and fat, trimmed to 0" fat, all grades, cooked, grilled
   'Стейк топ-блейд': 169479, // Beef, shoulder top blade steak, boneless, separable lean and fat, trimmed to 0" fat, all grades, cooked, grilled
-  'Стейк мачете (скерт)': 173397, // Beef, plate steak, boneless, outside skirt, separable lean and fat, trimmed to 0" fat, all grades, cooked, grilled
+  'Стейк скерт': 173397, // Beef, plate steak, boneless, outside skirt, separable lean and fat, trimmed to 0" fat, all grades, cooked, grilled
   'Стейк фланк': 168733, // Beef, flank, steak, separable lean and fat, trimmed to 0" fat, all grades, cooked, broiled
   'Колбаски свиные': 172934, // Pork sausage, link/patty, unprepared
   'Колбаски свиные на гриле': 174578, // Pork sausage, link/patty, cooked, pan-fried
@@ -155,7 +155,7 @@ export const USDA_MAP = {
   'Камбала': 174196, // Fish, flatfish (flounder and sole species), raw
   'Тилапия': 175176, // Fish, tilapia, raw
   'Сибас': 175142, // Fish, sea bass, mixed species, raw
-  'Тунец (стейк)': 175159, // Fish, tuna, fresh, yellowfin, raw
+  'Тунец': 175159, // Fish, tuna, fresh, yellowfin, raw
   'Горбуша': 175138, // Fish, salmon, pink, raw
   'Кета': 173689, // Fish, salmon, chum, raw
   'Форель': 173717, // Fish, trout, rainbow, farmed, raw
@@ -183,7 +183,7 @@ export const USDA_MAP = {
   'Мидии': 174216, // Mollusks, mussel, blue, raw
   'Осьминог': 174218, // Mollusks, octopus, common, raw
   'Гребешок': 174220, // Mollusks, scallop, mixed species, raw
-  'Краб (мясо)': 175164, // Crustaceans, crab, alaska king, raw
+  'Крабовое мясо': 175164, // Crustaceans, crab, alaska king, raw
   'Икра красная': 174188, // Fish, caviar, black and red, granular
   'Яйцо куриное': 171287, // Egg, whole, raw, fresh
   'Яйцо перепелиное': 172191, // Egg, quail, whole, fresh, raw
@@ -202,7 +202,7 @@ export const USDA_MAP = {
   'Сыр Камамбер': 172178, // Cheese, camembert
   'Сыр Бри': 172177, // Cheese, brie
   'Сыр с голубой плесенью': 172175, // Cheese, blue
-  'Сыр сливочный (творожный)': 173418, // Cheese, cream
+  'Сыр творожный': 173418, // Cheese, cream
   'Рис': 168877, // Rice, white, long-grain, regular, raw, enriched
   'Гречка': 170685, // Buckwheat groats, roasted, dry
   'Овсяные хлопья': 173904, // Cereals, oats, regular and quick, not fortified, dry
@@ -232,7 +232,7 @@ export const USDA_MAP = {
   'Тальятелле яичные варёные': 169732, // Noodles, egg, enriched, cooked
   'Лапша яичная варёная': 169732, // Noodles, egg, enriched, cooked
   'Лапша для бешбармака варёная': 169732, // Noodles, egg, enriched, cooked
-  'Лапша гречневая (соба) варёная': 168907, // Noodles, japanese, soba, cooked
+  'Лапша соба варёная': 168907, // Noodles, japanese, soba, cooked
   'Лапша рисовая варёная': 168914, // Rice noodles, cooked
   'Перловка варёная': 170285, // Barley, pearled, cooked
   'Пшено варёное': 168871, // Millet, cooked
@@ -255,7 +255,7 @@ export const USDA_MAP = {
   'Тальятелле яичные': 169731, // Noodles, egg, dry, enriched
   'Лапша яичная': 169731, // Noodles, egg, dry, enriched
   'Лапша для бешбармака': 169731, // Noodles, egg, dry, enriched
-  'Лапша гречневая (соба)': 168906, // Noodles, japanese, soba, dry
+  'Лапша соба': 168906, // Noodles, japanese, soba, dry
   'Лапша рисовая': 169742, // Rice noodles, dry
   'Фунчоза': 174258, // Noodles, chinese, cellophane or long rice (mung beans), dehydrated
   'Хлеб белый': 174924, // Bread, white, commercially prepared (includes soft bread crumbs)
@@ -301,11 +301,11 @@ export const USDA_MAP = {
   'Брокколи': 170379, // Broccoli, raw
   'Редис': 169276, // Radishes, raw
   'Репа': 170465, // Turnips, raw
-  'Сельдерей (корень)': 170400, // Celeriac, raw
+  'Сельдерей корневой': 170400, // Celeriac, raw
   'Горошек консервированный': 170104, // Peas, green, canned, no salt added, drained solids
   'Фасоль стручковая': 169961, // Beans, snap, green, raw
   'Кукуруза консервированная': 169214, // Corn, sweet, yellow, canned, whole kernel, drained solids
-  'Огурцы солёные (бочковые)': 169379, // Pickles, cucumber, sour
+  'Огурцы бочковые': 169379, // Pickles, cucumber, sour
   'Огурцы маринованные': 168558, // Pickles, cucumber, dill or kosher dill
   'Капуста квашеная': 169279, // Sauerkraut, canned, solids and liquids
   'Кимчи': 170392, // Cabbage, kimchi
@@ -318,7 +318,7 @@ export const USDA_MAP = {
   'Шпинат': 168462, // Spinach, raw
   'Щавель': 170076, // Dock, raw
   'Укроп': 172233, // Dill weed, fresh
-  'Петрушка (зелень)': 170416, // Parsley, fresh
+  'Петрушка': 170416, // Parsley, fresh
   'Шампиньоны': 169251, // Mushrooms, white, raw
   'Шампиньоны консервированные': 169254, // Mushrooms, canned, drained solids
   'Вешенки': 168580, // Mushrooms, oyster, raw
@@ -361,7 +361,7 @@ export const USDA_MAP = {
   'Томатная паста': 170459, // Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
   'Соус соевый': 174277, // Soy sauce made from soy and wheat (shoyu)
   'Соус сырный': 171191, // Sauce, cheese, ready-to-serve
-  'Соус бургерный (тысяча островов)': 171402, // Salad dressing, thousand island, commercial, regular
+  'Соус бургерный': 171402, // Salad dressing, thousand island, commercial, regular
   'Соус барбекю': 174523, // Sauce, barbecue
   'Соус терияки': 171167, // Sauce, teriyaki, ready-to-serve
   'Соус кисло-сладкий': 174066, // Sauce, sweet and sour, ready-to-serve
@@ -382,7 +382,7 @@ export const USDA_MAP = {
   'Соус вустерширский': 171610, // Sauce, worcestershire
   'Соус кунжутный': 171006, // Salad dressing, sesame seed dressing, regular
   'Соус песто': 171579, // Sauce, pesto, ready-to-serve, refrigerated
-  'Соус томатный для пасты (маринара)': 171192, // Sauce, pasta, spaghetti/marinara, ready-to-serve
+  'Соус маринара': 171192, // Sauce, pasta, spaghetti/marinara, ready-to-serve
   'Соус для пиццы': 172880, // Sauce, pizza, canned, ready-to-serve
   'Хрен столовый': 173472, // Horseradish, prepared
   'Заправка итальянская': 171019, // Salad dressing, italian dressing, commercial, regular
@@ -404,7 +404,7 @@ export const USDA_MAP = {
   'Бульон говяжий': 172883, // Soup, stock, beef, home-prepared
   'Бульон овощной': 171583, // Soup, vegetable broth, ready to serve
   'Чипсы картофельные': 169677, // Snacks, potato chips, plain, salted
-  'Чипсы кукурузные (начос)': 173143, // Tortilla chips, yellow, plain, salted
+  'Начос': 173143, // Tortilla chips, yellow, plain, salted
   'Сухарики': 172751, // Croutons, plain
   'Крекеры': 172746, // Crackers, saltines (includes oyster, soda, soup)
   'Попкорн солёный': 170247, // Snacks, popcorn, oil-popped, white popcorn, salt added
@@ -526,7 +526,7 @@ export const NO_USDA = {
   'Люля-кебаб из курицы': 'shashlik/kebab: marinated, mixed — skipped by rule',
   'Адана-кебаб': 'shashlik/kebab: marinated, mixed — skipped by rule',
   'Колбаски куриные на гриле': 'no plain chicken sausage in SR Legacy',
-  'Колбаса варёная (Докторская)': 'Russian GOST sausage, no USDA equivalent (bologna differs)',
+  'Колбаса Докторская': 'Russian GOST sausage, no USDA equivalent (bologna differs)',
   'Сосиски молочные': 'Russian GOST sausage, no USDA equivalent',
   'Сервелат варёно-копчёный': 'CIS cooked-smoked cervelat differs from US Thuringer/summer sausage',
   'Казы': 'CIS regional food',
@@ -538,13 +538,13 @@ export const NO_USDA = {
   'Жая отварная': 'CIS regional food',
   'Карта отварная': 'CIS regional food',
   'Дорадо': 'no gilthead sea bream in SR Legacy',
-  'Сельдь солёная (селёдка)': 'no salted herring (only pickled with sugar / kippered)',
+  'Сельдь солёная': 'no salted herring (only pickled with sugar / kippered)',
   'Хек отварной': 'no hake/whiting moist heat',
   'Судак отварной': 'no walleye moist heat',
   'Щука отварная': 'no pike moist heat',
   'Горбуша отварная': 'no pink salmon moist heat',
   'Шпроты в масле': 'no canned sprats',
-  'Сельдь в масле (филе)': 'no herring fillet in oil',
+  'Сельдь в масле': 'no herring fillet in oil',
   'Творог 9%': 'no cottage cheese near 9% fat',
   'Кефир 2,5%': 'only lowfat (1%) kefir in SR',
   'Кефир 3,2%': 'only lowfat (1%) kefir in SR',
@@ -574,10 +574,10 @@ export const NO_USDA = {
   'Лаваш тонкий': 'no lavash in SR Legacy; pita is a different leavened bread',
   'Соус чесночный': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Соус болоньезе': 'recipe from USDA ingredients: no such sauce in SR Legacy',
-  'Соус сливочный (альфредо)': 'recipe from USDA ingredients: no such sauce in SR Legacy',
+  'Соус альфредо': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Соус карбонара': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Соус дзадзики': 'recipe from USDA ingredients: no such sauce in SR Legacy',
-  'Тесто пресное (для пельменей, вареников)': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
+  'Тесто пельменное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
   'Тесто дрожжевое постное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
   'Тесто для пиццы': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
   'Тесто дрожжевое сдобное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
@@ -634,20 +634,20 @@ export const NO_USDA = {
   'Голубцы': 'CIS dish',
   'Чак-чак': 'CIS sweet, no equivalent',
   'Талкан': 'regional (roasted grain flour), no equivalent',
-  'Кальмар сушёный (кольца, соломка)': 'no dried squid in SR Legacy',
-  'Рыба вяленая (вобла)': 'no dried roach in SR Legacy',
+  'Кальмар сушёный': 'no dried squid in SR Legacy',
+  'Вобла вяленая': 'no dried roach in SR Legacy',
   'Мясные чипсы': 'beef jerky in SR is chopped and formed, different product',
   'Mars Max': 'EU Mars differs from US MARS (almond) bar',
   'Bounty': 'not in SR Legacy',
   'Milky Way 1+1': 'EU Milky Way differs from US MILKY WAY bar',
   'Kinder Chocolate': 'branded/CIS product, not in SR Legacy',
   'Kinder Bueno': 'branded/CIS product, not in SR Legacy',
-  'Oreo (печенье)': 'Oreo cookie not in SR Legacy (only crumb topping)',
+  'Печенье Oreo': 'Oreo cookie not in SR Legacy (only crumb topping)',
   'Raffaello': 'branded/CIS product, not in SR Legacy',
   'Ferrero Rocher': 'branded/CIS product, not in SR Legacy',
   'Toffifee': 'branded/CIS product, not in SR Legacy',
   'Nutella': 'not in SR Legacy',
-  'Choco Pie (Lotte)': 'branded/CIS product, not in SR Legacy',
+  'Lotte Choco Pie': 'branded/CIS product, not in SR Legacy',
   'Alpen Gold молочный': 'branded/CIS product, not in SR Legacy',
   'Чупа-Чупс': 'branded/CIS product, not in SR Legacy',
   'Мишка косолапый': 'branded/CIS product, not in SR Legacy',

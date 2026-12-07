@@ -16,7 +16,7 @@ export const RULES = [
   ['cheese', 'cheese', /маскарпон/],      // before fish: "маскарпоне" contains "карп"
   ['oilsSauces', 'jar', /^(соус|заправк|хрен)/],      // sauces and dressings, before cheese, fish, nuts, honey
   ['bakery', 'flatbread', /^тесто/],      // raw dough, before pizza, dumplings, pies and sponge cake
-  ['sweets', 'cookie', /oreo|choco pie|cookie/],      // before generic cookies: "Oreo (cookies)" is a sweet
+  ['sweets', 'cookie', /oreo|choco pie|cookie/],      // before generic cookies: "Печенье Oreo" is a sweet
   ['bakery', 'cookie', /^(?!.*(батончик|сывороточн|изолят|казеин)).*печенье/],      // before "liver"; "bar, Cookies & cream flavour" is a bar
   ['sweets', 'jar', /^(?!.*батончик).*(nutella|нутелл|топпинг|орехов\S* паст|паст\S* .*орехов)/],   // before "paste/pasta"
   ['sweets', 'candy', /конфет|raffaello|ferrero|toffifee|m&m|skittles|мишка косолап|белочк|птичье молоко|коровк|рот фронт|красная шапочк|грильяж|ласточк/],
