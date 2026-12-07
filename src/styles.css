@@ -868,7 +868,12 @@ button.row:active, .row--tap:active { background: var(--row-active); }
 
 .empty-state { text-align: center; padding: 48px 24px; display: grid; justify-items: center; gap: 8px; }
 .empty-state__icon { font-size: 56px; margin-bottom: 8px; }
-.empty-state__logo { width: 96px; height: 96px; border-radius: 22px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(22, 163, 74, .25); }
+.empty-state__logo { width: 96px; height: 96px; border-radius: 22px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(2, 6, 23, .25); }
+/* The logo tile is dark: on the black background of the dark theme a hairline keeps its edge visible */
+@media (prefers-color-scheme: dark) {
+  .brand__logo { box-shadow: 0 0 0 var(--hair) rgba(255, 255, 255, .22); }
+  .empty-state__logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 8px 32px rgba(48, 209, 88, .18); }
+}
 .empty-state__title { margin: 0; font-size: 22px; font-weight: 700; }
 .empty-state__text { margin: 0 0 16px; color: var(--label-2); max-width: 300px; }
 .empty-note { text-align: center; color: var(--label-2); margin: 32px 0; }
