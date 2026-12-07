@@ -9,7 +9,6 @@
  * Its nutrition is the items' times eaten / their weight.
  */
 import { toRaw } from 'vue';
-import { toInput } from './dom.js';
 import { UNIT } from './constants.js';
 import { mlDensity } from './icons.js';
 import { refuseOf, isWhole } from './refuse.js';
@@ -57,26 +56,6 @@ export function unitGrams(item, product) {
     return mlDensity(product) ?? 1;
   }
   return 1;
-}
-
-/**
- * Value for the quantity input in the item's unit
- */
-export function amountForInput(item, product) {
-  return toInput(round(item.grams / unitGrams(item, product), item.unit === UNIT.PCS ? 2 : 1));
-}
-
-/**
- * "−" / "+" step: the value snaps to a multiple of the step (123 g → 130 or 120); in the item's unit
- */
-export function steppedAmount(item, product, direction) {
-  const size = item.unit === UNIT.PCS ? STEP_PIECES : STEP_GRAMS;
-  const amountNow = item.grams / unitGrams(item, product);
-  const units = amountNow / size;
-  const next = direction > 0
-    ? (Math.floor(units + 1e-9) + 1) * size
-    : (Math.ceil(units - 1e-9) - 1) * size;
-  return Math.max(0, round(next, 2));
 }
 
 /**

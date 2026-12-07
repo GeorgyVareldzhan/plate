@@ -5,12 +5,13 @@
  * item — { productId, grams, unit }, a reactive object of the parent, changed in place; emits change after any change of
  * quantity or unit, delete — "Delete" swipe, toggle — a tap while picking products for a dish.
  */
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { itemPortion } from '../js/calc.js';
-import { fmt0, fmt1, num } from '../js/dom.js';
+import { fmt0, fmt1 } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { MAX_GRAMS, amountForInput, steppedAmount, unitGrams, pieceGramsOf, round } from '../js/items.js';
+import { MAX_GRAMS, STEP_GRAMS, STEP_PIECES, unitGrams, pieceGramsOf, round } from '../js/items.js';
 import AppIcon from './AppIcon.vue';
+import StepperInput from './StepperInput.vue';
 import IconTile from './IconTile.vue';
 import { mlDensity } from '../js/icons.js';
 import { variantsOf, skinsOf, variantTitle, fullName } from '../js/variants.js';
@@ -85,7 +86,6 @@ function setWhole(whole) {
   if (pieces !== null) {
     props.item.grams = round(pieces * unitGrams(props.item, props.product), 1);
   }
-  showAmount();
   emit('change');
 }
 
@@ -104,7 +104,6 @@ function setVariant(product) {
   if ((props.item.unit === UNIT.PCS && !pieceGramsOf(product)) || (props.item.unit === UNIT.ML && !mlDensity(product))) {
     props.item.unit = mlDensity(product) ? UNIT.ML : UNIT.G;
   }
-  showAmount();
   emit('change');
 }
 
@@ -153,23 +152,8 @@ const subParts = computed(() => {
   return parts;
 });
 
-// The input is not bound to the grams: typing "12," must not be rewritten to "12"
-const input = ref(null);
-const showAmount = () => {
-  input.value.value = amountForInput(props.item, props.product);
-};
-onMounted(() => {
-  if (input.value) {
-    showAmount();
-  }
-});
-// The stepper comes back after picking products for a dish: fill it again
-watch(() => props.selecting, async (selecting) => {
-  await nextTick();
-  if (!selecting && input.value) {
-    showAmount();
-  }
-});
+// Quantity in the current unit: pieces, ml or grams
+const amount = computed(() => props.item.grams / unitGrams(props.item, props.product));
 
 /**
  * Set the quantity in the current unit
@@ -180,11 +164,6 @@ function setAmount(amount) {
   emit('change');
 }
 
-function step(direction) {
-  setAmount(steppedAmount(props.item, props.product, direction));
-  showAmount();
-}
-
 /**
  * Unit toggle — only for products with more than one unit (a piece weight set, or a liquid)
  */
@@ -193,12 +172,7 @@ function setUnit(unit) {
     return;
   }
   props.item.unit = unit;
-  showAmount();
   emit('change');
-}
-
-function onFocus() {
-  setTimeout(() => input.value?.select(), 0);
 }
 </script>
 
@@ -227,22 +201,15 @@ function onFocus() {
         <template v-else>{{ t('product.deleted') }}</template>
       </span>
       <div v-if="!readonly && !selecting" class="item__controls">
-        <div class="stepper">
-          <button type="button" :aria-label="t('item.decrease')" @click="step(-1)"><AppIcon name="minus" :size="18" /></button>
-          <input
-            ref="input"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            enterkeyhint="done"
-            :aria-label="t(AMOUNT_LABEL[item.unit] ?? AMOUNT_LABEL[UNIT.G])"
-            @focus="onFocus"
-            @input="setAmount(num($event.target.value))"
-            @keydown.enter="$event.target.blur()"
-          >
-          <span class="stepper__unit">{{ unitLabel(item.unit) }}</span>
-          <button type="button" :aria-label="t('item.increase')" @click="step(1)"><AppIcon name="plus" :size="18" /></button>
-        </div>
+        <StepperInput
+          :model-value="amount"
+          :step="item.unit === UNIT.PCS ? STEP_PIECES : STEP_GRAMS"
+          :digits="item.unit === UNIT.PCS ? 2 : 1"
+          :max="MAX_GRAMS / unitGrams(item, product)"
+          :unit="unitLabel(item.unit)"
+          :label="t(AMOUNT_LABEL[item.unit] ?? AMOUNT_LABEL[UNIT.G])"
+          @update:model-value="setAmount"
+        />
         <div v-if="units.length > 1" class="units" role="group" :aria-label="t('item.units')">
           <button v-for="u in units" :key="u" type="button" :data-unit="u" :aria-pressed="String(item.unit === u)" @click="setUnit(u)">
             {{ u === UNIT.PCS ? `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${t('unit.g')}` : unitLabel(u) }}

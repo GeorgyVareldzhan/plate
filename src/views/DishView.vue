@@ -18,6 +18,7 @@ import { openPicker } from '../js/sheets.js';
 import AppIcon from '../components/AppIcon.vue';
 import AddRow from '../components/AddRow.vue';
 import ItemRow from '../components/ItemRow.vue';
+import StepperInput from '../components/StepperInput.vue';
 import { COLLECTION, MACRO_KEYS, ROUTE } from '../js/constants.js';
 
 const props = defineProps({ id: { type: String, required: true } });
@@ -80,15 +81,6 @@ const sum = computed(() => {
 });
 const grams = computed(() => dish.value.items.reduce((total, i) => total + i.grams, 0) / servings.value);
 
-// The yield input is not bound to the dish: typing "1" on the way to "10" must not clear it
-const servingsInput = ref(null);
-const showServings = () => {
-  if (servingsInput.value) {
-    servingsInput.value.value = String(servings.value);
-  }
-};
-watch(servingsInput, showServings);
-
 /**
  * Yield: a whole number of servings, 1–MAX_SERVINGS; one — the products are one serving
  */
@@ -99,18 +91,6 @@ function setServings(value) {
     delete dish.value.servings;
   }
   saveSoon();
-}
-
-/**
- * "−" / "+" of the yield: one serving at a time
- */
-function stepServings(direction) {
-  setServings(servings.value + direction);
-  showServings();
-}
-
-function onServingsFocus() {
-  setTimeout(() => servingsInput.value?.select(), 0);
 }
 
 async function back() {
@@ -206,23 +186,18 @@ const vSortable = {
     <ul class="group group--form dish-yield">
       <li class="form-row">
         <label class="form-row__label" for="dish-servings">{{ t('dish.servings') }}</label>
-        <div class="stepper">
-          <button type="button" :aria-label="t('item.decrease')" :disabled="servings <= 1" @click="stepServings(-1)"><AppIcon name="minus" :size="18" /></button>
-          <input
-            id="dish-servings"
-            ref="servingsInput"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            enterkeyhint="done"
-            @focus="onServingsFocus"
-            @input="setServings(Number($event.target.value))"
-            @blur="showServings"
-            @keydown.enter="$event.target.blur()"
-          >
-          <span class="stepper__unit">{{ t('unit.pcs') }}</span>
-          <button type="button" :aria-label="t('item.increase')" :disabled="servings >= MAX_SERVINGS" @click="stepServings(1)"><AppIcon name="plus" :size="18" /></button>
-        </div>
+        <StepperInput
+          id="dish-servings"
+          :model-value="servings"
+          :step="1"
+          :digits="0"
+          :min="1"
+          :max="MAX_SERVINGS"
+          inputmode="numeric"
+          :unit="t('unit.pcs')"
+          :label="t('dish.servings')"
+          @update:model-value="setServings"
+        />
       </li>
     </ul>
     <p class="footnote">{{ t('dish.servingsHint') }}</p>

@@ -5,15 +5,16 @@
  * counted in servings: "− 1 pcs +" with a pcs / g toggle. A tap elsewhere opens its products below it
  * (MealDishBody.vue); "Delete" swipe removes the dish.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { sumNutrition } from '../js/calc.js';
-import { fmt0, fmt1, num, toInput } from '../js/dom.js';
+import { fmt0, fmt1 } from '../js/dom.js';
 import { t } from '../js/i18n.js';
-import { eatenGrams, servingGrams, round, MAX_GRAMS, STEP_GRAMS, STEP_PIECES } from '../js/items.js';
+import { eatenGrams, servingGrams, MAX_GRAMS, STEP_GRAMS, STEP_PIECES } from '../js/items.js';
 import { UNIT } from '../js/constants.js';
 import AppIcon from './AppIcon.vue';
 import IconTile from './IconTile.vue';
 import SwipeRow from './SwipeRow.vue';
+import StepperInput from './StepperInput.vue';
 
 const props = defineProps({
   dish: { type: Object, required: true },
@@ -28,7 +29,7 @@ const nutrition = computed(() => sumNutrition([props.dish], props.byId));
 // Weight of one serving; the amount is in servings when the dish has a yield and pcs is chosen
 const pieceGrams = computed(() => servingGrams(props.dish));
 const inPieces = computed(() => pieceGrams.value !== null && props.dish.unit === UNIT.PCS);
-const amount = () => (inPieces.value ? eatenGrams(props.dish) / pieceGrams.value : eatenGrams(props.dish));
+const amount = computed(() => (inPieces.value ? eatenGrams(props.dish) / pieceGrams.value : eatenGrams(props.dish)));
 const subParts = computed(() => {
   const p = nutrition.value;
   const parts = [
@@ -39,27 +40,10 @@ const subParts = computed(() => {
   // No stepper in a friend's day: say the weight in text
   if (props.readonly) {
     parts.unshift(inPieces.value
-      ? `${fmt1.format(amount())} ${t('unit.pcs')}`
+      ? `${fmt1.format(amount.value)} ${t('unit.pcs')}`
       : `${fmt0.format(eatenGrams(props.dish))} ${t('unit.g')}`);
   }
   return parts;
-});
-
-// The input is not bound to the weight: typing "12," must not be rewritten to "12"
-const input = ref(null);
-const showAmount = () => {
-  input.value.value = toInput(round(amount(), inPieces.value ? 2 : 1));
-};
-onMounted(() => {
-  if (input.value) {
-    showAmount();
-  }
-});
-// Products added or removed while the dish is eaten whole: the stepper follows, unless it is being typed in
-watch(() => [eatenGrams(props.dish), inPieces.value, pieceGrams.value], () => {
-  if (input.value && document.activeElement !== input.value) {
-    showAmount();
-  }
 });
 
 /**
@@ -78,17 +62,6 @@ function setAmount(value) {
 }
 
 /**
- * "−" / "+": the amount snaps to a multiple of the step (123 g → 130 or 120, 1.5 pcs → 2 or 1)
- */
-function step(direction) {
-  const size = inPieces.value ? STEP_PIECES : STEP_GRAMS;
-  const steps = amount() / size;
-  const next = direction > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
-  setAmount(Math.max(0, next * size));
-  showAmount();
-}
-
-/**
  * Servings / grams toggle of a dish with a yield; the eaten weight stays
  */
 function setUnit(unit) {
@@ -97,10 +70,6 @@ function setUnit(unit) {
   }
   props.dish.unit = unit;
   emit('change');
-}
-
-function onFocus() {
-  setTimeout(() => input.value?.select(), 0);
 }
 </script>
 
@@ -124,22 +93,15 @@ function onFocus() {
         <template v-for="(text, i) in subParts" :key="i">{{ i ? ' · ' : '' }}<span class="nowrap">{{ text }}</span></template>
       </span>
       <div v-if="!readonly" class="item__controls" @click.stop>
-        <div class="stepper">
-          <button type="button" :aria-label="t('item.decrease')" @click="step(-1)"><AppIcon name="minus" :size="18" /></button>
-          <input
-            ref="input"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            enterkeyhint="done"
-            :aria-label="t('mealDish.eaten')"
-            @focus="onFocus"
-            @input="setAmount(num($event.target.value))"
-            @keydown.enter="$event.target.blur()"
-          >
-          <span class="stepper__unit">{{ t(inPieces ? 'unit.pcs' : 'unit.g') }}</span>
-          <button type="button" :aria-label="t('item.increase')" @click="step(1)"><AppIcon name="plus" :size="18" /></button>
-        </div>
+        <StepperInput
+          :model-value="amount"
+          :step="inPieces ? STEP_PIECES : STEP_GRAMS"
+          :digits="inPieces ? 2 : 1"
+          :max="inPieces ? MAX_GRAMS / pieceGrams : MAX_GRAMS"
+          :unit="t(inPieces ? 'unit.pcs' : 'unit.g')"
+          :label="t('mealDish.eaten')"
+          @update:model-value="setAmount"
+        />
         <div v-if="pieceGrams" class="units" role="group" :aria-label="t('item.units')">
           <button type="button" :aria-pressed="String(inPieces)" @click="setUnit(UNIT.PCS)">{{ `${t('unit.pcs')} · ${fmt0.format(pieceGrams)} ${t('unit.g')}` }}</button>
           <button type="button" :aria-pressed="String(!inPieces)" @click="setUnit(UNIT.G)">{{ t('unit.g') }}</button>
