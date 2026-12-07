@@ -360,6 +360,33 @@ export const USDA_MAP = {
   'Кетчуп': 168556, // Catsup
   'Томатная паста': 170459, // Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
   'Соус соевый': 174277, // Soy sauce made from soy and wheat (shoyu)
+  'Соус сырный': 171191, // Sauce, cheese, ready-to-serve
+  'Соус бургерный (тысяча островов)': 171402, // Salad dressing, thousand island, commercial, regular
+  'Соус барбекю': 174523, // Sauce, barbecue
+  'Соус терияки': 171167, // Sauce, teriyaki, ready-to-serve
+  'Соус кисло-сладкий': 174066, // Sauce, sweet and sour, ready-to-serve
+  'Соус тартар': 171826, // Sauce, tartar, ready-to-serve
+  'Соус ранч': 173592, // Salad dressing, ranch dressing, regular
+  'Соус цезарь': 169055, // Salad dressing, caesar dressing, regular
+  'Соус блю чиз': 173562, // Salad dressing, blue or roquefort cheese dressing, commercial, regular
+  'Соус медово-горчичный': 171043, // Salad dressing, honey mustard, regular
+  'Соус шрирача': 171186, // Sauce, hot chile, sriracha
+  'Соус табаско': 174528, // Sauce, ready-to-serve, pepper, TABASCO
+  'Соус устричный': 174529, // Sauce, oyster, ready-to-serve
+  'Соус рыбный': 174531, // Sauce, fish, ready-to-serve
+  'Соус хойсин': 172886, // Sauce, hoisin, ready-to-serve
+  'Соус сливовый': 172879, // Sauce, plum, ready-to-serve
+  'Соус арахисовый': 174070, // Sauce, peanut, made from peanut butter, water, soy sauce
+  'Соус сальса': 174524, // Sauce, salsa, ready-to-serve
+  'Соус бешамель': 174525, // Sauce, homemade, white, medium
+  'Соус вустерширский': 171610, // Sauce, worcestershire
+  'Соус кунжутный': 171006, // Salad dressing, sesame seed dressing, regular
+  'Соус песто': 171579, // Sauce, pesto, ready-to-serve, refrigerated
+  'Соус томатный для пасты (маринара)': 171192, // Sauce, pasta, spaghetti/marinara, ready-to-serve
+  'Соус для пиццы': 172880, // Sauce, pizza, canned, ready-to-serve
+  'Хрен столовый': 173472, // Horseradish, prepared
+  'Заправка итальянская': 171019, // Salad dressing, italian dressing, commercial, regular
+  'Заправка масло-уксус': 171417, // Salad dressing, home recipe, vinegar and oil
   'Грецкий орех': 170187, // Nuts, walnuts, english
   'Фундук': 170581, // Nuts, hazelnuts or filberts
   'Миндаль': 170567, // Nuts, almonds
@@ -545,6 +572,11 @@ export const NO_USDA = {
   'Хлеб Бородинский': 'CIS-specific rye bread (pumpernickel differs)',
   'Хлеб отрубной': 'no wheat-bran bread in SR Legacy (only oat/rice bran)',
   'Лаваш тонкий': 'no lavash in SR Legacy; pita is a different leavened bread',
+  'Соус чесночный': 'recipe from USDA ingredients: no such sauce in SR Legacy',
+  'Соус болоньезе': 'recipe from USDA ingredients: no such sauce in SR Legacy',
+  'Соус сливочный (альфредо)': 'recipe from USDA ingredients: no such sauce in SR Legacy',
+  'Соус карбонара': 'recipe from USDA ingredients: no such sauce in SR Legacy',
+  'Соус дзадзики': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Тесто пресное (для пельменей, вареников)': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
   'Тесто дрожжевое постное': 'recipe from USDA ingredients: no such raw dough in SR Legacy',
   'Тесто для пиццы': 'recipe from USDA ingredients: no such raw dough in SR Legacy',

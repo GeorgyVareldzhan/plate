@@ -14,6 +14,7 @@ const W = (re) => new RegExp(`(^|[^а-яё])(${re})(?![а-яё])`);
 export const RULES = [
   // --- First, things that more general rules would otherwise catch
   ['cheese', 'cheese', /маскарпон/],      // before fish: "маскарпоне" contains "карп"
+  ['oilsSauces', 'jar', /^(соус|заправк|хрен)/],      // sauces and dressings, before cheese, fish, nuts, honey
   ['bakery', 'flatbread', /^тесто/],      // raw dough, before pizza, dumplings, pies and sponge cake
   ['sweets', 'cookie', /oreo|choco pie|cookie/],      // before generic cookies: "Oreo (cookies)" is a sweet
   ['bakery', 'cookie', /^(?!.*(батончик|сывороточн|изолят|казеин)).*печенье/],      // before "liver"; "bar, Cookies & cream flavour" is a bar
