@@ -361,7 +361,7 @@ export const USDA_MAP = {
   'Томатная паста': 170459, // Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
   'Соус соевый': 174277, // Soy sauce made from soy and wheat (shoyu)
   'Соус сырный': 171191, // Sauce, cheese, ready-to-serve
-  'Соус бургерный': 171402, // Salad dressing, thousand island, commercial, regular
+  'Соус тысяча островов': 171402, // Salad dressing, thousand island, commercial, regular
   'Соус барбекю': 174523, // Sauce, barbecue
   'Соус терияки': 171167, // Sauce, teriyaki, ready-to-serve
   'Соус кисло-сладкий': 174066, // Sauce, sweet and sour, ready-to-serve
@@ -572,6 +572,7 @@ export const NO_USDA = {
   'Хлеб Бородинский': 'CIS-specific rye bread (pumpernickel differs)',
   'Хлеб отрубной': 'no wheat-bran bread in SR Legacy (only oat/rice bran)',
   'Лаваш тонкий': 'no lavash in SR Legacy; pita is a different leavened bread',
+  'Соус бургерный': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Соус чесночный': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Соус болоньезе': 'recipe from USDA ingredients: no such sauce in SR Legacy',
   'Соус альфредо': 'recipe from USDA ingredients: no such sauce in SR Legacy',

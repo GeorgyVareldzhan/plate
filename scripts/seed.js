@@ -182,7 +182,8 @@ const FIBER = {
   'Томатная паста': 4.1,
   'Соус соевый': 0.8,
   'Соус сырный': 0.5,
-  'Соус бургерный': 0.8,
+  'Соус тысяча островов': 0.8,
+  'Соус бургерный': 0.5,
   'Соус барбекю': 0.9,
   'Соус терияки': 0.1,
   'Соус кисло-сладкий': 0.1,
@@ -878,7 +879,7 @@ export const SEED_PRODUCTS = [
   p('Соус соевый', 53, 8.1, 0.6, 4.1),
   // Sauces and dressings — USDA ready-to-serve values
   p('Соус сырный', 174, 6.7, 13.3, 6.3),
-  p('Соус бургерный', 379, 1.1, 35.1, 13.8),
+  p('Соус тысяча островов', 379, 1.1, 35.1, 13.8),
   p('Соус барбекю', 172, 0.8, 0.6, 39.9),
   p('Соус терияки', 89, 5.9, 0, 15.5),
   p('Соус кисло-сладкий', 154, 0.3, 0, 38.1),
@@ -905,6 +906,8 @@ export const SEED_PRODUCTS = [
   p('Заправка итальянская', 240, 0.4, 21.1, 12.1),
   p('Заправка масло-уксус', 449, 0, 50.1, 2.5),
   // No USDA entry: a typical home recipe with USDA ingredients, approximate
+  // Mayonnaise 120 g, sweet pickle relish 40 g, ketchup 30 g, yellow mustard 10 g, cider vinegar 5 g
+  p('Соус бургерный', 442, 1, 44.1, 11),
   // Mayonnaise 100 g, sour cream 100 g, garlic 15 g
   p('Соус чесночный', 419, 2, 43.8, 4.6),
   // Ground beef 20% fat 500 g, crushed tomatoes 400 g, onion 100 g, carrot 100 g, olive oil 20 g; simmered down to 80%
