@@ -660,7 +660,7 @@ button.row:active, .row--tap:active { background: var(--row-active); }
 .dish-summary__kcal { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--kcal); }
 .dish-summary__macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 /* Yield row under the summary card */
-.dish-yield { margin-top: 8px; }
+.dish-yield { margin-top: 4px; }
 .dish-macro {
   display: grid;
   gap: 2px;
