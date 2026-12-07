@@ -82,23 +82,35 @@ const grams = computed(() => dish.value.items.reduce((total, i) => total + i.gra
 
 // The yield input is not bound to the dish: typing "1" on the way to "10" must not clear it
 const servingsInput = ref(null);
-watch(servingsInput, (el) => {
-  if (el) {
-    el.value = servings.value > 1 ? String(servings.value) : '';
+const showServings = () => {
+  if (servingsInput.value) {
+    servingsInput.value.value = String(servings.value);
   }
-});
+};
+watch(servingsInput, showServings);
 
 /**
- * Yield typed in: a whole number of servings; empty, zero or one — the products are one serving
+ * Yield: a whole number of servings, 1–MAX_SERVINGS; one — the products are one serving
  */
-function onServingsInput(event) {
-  const value = Math.round(Number(event.target.value));
+function setServings(value) {
   if (Number.isFinite(value) && value > 1) {
-    dish.value.servings = Math.min(MAX_SERVINGS, value);
+    dish.value.servings = Math.min(MAX_SERVINGS, Math.round(value));
   } else {
     delete dish.value.servings;
   }
   saveSoon();
+}
+
+/**
+ * "−" / "+" of the yield: one serving at a time
+ */
+function stepServings(direction) {
+  setServings(servings.value + direction);
+  showServings();
+}
+
+function onServingsFocus() {
+  setTimeout(() => servingsInput.value?.select(), 0);
 }
 
 async function back() {
@@ -194,10 +206,23 @@ const vSortable = {
     <ul class="group group--form dish-yield">
       <li class="form-row">
         <label class="form-row__label" for="dish-servings">{{ t('dish.servings') }}</label>
-        <span class="form-row__input">
-          <input id="dish-servings" ref="servingsInput" type="text" inputmode="numeric" autocomplete="off" placeholder="1" @input="onServingsInput">
-          <em>{{ t('unit.pcs') }}</em>
-        </span>
+        <div class="stepper">
+          <button type="button" :aria-label="t('item.decrease')" :disabled="servings <= 1" @click="stepServings(-1)"><AppIcon name="minus" :size="18" /></button>
+          <input
+            id="dish-servings"
+            ref="servingsInput"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            enterkeyhint="done"
+            @focus="onServingsFocus"
+            @input="setServings(Number($event.target.value))"
+            @blur="showServings"
+            @keydown.enter="$event.target.blur()"
+          >
+          <span class="stepper__unit">{{ t('unit.pcs') }}</span>
+          <button type="button" :aria-label="t('item.increase')" :disabled="servings >= MAX_SERVINGS" @click="stepServings(1)"><AppIcon name="plus" :size="18" /></button>
+        </div>
       </li>
     </ul>
     <p class="footnote">{{ t('dish.servingsHint') }}</p>

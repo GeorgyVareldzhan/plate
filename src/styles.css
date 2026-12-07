@@ -766,6 +766,7 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   touch-action: manipulation;
 }
 .stepper button:active { opacity: .35; }
+.stepper button:disabled { opacity: .3; cursor: default; }
 .stepper input {
   width: 3.4em;
   border: 0;
