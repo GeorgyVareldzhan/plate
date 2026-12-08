@@ -15,6 +15,7 @@ export const RULES = [
   // --- First, things that more general rules would otherwise catch
   ['cheese', 'cheese', /маскарпон/],      // before fish: "маскарпоне" contains "карп"
   ['oilsSauces', 'jar', /^(соус|заправк|хрен)/],      // sauces and dressings, before cheese, fish, nuts, honey
+  ['readyMeals', 'noodles', /^(доширак|роллтон|бигбон)/],     // instant noodle brands, before "sauce", "chicken", "crab"
   ['bakery', 'flatbread', /^тесто/],      // raw dough, before pizza, dumplings, pies and sponge cake
   ['sweets', 'cookie', /oreo|choco pie|cookie/],      // before generic cookies: "Печенье Oreo" is a sweet
   ['bakery', 'cookie', /^(?!.*(батончик|сывороточн|изолят|казеин)).*печенье/],      // before "liver"; "bar, Cookies & cream flavour" is a bar

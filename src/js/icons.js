@@ -107,7 +107,7 @@ export const CATEGORIES = [
   ['grains', 38], ['pasta', 40], ['bread', 32], ['bakery', 32], ['readyMeals', 18], ['vegetables', 110],
   ['fermented', 75], ['greens', 95], ['fruits', 350], ['berries', 280], ['driedFruits', 30],
   ['nuts', 32], ['oilsSauces', 55], ['snacks', 20], ['sweets', 300], ['sports', 250],
-  ['Bombbar', 300], ['Snaq Fabriq', 300], ['От Розумовича', 8],
+  ['Bombbar', 300], ['Snaq Fabriq', 300], ['От Розумовича', 8], ['Роллтон', 18], ['Бигбон', 18],
   ['drinks', 260], [OTHER_CATEGORY, 0],
 ];
 const HUE = Object.fromEntries(CATEGORIES);
@@ -154,6 +154,8 @@ const BRANDS = [
   ['Bombbar', /bombbar/],
   ['Snaq Fabriq', /snaq fabriq/],
   ['От Розумовича', /^от розумовича/],
+  ['Роллтон', /^роллтон/],
+  ['Бигбон', /^бигбон/],
 ];
 
 /**
