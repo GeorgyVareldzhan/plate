@@ -19,6 +19,7 @@ import ProductRow from './ProductRow.vue';
 import DishRowBody from './DishRowBody.vue';
 import AddRow from './AddRow.vue';
 import { CHIP_ALL } from '../js/constants.js';
+import { useProgressiveLimit, limitGroups } from '../js/progressive.js';
 
 const FREQUENT_LIMIT = 10;
 const DISHES = 'dishes';
@@ -56,6 +57,9 @@ const frequent = computed(() => {
 });
 
 const groups = computed(() => groupProducts(products.value, [{ id: FREQUENT, title: t('picker.frequent'), items: frequent.value }]));
+// ~900 rows: drawn in parts from the first opening, then they stay
+const limit = useProgressiveLimit(() => products.value.length + frequent.value.length, () => Boolean(options.value));
+const shownGroups = computed(() => limitGroups(groups.value, limit.value));
 
 // Search
 const foundDishes = computed(() => (q.value ? search(dishes.value, q.value) : []));
@@ -194,7 +198,7 @@ async function createProduct(name) {
           </template>
           <!-- Products in their own block: the first section title there gets the small top margin -->
           <div>
-            <template v-for="group in groups" :key="group.id">
+            <template v-for="group in shownGroups" :key="group.id">
               <p class="group-title" :data-section="group.id">{{ group.title }}</p>
               <ul class="group group--icons">
                 <ProductRow

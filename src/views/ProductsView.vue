@@ -11,6 +11,7 @@ import {
 } from '../js/products.js';
 import { scrollToSection, initScrollSpy } from '../js/searchbar.js';
 import { products, usage } from '../js/store.js';
+import { useProgressiveLimit, limitGroups } from '../js/progressive.js';
 import { openProductDialog } from '../js/sheets.js';
 import TabHeader from '../components/TabHeader.vue';
 import AddRow from '../components/AddRow.vue';
@@ -31,6 +32,9 @@ watch(query, () => {
 });
 
 const groups = computed(() => groupProducts(products.value));
+// ~900 rows: the first ones at once, the rest over the next frames
+const limit = useProgressiveLimit(() => products.value.length);
+const shownGroups = computed(() => limitGroups(groups.value, limit.value));
 const results = computed(() => (q.value ? searchProducts(products.value, q.value, usage.value) : []));
 const shown = computed(() => (activeChip.value === CHIP_ALL ? results.value
   : results.value.filter(({ item }) => productCategory(item) === activeChip.value)));
@@ -110,7 +114,7 @@ function chooseLanguage() {
     />
     <div id="products-list" ref="list">
       <template v-if="!q">
-        <template v-for="group in groups" :key="group.id">
+        <template v-for="group in shownGroups" :key="group.id">
           <p class="group-title" :data-section="group.id">{{ group.title }}</p>
           <ul class="group group--icons">
             <ProductRow v-for="p in group.items" :key="p.id" :product="p" :section="group.id" chevron @pick="openProduct(p)" />
