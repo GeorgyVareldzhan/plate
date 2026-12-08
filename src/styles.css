@@ -449,6 +449,8 @@ button.row:active, .row--tap:active { background: var(--row-active); }
   -webkit-line-clamp: 2;
   line-height: 22px;
 }
+/* Product names are shown whole: a cut name would have to be opened to tell similar products apart */
+.row__title--full { display: block; overflow: visible; -webkit-line-clamp: none; overflow-wrap: anywhere; }
 .row__sub { font-size: 13px; line-height: 18px; color: var(--label-2); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row__value { flex: none; color: var(--label-2); font-size: 15px; font-variant-numeric: tabular-nums; }
 .row__chevron { flex: none; color: var(--label-3); margin-right: -4px; }

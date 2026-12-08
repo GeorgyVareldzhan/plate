@@ -41,7 +41,7 @@ const sub = computed(() => {
     <button type="button" class="row" @click="$emit('pick', product)">
       <IconTile :product="product" />
       <span class="row__body">
-        <span class="row__title"><HighlightText :text="title" :ranges="titleRanges" /></span>
+        <span class="row__title row__title--full"><HighlightText :text="title" :ranges="titleRanges" /></span>
         <span class="row__sub">{{ sub }}</span>
       </span>
       <span class="row__value">{{ fmt0.format(product.kcal) }} {{ t('unit.kcal') }}</span>
