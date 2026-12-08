@@ -403,6 +403,7 @@ export const USDA_MAP = {
   'Масло растительное': 171025, // Oil, sunflower, linoleic, (approx. 65%)
   'Бульон говяжий': 172883, // Soup, stock, beef, home-prepared
   'Бульон овощной': 171583, // Soup, vegetable broth, ready to serve
+  'Бульон из нежирной рыбы': 172885, // Soup, stock, fish, home-prepared
   'Чипсы картофельные': 169677, // Snacks, potato chips, plain, salted
   'Начос': 173143, // Tortilla chips, yellow, plain, salted
   'Сухарики': 172751, // Croutons, plain
@@ -457,6 +458,7 @@ export const NO_USDA = {
   'Сидр': 'by design: dry cider, the only US cider is sweet',
   'Пиво безалкогольное': 'by design: CIS non-alcoholic beer, US malt beverage is sweeter',
   'Бульон куриный': 'by design: light broth, US home-prepared stock is fattier',
+  'Бульон из жирной рыбы': 'estimate: fish stock 172885 with more fat for salmon, trout',
   'Крабовые палочки': 'by design: Russian crab sticks differ from US surimi',
   'Йогурт натуральный 3,2%': 'by design: Russian yogurt with more protein than US whole-milk yogurt',
   'Рикотта': 'by design: Russian ricotta label values, differs from US whole-milk ricotta',

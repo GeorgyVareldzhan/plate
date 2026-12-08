@@ -548,8 +548,8 @@ export const SEED_PRODUCTS = [
   p('Сибас запечённый', 124, 23.6, 2.6, 0),
   p('Горбуша запечённая', 146, 24.6, 5.3, 0),
   p('Форель запечённая', 168, 23.8, 7.4, 0),
-  p('Лосось запечённый', 200, 22.1, 12.4, 0),
-  p('Сёмга запечённая', 206, 22.5, 12.9, 0),
+  p('Лосось запечённый', 206, 22.1, 12.4, 0),
+  p('Сёмга запечённая', 206, 22.1, 12.4, 0),
   p('Скумбрия запечённая', 256, 23.9, 17.8, 0),
 
   // Fish, boiled (weight of the cooked product)
@@ -942,6 +942,10 @@ export const SEED_PRODUCTS = [
   p('Бульон куриный', 15, 2, 0.5, 0.3, 250),
   p('Бульон говяжий', 13, 1.8, 0.5, 0.3, 250),
   p('Бульон овощной', 10, 0.4, 0.1, 1.8, 250),
+  // Fish broths: lean fish (pike perch, pike, perch, cod) — USDA home-prepared fish stock; fatty fish (salmon,
+  // trout) — an estimate: the same protein, more fat
+  p('Бульон из нежирной рыбы', 16, 2.3, 0.8, 0, 250),
+  p('Бульон из жирной рыбы', 25, 2.4, 1.7, 0, 250),
 
   // Ready meals — approximate values for a typical home recipe (they vary with the recipe)
   p('Бешбармак', 220, 12, 12, 16),
