@@ -20,6 +20,7 @@ import DishRowBody from './DishRowBody.vue';
 import AddRow from './AddRow.vue';
 import { CHIP_ALL } from '../js/constants.js';
 import { useProgressiveLimit, limitGroups } from '../js/progressive.js';
+import { useDebounced } from '../js/debounced.js';
 
 const FREQUENT_LIMIT = 10;
 const DISHES = 'dishes';
@@ -31,7 +32,9 @@ const bar = ref(null);
 
 const options = shallowRef(null); // { title, onProduct?, dishes?, onDish?, onEmpty? }
 const query = ref('');
-const q = computed(() => query.value.trim());
+const typed = computed(() => query.value.trim());
+// Searched after a pause in typing; "create" takes the name as typed
+const q = useDebounced(() => typed.value);
 const activeChip = ref(CHIP_ALL); // section filter while searching
 const spyActive = ref(null); // section at the top while not searching
 watch(query, () => {
@@ -158,7 +161,7 @@ async function createProduct(name) {
     <div class="sheet__head">
       <button type="button" class="link" @click="dialog.close()">{{ t('action.cancel') }}</button>
       <strong>{{ options?.title ?? t('meal.addProduct') }}</strong>
-      <button v-if="CAN_ADD_PRODUCTS && !dishMode" type="button" class="link" @click="createProduct(q)">{{ t('action.new') }}</button>
+      <button v-if="CAN_ADD_PRODUCTS && !dishMode" type="button" class="link" @click="createProduct(typed)">{{ t('action.new') }}</button>
       <span v-else />
     </div>
     <div class="sheet__body">
@@ -238,7 +241,7 @@ async function createProduct(name) {
           </template>
           <p v-if="!results.length && !foundDishes.length" class="empty-note">{{ t('products.notFound', { query: q }) }}</p>
           <ul v-if="CAN_ADD_PRODUCTS" class="group group--icons group--create">
-            <AddRow :label="t('search.create', { query: q })" @add="createProduct(q)" />
+            <AddRow :label="t('search.create', { query: typed })" @add="createProduct(typed)" />
           </ul>
         </template>
       </div>

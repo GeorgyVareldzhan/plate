@@ -3,10 +3,13 @@
  * Quantity stepper "− 150 g +": a number input between minus and plus buttons, with a unit after the number.
  * v-model is the number in the shown unit (grams, pieces, servings); the parent converts and clamps it.
  * The input is not bound to the value: typing "12," must not be rewritten to "12", "1" on the way to "10" must stay.
+ * Typed numbers reach the parent after a pause in typing (the totals are not recounted on every key),
+ * at once on blur, Enter, a step button or when the stepper goes away.
  * "−" / "+" snap to a multiple of the step (123 → 130 or 120); a button at the min / max is disabled.
  */
-import { onMounted, ref, watch } from 'vue';
-import { num, toInput } from '../js/dom.js';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { debounce, num, toInput } from '../js/dom.js';
+import { INPUT_DELAY } from '../js/debounced.js';
 import { t } from '../js/i18n.js';
 import { round } from '../js/items.js';
 import AppIcon from './AppIcon.vue';
@@ -38,8 +41,28 @@ watch(() => props.modelValue, () => {
   }
 });
 
+const typed = debounce((text) => emit('update:modelValue', num(text)), INPUT_DELAY);
+onBeforeUnmount(() => typed.flush());
+
+/**
+ * The value now: a typed number not yet sent is newer than the prop (the parent takes it on its next render)
+ */
+function current() {
+  const text = input.value?.value;
+  return document.activeElement === input.value && Number.isFinite(num(text)) ? num(text) : props.modelValue;
+}
+
+async function onBlur() {
+  typed.flush();
+  // The prop follows the sent number on the parent's next render
+  await nextTick();
+  show();
+}
+
 function step(direction) {
-  const units = props.modelValue / props.step;
+  const base = current();
+  typed.cancel();
+  const units = base / props.step;
   const next = direction > 0
     ? (Math.floor(units + 1e-9) + 1) * props.step
     : (Math.ceil(units - 1e-9) - 1) * props.step;
@@ -65,8 +88,8 @@ function onFocus() {
       enterkeyhint="done"
       :aria-label="label"
       @focus="onFocus"
-      @input="emit('update:modelValue', num($event.target.value))"
-      @blur="show()"
+      @input="typed($event.target.value)"
+      @blur="onBlur"
       @keydown.enter="$event.target.blur()"
     >
     <span class="stepper__unit">{{ unit }}</span>

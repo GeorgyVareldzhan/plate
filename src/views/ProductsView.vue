@@ -12,6 +12,7 @@ import {
 import { scrollToSection, initScrollSpy } from '../js/searchbar.js';
 import { products, usage } from '../js/store.js';
 import { useProgressiveLimit, limitGroups } from '../js/progressive.js';
+import { useDebounced } from '../js/debounced.js';
 import { openProductDialog } from '../js/sheets.js';
 import TabHeader from '../components/TabHeader.vue';
 import AddRow from '../components/AddRow.vue';
@@ -24,7 +25,9 @@ defineOptions({ name: 'ProductsView' });
 const list = ref(null);
 const bar = ref(null);
 const query = ref('');
-const q = computed(() => query.value.trim());
+const typed = computed(() => query.value.trim());
+// Searched after a pause in typing; "create" takes the name as typed
+const q = useDebounced(() => typed.value);
 const activeChip = ref(CHIP_ALL); // section filter while searching
 const spyActive = ref(null); // section at the top while not searching
 watch(query, () => {
@@ -100,7 +103,7 @@ function chooseLanguage() {
 
 <template>
   <section id="view-products" class="view">
-    <TabHeader :add-label="t('products.add')" :add-disabled="!CAN_ADD_PRODUCTS" @add="openProduct(null, { name: q })" />
+    <TabHeader :add-label="t('products.add')" :add-disabled="!CAN_ADD_PRODUCTS" @add="openProduct(null, { name: typed })" />
     <h1 class="large-title">{{ t('products.title') }}</h1>
 
     <SearchBar
@@ -134,7 +137,7 @@ function chooseLanguage() {
           />
         </ul>
         <ul v-if="CAN_ADD_PRODUCTS" class="group group--icons group--create">
-          <AddRow :label="t('search.create', { query: q })" @add="openProduct(null, { name: q })" />
+          <AddRow :label="t('search.create', { query: typed })" @add="openProduct(null, { name: typed })" />
         </ul>
       </template>
     </div>

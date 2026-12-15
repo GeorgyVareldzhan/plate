@@ -9,6 +9,7 @@ import {
   MACROS, EMPTY_TARGETS, sumNutrition, targetStatus, statusClass, kcalTargets, targetProgress,
 } from '../js/calc.js';
 import { fmt0, fmt1, num, toInput, debounce, signed } from '../js/dom.js';
+import { INPUT_DELAY } from '../js/debounced.js';
 import { t } from '../js/i18n.js';
 import { todayIso, dateTitle, fullDate, shortDate } from '../js/dates.js';
 import { actionSheet, progressClass, progressStyle, reducedMotion } from '../js/ui.js';
@@ -109,15 +110,24 @@ function changed() {
   saveSoon();
 }
 
-const unregister = registerFlush(() => saveSoon.flush());
+/**
+ * Save now, with the fields still being typed in (weight, targets)
+ */
+function flushDay() {
+  weightSoon.flush();
+  targetSoon.flush();
+  return saveSoon.flush();
+}
+
+const unregister = registerFlush(() => flushDay());
 const flushOnHide = () => {
   if (document.hidden) {
-    saveSoon.flush();
+    flushDay();
   }
 };
 document.addEventListener('visibilitychange', flushOnHide);
-onBeforeRouteLeave(() => saveSoon.flush());
-onBeforeRouteUpdate(() => saveSoon.flush());
+onBeforeRouteLeave(() => flushDay());
+onBeforeRouteUpdate(() => flushDay());
 onBeforeUnmount(() => {
   unregister();
   document.removeEventListener('visibilitychange', flushOnHide);
@@ -291,17 +301,17 @@ function onDateChange(e) {
 }
 
 /**
- * Morning weight of the day; empty or out of range — not set
+ * Morning weight of the day, applied after a pause in typing; empty or out of range — not set
  */
-function onWeightInput(e) {
-  const value = num(e.target.value);
+const weightSoon = debounce((text) => {
+  const value = num(text);
   if (Number.isFinite(value) && value >= MIN_WEIGHT && value <= MAX_WEIGHT) {
     day.value.weight = Math.round(value * 10) / 10;
   } else {
     delete day.value.weight;
   }
   saveSoon();
-}
+}, INPUT_DELAY);
 
 /**
  * The morning weight shows how it went since the last weighing: the change since the latest
@@ -328,7 +338,7 @@ const weightNote = computed(() => {
 /* ---------- Day actions ---------- */
 
 async function back() {
-  await saveSoon.flush();
+  await flushDay();
   goBack(daysOf(route));
 }
 
@@ -355,7 +365,7 @@ function shareDay() {
  * Copy a day to today: targets and meals with portions
  */
 async function copyDay() {
-  await saveSoon.flush();
+  await flushDay();
   const now = Date.now();
   const id = db.put(COLLECTION.DAYS, {
     date: todayIso(),
@@ -371,6 +381,8 @@ function deleteDay() {
   if (!confirm(t('day.deleteConfirm', { name: dateTitle(day.value.date) }))) {
     return;
   }
+  weightSoon.cancel();
+  targetSoon.cancel();
   saveSoon.cancel();
   db.delete(COLLECTION.DAYS, day.value.id);
   goBack(daysOf(route));
@@ -397,17 +409,36 @@ function openTargets() {
 /**
  * A target field changed; only the form's own fields are taken (Firestore rejects an empty field name)
  */
-function onTargetInput(e) {
-  if (!(e.target.name in EMPTY_TARGETS)) {
+function applyTarget(field) {
+  if (!(field.name in EMPTY_TARGETS)) {
     return;
   }
-  if (e.target.type === 'checkbox') {
-    day.value.targets[e.target.name] = e.target.checked;
+  if (field.type === 'checkbox') {
+    day.value.targets[field.name] = field.checked;
   } else {
-    const value = num(e.target.value);
-    day.value.targets[e.target.name] = Number.isFinite(value) && value > 0 ? value : null;
+    const value = num(field.value);
+    day.value.targets[field.name] = Number.isFinite(value) && value > 0 ? value : null;
   }
   changed();
+}
+
+/**
+ * Typed numbers are applied after a pause in typing (the totals follow the targets), a switch at once
+ */
+const targetSoon = debounce(applyTarget, INPUT_DELAY);
+let targetField = null; // the field targetSoon waits on
+function onTargetInput(e) {
+  if (e.target.type === 'checkbox') {
+    targetSoon.flush();
+    applyTarget(e.target);
+    return;
+  }
+  // Another field: the previous one is applied first, only the last value of a field is kept
+  if (targetField !== e.target) {
+    targetSoon.flush();
+  }
+  targetField = e.target;
+  targetSoon(e.target);
 }
 
 /* ---------- Meals ---------- */
@@ -532,7 +563,7 @@ async function addDish(meal, dish = { name: '', items: [] }) {
  * meal of this day); done(text) gets where it went
  */
 async function dishAgain(meal, dish, done) {
-  await saveSoon.flush();
+  await flushDay();
   const place = await openPlace({
     title: t('mealDish.again'),
     date: day.value.date,
@@ -582,7 +613,7 @@ function ungroupDish(meal, dish) {
 }
 
 async function pickForDish(dish) {
-  await saveSoon.flush();
+  await flushDay();
   const add = async (items) => {
     dish.items.push(...items);
     changed();
@@ -679,7 +710,7 @@ const vSortable = {
 /* ---------- Adding products and dishes ---------- */
 
 async function pickFor(meal, index) {
-  await saveSoon.flush();
+  await flushDay();
   openPicker({
     title: t('meal.title', { n: index + 1 }),
     onProduct: (product) => addItems(meal, [newItem(product)]),
@@ -695,7 +726,7 @@ async function pickDishFor(meal) {
     addDish(meal);
     return;
   }
-  await saveSoon.flush();
+  await flushDay();
   openPicker({
     title: t('meal.addDish'),
     dishes: dishes.value,
@@ -791,7 +822,7 @@ async function addItems(meal, items) {
     <ul v-if="!readonly || day.weight != null" class="group group--form weight">
       <li class="form-row">
         <label class="form-row__label" for="day-weight">{{ t('day.weight') }}</label>
-        <span class="form-row__input"><input id="day-weight" v-model="weightText" type="text" inputmode="decimal" autocomplete="off" :readonly="readonly" placeholder="—" @input="onWeightInput"><em>{{ t('unit.kg') }}</em></span>
+        <span class="form-row__input"><input id="day-weight" v-model="weightText" type="text" inputmode="decimal" autocomplete="off" :readonly="readonly" placeholder="—" @input="weightSoon($event.target.value)" @change="weightSoon.flush()"><em>{{ t('unit.kg') }}</em></span>
       </li>
     </ul>
     <p v-if="weightNote" id="day-weight-note" class="footnote"><b :class="weightNote.cls">{{ weightNote.text }}</b>{{ ` ${weightNote.since}` }}</p>
@@ -896,8 +927,8 @@ async function addItems(meal, items) {
     </Teleport>
 
     <!-- Daily targets -->
-    <dialog id="targets-dialog" ref="targetsDialog" autofocus tabindex="-1" class="sheet">
-      <form id="targets-form" ref="targetsForm" novalidate @submit.prevent="targetsDialog.close()" @input="onTargetInput">
+    <dialog id="targets-dialog" ref="targetsDialog" autofocus tabindex="-1" class="sheet" @close="targetSoon.flush()">
+      <form id="targets-form" ref="targetsForm" novalidate @submit.prevent="targetsDialog.close()" @input="onTargetInput" @change="targetSoon.flush()">
         <div class="sheet__head">
           <span />
           <strong>{{ t('day.targets') }}</strong>
