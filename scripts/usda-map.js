@@ -458,6 +458,8 @@ export const NO_USDA = {
   'Сидр': 'by design: dry cider, the only US cider is sweet',
   'Пиво безалкогольное': 'by design: CIS non-alcoholic beer, US malt beverage is sweeter',
   'Бульон куриный': 'by design: light broth, US home-prepared stock is fattier',
+  'Пангасиус': 'by design: no pangasius in USDA SR Legacy (channel catfish is fattier); Russian label values of frozen fillet',
+  'Пангасиус запечённый': 'estimate: raw pangasius with ~20% moisture loss on baking',
   'Бульон из жирной рыбы': 'estimate: fish stock 172885 with more fat for salmon, trout',
   'Крабовые палочки': 'by design: Russian crab sticks differ from US surimi',
   'Йогурт натуральный 3,2%': 'by design: Russian yogurt with more protein than US whole-milk yogurt',
